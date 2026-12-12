@@ -36,12 +36,15 @@ const COSTUME_BY_MOOD: Record<AvatarMood, Exclude<AvatarCostume, "auto">> = {
   celebrate: "beret",
 };
 
+/**
+ * Gently curves a PlaneGeometry into a smooth 3D anatomical bust/head arc
+ */
 function createCurvedPlane(
   width: number,
   height: number,
   curveDepth: number,
-  segX = 24,
-  segY = 16,
+  segX = 28,
+  segY = 20,
 ): THREE.PlaneGeometry {
   const geo = new THREE.PlaneGeometry(width, height, segX, segY);
   const pos = geo.attributes.position;
@@ -51,7 +54,7 @@ function createCurvedPlane(
     const nx = x / (width / 2);
     const ny = y / (height / 2);
     const zCurve =
-      Math.cos(nx * Math.PI * 0.42) * curveDepth * (1 - ny * ny * 0.18);
+      Math.cos(nx * Math.PI * 0.44) * curveDepth * (1 - ny * ny * 0.14);
     pos.setZ(i, zCurve);
   }
   geo.computeVertexNormals();
@@ -59,7 +62,7 @@ function createCurvedPlane(
 }
 
 /**
- * Synchronous 1024x1024 CanvasTexture builders (using Path2D so there is ZERO async blink/delay!)
+ * Synchronous 1024x1024 CanvasTexture builders (realistic body, seamless hijab, unchanged face!)
  */
 function createTorsoTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -71,41 +74,73 @@ function createTorsoTexture(): THREE.CanvasTexture {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    const torsoClip = new Path2D(
-      "M52 478 C66 376 112 340 176 326 H336 C400 340 446 376 460 478 Z",
-    );
+    // Realistic anatomical shoulder slope + natural upper arms + torso silhouette
+    const torsoPathStr =
+      "M46 492 C52 436 62 384 94 354 C122 328 164 316 206 310 H306 C348 316 390 328 418 354 C450 384 460 436 466 492 Z";
+    const torsoClip = new Path2D(torsoPathStr);
+
     ctx.save();
     ctx.clip(torsoClip);
-    ctx.fillStyle = "#FAFAFB";
-    ctx.fillRect(40, 320, 432, 170);
 
-    ctx.strokeStyle = "#B2B2B8";
-    ctx.lineWidth = 5.5;
+    // Base soft off-white knit fabric with subtle side torso volume shading
+    const bodyGrad = ctx.createLinearGradient(50, 310, 462, 310);
+    bodyGrad.addColorStop(0, "#EAEAEE");
+    bodyGrad.addColorStop(0.18, "#FAFAFB");
+    bodyGrad.addColorStop(0.82, "#FAFAFB");
+    bodyGrad.addColorStop(1, "#EAEAEE");
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(40, 305, 432, 195);
+
+    // Curved 3D-following horizontal sweater stripes (angled slightly down on sleeves)
+    ctx.strokeStyle = "#B4B4BC";
+    ctx.lineWidth = 5.2;
     [
-      "M100 348 Q256 355 412 348",
-      "M84 371 Q256 378 428 371",
-      "M72 394 Q256 401 440 394",
-      "M64 417 Q256 424 448 417",
-      "M58 440 Q256 447 454 440",
-      "M54 463 Q256 470 458 463",
+      "M82 346 Q256 358 430 346",
+      "M66 370 Q256 383 446 370",
+      "M56 394 Q256 408 456 394",
+      "M50 418 Q256 432 462 418",
+      "M46 442 Q256 456 466 442",
+      "M44 466 Q256 480 468 466",
     ].forEach((d) => ctx.stroke(new Path2D(d)));
 
-    ctx.strokeStyle = "#D4D4D8";
-    ctx.lineWidth = 6;
-    ctx.stroke(new Path2D("M128 386 Q137 432 138 478"));
-    ctx.stroke(new Path2D("M384 386 Q375 432 374 478"));
+    // Natural armpit / sleeve drape shadow folds
+    ctx.strokeStyle = "rgba(113, 113, 122, 0.28)";
+    ctx.lineWidth = 7;
+    ctx.stroke(new Path2D("M126 388 C134 422 135 456 134 492"));
+    ctx.stroke(new Path2D("M386 388 C378 422 377 456 378 492"));
+
+    // Soft cast shadow from hijab onto shoulders/chest for depth
+    const shawlShadow = ctx.createRadialGradient(256, 336, 40, 256, 355, 165);
+    shawlShadow.addColorStop(0, "rgba(24, 24, 27, 0.16)");
+    shawlShadow.addColorStop(1, "rgba(24, 24, 27, 0)");
+    ctx.fillStyle = shawlShadow;
+    ctx.fillRect(60, 305, 392, 140);
+
     ctx.restore();
 
+    // Crisp outer shoulder & sleeve ink outlines
     ctx.strokeStyle = "#111111";
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 5.8;
     ctx.stroke(
       new Path2D(
-        "M52 478 C66 376 112 340 176 326 H336 C400 340 446 376 460 478",
+        "M46 492 C52 436 62 384 94 354 C122 328 164 316 206 310 H306 C348 316 390 328 418 354 C450 384 460 436 466 492",
       ),
     );
-    ctx.lineWidth = 5;
-    ctx.stroke(new Path2D("M112 392 C126 420 132 450 134 478"));
-    ctx.stroke(new Path2D("M400 392 C386 420 380 450 378 478"));
+    // Natural arm inner creases (soft tapered)
+    ctx.lineWidth = 4.6;
+    ctx.stroke(new Path2D("M116 396 C126 424 130 456 130 492"));
+    ctx.stroke(new Path2D("M396 396 C386 424 382 456 382 492"));
+
+    // Soft feather fade at the very bottom so bust never looks harshly cut off
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-in";
+    const fadeMask = ctx.createLinearGradient(0, 435, 0, 496);
+    fadeMask.addColorStop(0, "rgba(0,0,0,1)");
+    fadeMask.addColorStop(0.68, "rgba(0,0,0,0.92)");
+    fadeMask.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = fadeMask;
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.restore();
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -123,17 +158,21 @@ function createHeadHijabTexture(): THREE.CanvasTexture {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Outer charcoal hijab hood
+    // Outer charcoal hijab hood — extended seamlessly downward behind neck wrap so no cut edge ever shows
     const hood = new Path2D(
-      "M158 294 C140 258 136 208 144 156 C156 84 202 48 256 48 C310 48 356 84 368 156 C376 208 372 258 354 294 C330 326 182 326 158 294 Z",
+      "M152 332 C136 286 134 216 144 156 C156 84 202 48 256 48 C310 48 356 84 368 156 C378 216 376 286 360 332 C330 356 182 356 152 332 Z",
     );
-    ctx.fillStyle = "#454545";
+    const hoodGrad = ctx.createLinearGradient(140, 60, 372, 320);
+    hoodGrad.addColorStop(0, "#4B4B50");
+    hoodGrad.addColorStop(0.5, "#434348");
+    hoodGrad.addColorStop(1, "#38383D");
+    ctx.fillStyle = hoodGrad;
     ctx.fill(hood);
     ctx.strokeStyle = "#111111";
     ctx.lineWidth = 6;
     ctx.stroke(hood);
 
-    // Undercap peak
+    // Undercap peak (unchanged)
     const undercap = new Path2D(
       "M214 114 C232 94 280 94 298 114 C282 104 230 104 214 114 Z",
     );
@@ -142,13 +181,13 @@ function createHeadHijabTexture(): THREE.CanvasTexture {
     ctx.lineWidth = 4;
     ctx.stroke(undercap);
 
-    // Side fabric creases
+    // Soft side fabric creases following the face curve cleanly down into the neck wrap
     ctx.strokeStyle = "#1F1F23";
-    ctx.lineWidth = 3.6;
-    ctx.stroke(new Path2D("M196 102 C172 134 166 178 172 232"));
-    ctx.stroke(new Path2D("M316 102 C340 134 346 178 340 232"));
+    ctx.lineWidth = 3.4;
+    ctx.stroke(new Path2D("M196 102 C170 142 162 204 168 278"));
+    ctx.stroke(new Path2D("M316 102 C342 142 350 204 344 278"));
 
-    // Pure white face contour
+    // Pure white face contour (EXACTLY unchanged!)
     const face = new Path2D(
       "M174 190 C174 128 210 104 256 104 C302 104 338 128 338 190 C338 248 304 288 256 292 C208 288 174 248 174 190 Z",
     );
@@ -174,24 +213,49 @@ function createNeckDrapeTexture(): THREE.CanvasTexture {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    const drape = new Path2D(
-      "M168 272 C164 284 164 294 170 302 C152 316 146 332 152 346 C128 354 116 364 110 374 C146 404 202 418 258 418 C320 418 378 396 402 368 C392 356 376 348 358 342 C366 326 364 310 352 296 C356 286 354 276 346 268 C324 288 292 298 256 298 C220 298 188 288 168 272 Z",
+    // Continuous realistic hijab shawl draping smoothly from jawline down onto shoulders & chest
+    const drapePath = new Path2D(
+      "M162 260 C156 284 156 302 160 314 C142 328 130 344 126 360 C114 370 106 380 108 390 C146 416 200 426 256 426 C312 426 366 416 404 390 C406 380 398 370 386 360 C382 344 370 328 352 314 C356 302 356 284 350 260 C330 282 296 294 256 294 C216 294 182 282 162 260 Z",
     );
-    ctx.fillStyle = "#454545";
-    ctx.fill(drape);
-    ctx.strokeStyle = "#111111";
-    ctx.lineWidth = 6;
-    ctx.stroke(drape);
 
-    ctx.lineWidth = 5;
+    ctx.save();
+    ctx.clip(drapePath);
+
+    // Realistic soft fabric shading across the shawl
+    const shawlGrad = ctx.createLinearGradient(110, 265, 400, 425);
+    shawlGrad.addColorStop(0, "#4B4B50");
+    shawlGrad.addColorStop(0.55, "#424247");
+    shawlGrad.addColorStop(1, "#36363B");
+    ctx.fillStyle = shawlGrad;
+    ctx.fillRect(100, 255, 315, 180);
+
+    // Subtle soft fold shadows under chin & layered wraps
+    ctx.strokeStyle = "rgba(17, 17, 19, 0.24)";
+    ctx.lineWidth = 10;
+    ctx.stroke(new Path2D("M172 282 C204 308 242 316 288 310 C318 306 338 296 348 282"));
+    ctx.stroke(new Path2D("M156 318 C196 346 258 354 322 338 C340 334 352 328 360 320"));
+
+    ctx.restore();
+
+    // Crisp outer outline of the shawl
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 5.6;
     ctx.stroke(
-      new Path2D("M168 280 C194 306 232 316 280 310 C312 306 336 294 352 280"),
+      new Path2D(
+        "M160 278 C156 294 156 304 160 314 C142 328 130 344 126 360 C114 370 106 380 108 390 C146 416 200 426 256 426 C312 426 366 416 404 390 C406 380 398 370 386 360 C382 344 370 328 352 314 C356 304 356 294 352 278",
+      ),
+    );
+
+    // Clean inner fold lines
+    ctx.lineWidth = 4.6;
+    ctx.stroke(
+      new Path2D("M170 280 C198 306 236 314 282 308 C312 304 334 294 348 280"),
     );
     ctx.stroke(
-      new Path2D("M158 314 C196 340 254 348 318 334 C336 330 350 324 360 318"),
+      new Path2D("M154 316 C194 344 254 352 318 336 C336 332 350 326 360 318"),
     );
     ctx.stroke(
-      new Path2D("M148 346 C188 374 260 384 334 364 C354 358 370 352 380 346"),
+      new Path2D("M138 352 C184 382 260 392 338 370 C358 364 372 358 382 352"),
     );
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -307,11 +371,11 @@ export function Avatar3DCanvas({
     );
     const torsoBackMat = new THREE.MeshBasicMaterial({ color: 0xf4f4f6 });
     const torsoBack = new THREE.Mesh(torsoBackGeo, torsoBackMat);
-    torsoBack.scale.set(1.02, 0.68, 0.36);
-    torsoBack.position.set(0, -1.28, -0.32);
+    torsoBack.scale.set(1.0, 0.56, 0.34);
+    torsoBack.position.set(0, -1.18, -0.3);
     torsoGroup.add(torsoBack);
 
-    // 2. Synchronous Curved 3D Line-Art Planes (Torso with shoulders/arms, Head+Hijab, Neck Drape)
+    // 2. Tighter Seamless 3D Z-Layering (no gap between head, neck wrap & body!)
     const tTex = createTorsoTexture();
     const hTex = createHeadHijabTexture();
     const dTex = createNeckDrapeTexture();
@@ -319,12 +383,12 @@ export function Avatar3DCanvas({
     const planeSize = 3.2;
     const torsoPlaneGeo = createCurvedPlane(planeSize, planeSize, 0.24);
     const headPlaneGeo = createCurvedPlane(planeSize, planeSize, 0.22);
-    const drapePlaneGeo = createCurvedPlane(planeSize, planeSize, 0.28);
+    const drapePlaneGeo = createCurvedPlane(planeSize, planeSize, 0.26);
 
     const torsoPlaneMat = new THREE.MeshBasicMaterial({
       map: tTex,
       transparent: true,
-      alphaTest: 0.05,
+      alphaTest: 0.02,
       side: THREE.DoubleSide,
     });
     const headPlaneMat = new THREE.MeshBasicMaterial({
@@ -341,15 +405,15 @@ export function Avatar3DCanvas({
     });
 
     const torsoMesh = new THREE.Mesh(torsoPlaneGeo, torsoPlaneMat);
-    torsoMesh.position.set(0, 0, -0.14);
+    torsoMesh.position.set(0, 0, -0.05);
     torsoGroup.add(torsoMesh);
 
     const headMesh = new THREE.Mesh(headPlaneGeo, headPlaneMat);
-    headMesh.position.set(0, 0, -0.02);
+    headMesh.position.set(0, 0, 0.0);
     headGroup.add(headMesh);
 
     const drapeMesh = new THREE.Mesh(drapePlaneGeo, drapePlaneMat);
-    drapeMesh.position.set(0, 0, 0.14);
+    drapeMesh.position.set(0, 0, 0.07);
     torsoGroup.add(drapeMesh);
 
     // 3. Dynamic Expressive Face Features Canvas
