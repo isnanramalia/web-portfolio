@@ -2,13 +2,14 @@
 
 import React from "react";
 import Link from "next/link";
-import { HandsMatrixCanvas } from "@/components/simple/hands-matrix-canvas";
+import { InteractiveVinesCanvas } from "@/components/simple/interactive-vines-canvas";
 import {
   triggerAvatarTrick,
   cycleAvatarCostume,
 } from "@/components/simple/avatar-3d";
 import { personalInfo, socialMedia } from "@/lib/data";
 import { playSound } from "@/lib/sound";
+import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
 
 interface FooterSectionProps {
   onToast: (msg: string) => void;
@@ -28,28 +29,30 @@ export function SimpleFooterSection({
   return (
     <footer
       id="footer"
-      className="scroll-mt-20 sm:scroll-mt-24 arch-divider relative pt-10 pb-4 overflow-hidden"
+      className="scroll-mt-20 sm:scroll-mt-24 w-full relative pt-0 pb-4 overflow-hidden"
     >
-      {/* Halftone Dot-Matrix Reaching Hands */}
-      <div className="w-full overflow-hidden mb-10">
-        <HandsMatrixCanvas />
+      {/* Full-Width Interactive Climbing Flowers & Vines */}
+      <div className="w-full mb-10">
+        <InteractiveVinesCanvas />
       </div>
 
-      <div className="px-5 sm:px-8 md:px-14">
+      <div className="max-w-[1260px] mx-auto px-5 sm:px-8 md:px-14">
         <div className="flex flex-col md:flex-row justify-between items-start gap-10 pb-14">
-          {/* Left Circular "I" Monogram + Playful Companion Controls (sebg.ch) */}
+          {/* Left Circular "I" Monogram + Playful Companion Controls */}
           <div className="space-y-4">
             <a
               href="#home"
               aria-label="Isna Home"
               onClick={() => playSound("click")}
-              className="w-11 h-11 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] flex items-center justify-center font-display font-bold text-lg tracking-tighter hover:scale-105 transition-transform shadow-xs"
+              className="w-11 h-11 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] flex items-center justify-center font-display font-bold text-lg tracking-tighter hover:scale-105 transition-transform shadow-sm"
             >
               {personalInfo.monogram}
             </a>
-            <p className="text-[12.5px] text-[var(--text-muted)] max-w-[260px] leading-relaxed">
-              {personalInfo.role} &middot; {personalInfo.location}
-            </p>
+            <FadeOnScroll tone="secondary">
+              <p className="text-[12.5px] max-w-[260px] leading-relaxed">
+                {personalInfo.role} &middot; {personalInfo.location}
+              </p>
+            </FadeOnScroll>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
@@ -57,7 +60,7 @@ export function SimpleFooterSection({
                   triggerAvatarTrick();
                   onToast("Mini Isna did a 360° spin!");
                 }}
-                className="px-3 py-1.5 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] text-[11.5px] font-medium text-[var(--text-primary)] hover:opacity-80 transition-opacity"
+                className="btn-pill-secondary px-3.5 py-1.5 text-[11.5px] font-medium"
               >
                 Do a trick
               </button>
@@ -67,7 +70,7 @@ export function SimpleFooterSection({
                   cycleAvatarCostume();
                   onToast("Switched Mini Isna's accessory!");
                 }}
-                className="px-3 py-1.5 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] text-[11.5px] font-medium text-[var(--text-primary)] hover:opacity-80 transition-opacity"
+                className="btn-pill-secondary px-3.5 py-1.5 text-[11.5px] font-medium"
               >
                 Dress me up
               </button>
@@ -91,7 +94,7 @@ export function SimpleFooterSection({
                     href="#works"
                     className="hover:underline underline-offset-4"
                   >
-                    Works
+                    Projects
                   </a>
                 </li>
                 <li>
@@ -192,28 +195,33 @@ export function SimpleFooterSection({
         </div>
 
         {/* Credit Line */}
-        <div className="flex flex-wrap items-center justify-center gap-3 text-[11.5px] text-[var(--text-muted)] pb-4">
+        <FadeOnScroll
+          tone="secondary"
+          className="flex flex-wrap items-center justify-center gap-3 text-[11.5px] pb-4"
+        >
           <span>Designed and built by {personalInfo.name}</span>
           <span className="w-4 h-4 rounded-sm bg-[var(--bg-tile)] border border-[var(--border-card)] inline-flex items-center justify-center font-display font-bold text-[9px] text-[var(--text-primary)]">
             {personalInfo.monogram}
           </span>
           <button
             type="button"
-            onClick={() => onToast("Zero tracking cookies used on this portfolio.")}
+            onClick={() =>
+              onToast("Zero tracking cookies used on this portfolio.")
+            }
             className="hover:text-[var(--text-primary)]"
           >
             Cookies
           </button>
-        </div>
+        </FadeOnScroll>
       </div>
 
-      {/* Giant Faint Bottom Watermark: "isna" */}
+      {/* Giant Faint Bottom Watermark: "isna amalia" spanning full width */}
       <div
         aria-hidden="true"
-        className="w-full text-center select-none pointer-events-none leading-[0.76] -mb-3 sm:-mb-7"
+        className="w-full text-center select-none pointer-events-none leading-[0.8] -mb-2 sm:-mb-5"
       >
-        <span className="font-display font-bold tracking-[-0.04em] text-[var(--watermark-color)] text-[26vw] block transition-colors duration-300">
-          isna
+        <span className="font-display font-bold tracking-[-0.04em] text-[var(--watermark-color)] text-[13.5vw] whitespace-nowrap block transition-colors duration-300">
+          isna amalia
         </span>
       </div>
     </footer>

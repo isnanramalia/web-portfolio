@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ExternalLink, Github } from "lucide-react";
+import { ArrowRight, ExternalLink, Github } from "lucide-react";
 import {
   projects,
   getProjectBySlug,
@@ -9,6 +9,7 @@ import {
   personalInfo,
 } from "@/lib/data";
 import { ScrollCompanionAvatar } from "@/components/simple/avatar-3d";
+import { ProjectBackButton } from "@/components/simple/project-back-button";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -27,15 +28,9 @@ export default function ProjectDetailPage({
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       {/* Clean sebg.ch-inspired Case Study Top Bar */}
-      <header className="sticky top-0 z-40 bg-[var(--bg-page)]/85 backdrop-blur-md border-b border-[var(--border-grid)]">
+      <header className="sticky top-0 z-50 bg-[var(--bg-page)]/85 backdrop-blur-md border-b border-[var(--border-grid)]">
         <div className="max-w-[1060px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <Link
-            href="/#works"
-            className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)] hover:opacity-75 transition-opacity"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>All works</span>
-          </Link>
+          <ProjectBackButton />
 
           <div className="flex items-center gap-2.5">
             {project.githubFe && (

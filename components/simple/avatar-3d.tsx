@@ -171,7 +171,7 @@ export function IsnaAvatar3D({
 
   const widthClass =
     size === "hero"
-      ? "w-[195px] sm:w-[275px] md:w-[305px]"
+      ? "w-[215px] sm:w-[300px] lg:w-[365px] xl:w-[395px]"
       : size === "companion"
         ? "w-[78px] sm:w-[126px]"
         : "w-[58px] h-[58px]";
@@ -653,7 +653,7 @@ const SECTION_STATES: Record<string, CompanionState> = {
   },
   experiments: {
     mood: "builder",
-    speech: "Tilt the 3D disc or test the QA sprint timer!",
+    speech: "Spot the 3 UI bugs or align the Flexbox target!",
     compact: false,
   },
   "ask-ai": {

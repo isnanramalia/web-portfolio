@@ -10,6 +10,7 @@ import {
   skillsData,
 } from "@/lib/data";
 import { playSound } from "@/lib/sound";
+import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
 
 /* -------------------- SCROLL-REVEAL WORD-BY-WORD (sebg.ch) -------------------- */
 
@@ -267,15 +268,17 @@ export function SimpleAboutAndStackSection() {
         className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
       >
         <div className="max-w-[780px] mb-12 space-y-5">
-          <span className="text-[12px] font-medium text-[var(--text-muted)] block">
-            About me
-          </span>
+          <FadeOnScroll>
+            <span className="text-[12px] font-medium text-[var(--text-muted)] block">
+              About me
+            </span>
+          </FadeOnScroll>
 
           <ScrollRevealParagraph text="I'm Isna Nur Amalia, a Computer Science graduate (GPA 3.83) based in Semarang, Indonesia — bridging Frontend engineering in React, Next.js, and Laravel, with structured Quality Assurance across STLC, exploratory testing, and UAT." />
 
-          <p className="text-[13.5px] sm:text-[14px] text-[var(--text-secondary)] leading-[1.75]">
+          <FadeOnScroll tone="secondary" className="text-[13.5px] sm:text-[14px] leading-[1.75]">
             Because I build software myself, I know how components break under edge cases, async race conditions, and unclear validation. Whether shipping production features at SRLand Properties and Leolit Games or writing 154+ exploratory test cases on GRAHCIS, I care deeply about clarity, reliability, and calm user experiences.
-          </p>
+          </FadeOnScroll>
         </div>
 
         {/* 3-Card Real Portfolio Collage */}
@@ -510,14 +513,14 @@ export function SimpleAboutAndStackSection() {
         id="stack"
         className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
       >
-        <div className="flex items-end justify-between gap-4 mb-8">
+        <FadeOnScroll className="flex items-end justify-between gap-4 mb-8">
           <h3 className="font-display text-[20px] sm:text-[24px] font-medium tracking-tight text-[var(--text-primary)]">
             My Stack
           </h3>
           <span className="text-[11.5px] font-mono text-[var(--text-muted)]">
             {skillsData.length} Core Tools &amp; Frameworks
           </span>
-        </div>
+        </FadeOnScroll>
 
         {/* Real Skills Icon Grid */}
         <div className="grid grid-cols-4 sm:grid-cols-8 gap-4 sm:gap-5 py-4 mb-12">
@@ -525,7 +528,7 @@ export function SimpleAboutAndStackSection() {
             <div
               key={skill.name}
               title={skill.name}
-              className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400 transition-all hover:-translate-y-0.5"
+              className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400 transition-colors"
             >
               <img
                 src={skill.logo}
@@ -657,18 +660,6 @@ export function SimpleAboutAndStackSection() {
               {activeNode.desc}
             </p>
           </div>
-        </div>
-
-        {/* Handwritten Quote */}
-        <div className="py-16 sm:py-20 text-center max-w-[540px] mx-auto">
-          <blockquote className="font-hand text-[26px] sm:text-[32px] leading-snug text-[var(--text-secondary)]">
-            &ldquo;Design is not just what it looks like and feels like.
-            <br />
-            Design is how it works.&rdquo;
-          </blockquote>
-          <cite className="block not-italic font-hand text-[20px] text-[var(--text-muted)] mt-2">
-            &mdash; Steve Jobs
-          </cite>
         </div>
       </section>
     </>

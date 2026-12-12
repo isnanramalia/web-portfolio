@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { type Project } from "@/lib/data";
 import { SimpleNavigation } from "@/components/simple/navigation";
 import { SimpleHeroSection } from "@/components/simple/hero-section";
 import { SimpleBentoSection } from "@/components/simple/bento-section";
@@ -10,13 +9,10 @@ import { SimpleWorksSection } from "@/components/simple/works-section";
 import { SimpleExperimentsSection } from "@/components/simple/experiments-section";
 import { SimpleAskAiSection } from "@/components/simple/ask-ai-section";
 import { SimpleAboutAndStackSection } from "@/components/simple/about-stack-section";
+import { SimpleQuoteSection } from "@/components/simple/quote-section";
 import { SimpleFooterSection } from "@/components/simple/footer-section";
 import { ScrollCompanionAvatar } from "@/components/simple/avatar-3d";
-import {
-  GetInTouchModal,
-  CaseStudyModal,
-  AiAgentModal,
-} from "@/components/simple/modals";
+import { GetInTouchModal, AiAgentModal } from "@/components/simple/modals";
 
 interface SimplePortfolioProps {
   initialSection?: string;
@@ -25,7 +21,6 @@ interface SimplePortfolioProps {
 export function SimplePortfolio({ initialSection }: SimplePortfolioProps) {
   const [callModalOpen, setCallModalOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -39,46 +34,48 @@ export function SimplePortfolio({ initialSection }: SimplePortfolioProps) {
   }, [toastMsg]);
 
   useEffect(() => {
-    if (!initialSection) return;
+    const hash =
+      typeof window !== "undefined"
+        ? window.location.hash.replace("#", "")
+        : "";
+    const rawTarget = initialSection || hash;
+    if (!rawTarget) return;
     const map: Record<string, string> = {
       about: "about",
       skills: "stack",
       projects: "works",
+      works: "works",
       writing: "about",
       contact: "footer",
     };
-    const targetId = map[initialSection] || initialSection;
+    const targetId = map[rawTarget] || rawTarget;
     const t = setTimeout(() => {
       document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
-    }, 150);
+    }, 180);
     return () => clearTimeout(t);
   }, [initialSection]);
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
-      <SimpleNavigation
-        onOpenCallModal={() => setCallModalOpen(true)}
-        onSelectProject={(proj) => setSelectedProject(proj)}
-      />
+      <SimpleNavigation onOpenCallModal={() => setCallModalOpen(true)} />
 
       <SimpleHeroSection />
 
-      <main className="max-w-[1160px] mx-auto arch-frame">
-        <SimpleBentoSection
-          onToast={showToast}
-          onSelectProject={(proj) => setSelectedProject(proj)}
-        />
-        <SimpleWorksSection
-          onSelectProject={(proj) => setSelectedProject(proj)}
-        />
+      {/* Architectural Frame Ends After My Stack */}
+      <main className="max-w-[1260px] mx-auto arch-frame">
+        <SimpleBentoSection onToast={showToast} />
+        <SimpleWorksSection />
         <SimpleExperimentsSection onToast={showToast} />
         <SimpleAskAiSection />
         <SimpleAboutAndStackSection />
-        <SimpleFooterSection
-          onToast={showToast}
-          onOpenAiAgentModal={() => setAiModalOpen(true)}
-        />
       </main>
+
+      {/* Full-Width Edge-to-Edge Quote & Interactive Flowers Footer (No Left/Right Borders) */}
+      <SimpleQuoteSection />
+      <SimpleFooterSection
+        onToast={showToast}
+        onOpenAiAgentModal={() => setAiModalOpen(true)}
+      />
 
       {/* Scroll-Reactive Draggable 3D Companion Avatar */}
       <ScrollCompanionAvatar />
@@ -88,10 +85,6 @@ export function SimplePortfolio({ initialSection }: SimplePortfolioProps) {
         open={callModalOpen}
         onClose={() => setCallModalOpen(false)}
         onToast={showToast}
-      />
-      <CaseStudyModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
       />
       <AiAgentModal
         open={aiModalOpen}

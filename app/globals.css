@@ -14,15 +14,15 @@
   --border-card: rgba(0, 0, 0, 0.085);
   --glass-bg: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.48) 100%
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.18) 100%
   );
-  --glass-border: rgba(255, 255, 255, 0.9);
-  --glass-rim: rgba(0, 0, 0, 0.08);
-  --glass-shadow: 0 10px 32px -6px rgba(0, 0, 0, 0.08),
-    0 2px 6px -1px rgba(0, 0, 0, 0.04),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-rim: rgba(0, 0, 0, 0.065);
+  --glass-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.07),
+    0 2px 8px -1px rgba(0, 0, 0, 0.03),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.025);
   --watermark-color: #f2f2f4;
 
   /* ShadCN compatibility tokens */
@@ -60,14 +60,14 @@ html.dark {
   --border-card: rgba(255, 255, 255, 0.09);
   --glass-bg: linear-gradient(
     135deg,
-    rgba(32, 32, 38, 0.76) 0%,
-    rgba(18, 18, 22, 0.54) 100%
+    rgba(36, 36, 44, 0.42) 0%,
+    rgba(16, 16, 20, 0.24) 100%
   );
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --glass-rim: rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.55),
-    inset 0 1px 1px rgba(255, 255, 255, 0.22),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-rim: rgba(255, 255, 255, 0.11);
+  --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35);
   --watermark-color: #16161a;
 
   /* ShadCN compatibility tokens */
@@ -140,7 +140,7 @@ html.dark {
   right: -3px;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
   .arch-frame {
     border-left: none;
     border-right: none;
@@ -152,11 +152,11 @@ html.dark {
 }
 
 @layer components {
-  /* Liquid Glass Surface (in components layer so utility classes like fixed/absolute win) */
+  /* Liquid Glass Surface (transparent, bouncy-ready, in components layer so fixed/absolute win) */
   .liquid-glass {
     background: var(--glass-bg);
-    backdrop-filter: blur(24px) saturate(190%);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(22px) saturate(195%);
+    -webkit-backdrop-filter: blur(22px) saturate(195%);
     border: 1px solid var(--glass-rim);
     box-shadow: var(--glass-shadow);
     position: relative;
@@ -171,8 +171,8 @@ html.dark {
     background: linear-gradient(
       180deg,
       var(--glass-border),
-      transparent 55%,
-      rgba(255, 255, 255, 0.15)
+      transparent 52%,
+      rgba(255, 255, 255, 0.14)
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
@@ -181,32 +181,106 @@ html.dark {
   }
 }
 
-/* Nav Pill Smooth Expansion */
+/* Individual Menu Item Bouncy Label Expansion (only hovered/open menu expands) */
 .nav-label {
   max-width: 0;
   opacity: 0;
   overflow: hidden;
   white-space: nowrap;
-  transition: max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease, margin 0.32s ease;
+  transform: translateX(-4px) scale(0.92);
+  transition:
+    max-width 0.44s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.24s ease,
+    margin 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.nav-expanded .nav-label,
-.nav-pill:hover .nav-label {
-  max-width: 120px;
+.nav-item:hover .nav-label,
+.nav-item[data-open="true"] .nav-label {
+  max-width: 140px;
   opacity: 1;
-  margin-left: 6px;
+  margin-left: 7px;
+  transform: translateX(0) scale(1);
 }
 
-/* Kinetic Scramble Blur Morph */
+/* Unified Button Pill Styles (consistent hover across matching buttons) */
+@layer components {
+  .btn-pill-secondary {
+    @apply rounded-full bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-card)] transition-all duration-200;
+  }
+
+  .btn-pill-secondary:hover {
+    background-color: var(--bg-tile);
+    border-color: rgba(113, 113, 122, 0.45);
+  }
+
+  .btn-pill-secondary:active {
+    transform: scale(0.97);
+  }
+
+  .btn-pill-primary {
+    @apply rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] transition-all duration-200;
+  }
+
+  .btn-pill-primary:hover {
+    opacity: 0.88;
+  }
+
+  .btn-pill-primary:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Smooth Blur-Morph Hero Text Transition */
 .blur-morph {
-  transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .blur-morph.blurring {
-  filter: blur(6px);
-  opacity: 0.4;
-  transform: scale(0.99);
+  filter: blur(9px);
+  opacity: 0.15;
+  transform: translateY(4px) scale(0.985);
+}
+
+/* About me liquid wave pill hover effect */
+.about-wave-pill {
+  position: relative;
+  overflow: hidden;
+}
+
+.about-wave-pill::before {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -14px;
+  height: 22px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(148, 163, 184, 0.28) 0%,
+    rgba(148, 163, 184, 0.08) 60%,
+    transparent 100%
+  );
+  transform: translateY(10px) scaleX(0.7);
+  opacity: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.about-wave-pill:hover::before {
+  transform: translateY(-2px) scaleX(1.05);
+  opacity: 1;
+}
+
+/* Book a Call / Get in Touch dot-matrix hover swarm */
+.dot-matrix-hover {
+  background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);
+  background-size: 7px 7px;
 }
 
 /* Animated Conic Glow Border */
