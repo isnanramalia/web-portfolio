@@ -10,26 +10,13 @@ import {
 } from "framer-motion";
 import confetti from "canvas-confetti";
 import { playSound } from "@/lib/sound";
+import {
+  Avatar3DCanvas,
+  type AvatarMood,
+  type AvatarCostume,
+} from "@/components/simple/avatar-3d-canvas";
 
-export type AvatarMood =
-  | "welcome"
-  | "inspector"
-  | "compact"
-  | "builder"
-  | "curious"
-  | "graduate"
-  | "architect"
-  | "playful"
-  | "bowtie"
-  | "celebrate";
-
-export type AvatarCostume =
-  | "auto"
-  | "none"
-  | "glasses"
-  | "gradcap"
-  | "beret"
-  | "bowtie";
+export type { AvatarMood, AvatarCostume };
 
 interface IsnaAvatar3DProps {
   mood?: AvatarMood;
@@ -171,9 +158,9 @@ export function IsnaAvatar3D({
 
   const widthClass =
     size === "hero"
-      ? "w-[215px] sm:w-[300px] lg:w-[365px] xl:w-[395px]"
+      ? "w-[270px] h-[270px] sm:w-[360px] sm:h-[360px] lg:w-[430px] lg:h-[430px] xl:w-[475px] xl:h-[475px]"
       : size === "companion"
-        ? "w-[78px] sm:w-[126px]"
+        ? "w-[86px] h-[86px] sm:w-[134px] sm:h-[134px]"
         : "w-[58px] h-[58px]";
 
   const isHappy =
@@ -183,47 +170,38 @@ export function IsnaAvatar3D({
     isWinking;
   const isCurious = mood === "curious";
 
-  return (
-    <div
-      ref={containerRef}
-      onClick={handleTap}
-      onMouseLeave={() => {
-        pointerX.set(0);
-        pointerY.set(0);
+  const svgFallback = (
+    <motion.div
+      style={{
+        rotateX: interactive3D ? rotateX : 0,
+        rotateY: interactive3D ? rotateY : 0,
+        transformStyle: "preserve-3d",
       }}
-      className={`perspective-container relative select-none cursor-pointer ${widthClass} ${className}`}
+      animate={
+        isTricking
+          ? {
+              rotateY: [0, 360],
+              y: [0, -18, 0],
+              scale: [1, 1.08, 1],
+            }
+          : {
+              y: [0, -4, 0],
+            }
+      }
+      transition={
+        isTricking
+          ? { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
+          : {
+              y: {
+                duration: 4.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              },
+            }
+      }
+      whileTap={{ scale: 0.96 }}
+      className="relative w-full h-full flex items-center justify-center"
     >
-      <motion.div
-        style={{
-          rotateX: interactive3D ? rotateX : 0,
-          rotateY: interactive3D ? rotateY : 0,
-          transformStyle: "preserve-3d",
-        }}
-        animate={
-          isTricking
-            ? {
-                rotateY: [0, 360],
-                y: [0, -18, 0],
-                scale: [1, 1.08, 1],
-              }
-            : {
-                y: [0, -4, 0],
-              }
-        }
-        transition={
-          isTricking
-            ? { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
-            : {
-                y: {
-                  duration: 4.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                },
-              }
-        }
-        whileTap={{ scale: 0.96 }}
-        className="relative w-full"
-      >
         {/* Soft 3D Ground Shadow */}
         {size !== "compact" && (
           <div
@@ -618,6 +596,34 @@ export function IsnaAvatar3D({
           )}
         </svg>
       </motion.div>
+  );
+
+  const useWebGL = size === "hero" || size === "companion";
+
+  return (
+    <div
+      ref={containerRef}
+      onClick={useWebGL ? undefined : handleTap}
+      onMouseLeave={() => {
+        pointerX.set(0);
+        pointerY.set(0);
+      }}
+      className={`perspective-container relative select-none ${
+        size === "hero" ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
+      } ${widthClass} ${className}`}
+    >
+      {useWebGL ? (
+        <Avatar3DCanvas
+          mood={mood}
+          costume={costume}
+          trickKey={trickKey}
+          allowDragSpin={size === "hero"}
+          onTap={handleTap}
+          fallback={svgFallback}
+        />
+      ) : (
+        svgFallback
+      )}
     </div>
   );
 }
@@ -827,12 +833,8 @@ export function ScrollCompanionAvatar({
                 />
               </div>
             ) : (
-              <motion.div
-                key={activeSection}
-                initial={{ scale: 0.94, rotate: -3 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 320, damping: 22 }}
-                className="rounded-3xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-card)] p-1.5 shadow-lg"
+              <div
+                className="rounded-3xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-card)] p-1.5 shadow-lg transition-transform duration-300"
               >
                 <IsnaAvatar3D
                   mood={mood}
@@ -841,7 +843,7 @@ export function ScrollCompanionAvatar({
                   interactive3D={true}
                   trickKey={trickKey}
                 />
-              </motion.div>
+              </div>
             )}
           </motion.div>
 

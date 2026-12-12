@@ -21,9 +21,9 @@ const BIOS_CYCLE = [
 ];
 
 const HERO_HINTS = [
-  "Hi! I'm Isna — scroll down and I'll show you around.",
-  "Psst! Move your cursor — my eyes follow you.",
-  "Click me anytime for a wink & watch me change as you scroll!",
+  "Hi! I'm Isna — drag me to spin in 3D or scroll down!",
+  "Psst! Move your cursor — my 3D eyes & head follow you.",
+  "Click me for a wink & watch me transform as you scroll!",
 ];
 
 export function SimpleHeroSection() {
@@ -46,7 +46,7 @@ export function SimpleHeroSection() {
   return (
     <section
       id="home"
-      className="relative min-h-[88vh] sm:min-h-[94vh] flex flex-col justify-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden"
+      className="relative min-h-[100svh] flex flex-col justify-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden"
     >
       {/* Atmospheric Mist Gradient */}
       <motion.div
@@ -54,7 +54,7 @@ export function SimpleHeroSection() {
         initial={{ opacity: 0, scale: 1.08 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[92vw] max-w-[1100px] h-[340px] rounded-full bg-gradient-to-b from-slate-200/55 via-sky-100/25 to-transparent dark:from-slate-800/35 dark:via-sky-900/15 blur-3xl"
+        className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[94vw] max-w-[1280px] h-[380px] rounded-full bg-gradient-to-b from-slate-200/55 via-sky-100/25 to-transparent dark:from-slate-800/35 dark:via-sky-900/15 blur-3xl"
       />
 
       <RainCanvas />
@@ -62,13 +62,13 @@ export function SimpleHeroSection() {
       {/* Subtle Horizon Silhouette & Waterline Tint */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-sky-200/35 via-sky-100/15 to-transparent dark:from-sky-500/10 dark:via-transparent"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-sky-200/35 via-sky-100/15 to-transparent dark:from-sky-500/10 dark:via-transparent"
       />
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 48"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-7 sm:h-9 text-[var(--border-grid)] opacity-75"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-8 sm:h-11 text-[var(--border-grid)] opacity-75"
       >
         <path
           d="M0 44 L140 34 L250 40 L410 26 L560 39 L720 30 L890 41 L1060 22 L1220 36 L1360 28 L1440 38"
@@ -78,17 +78,18 @@ export function SimpleHeroSection() {
         />
       </svg>
 
-      <div className="relative z-10 max-w-[1320px] w-full mx-auto px-5 sm:px-10 md:px-14 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-10 lg:gap-8">
-        {/* Left Column: Blur-Morph Role Title + Single-Line Aligned Pill Buttons */}
+      {/* Enlarged Full-Screen Hero Grid */}
+      <div className="relative z-10 max-w-[1440px] w-full mx-auto px-6 sm:px-10 lg:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-10 lg:gap-6">
+        {/* Left Column: Enlarged Blur-Morph Role Title + Tightly Grouped Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1"
         >
-          <div className="min-h-[82px] sm:min-h-[112px] flex items-center">
+          <div className="min-h-[100px] sm:min-h-[135px] lg:min-h-[160px] flex items-center">
             <h1
-              className={`blur-morph font-display text-[32px] sm:text-[42px] lg:text-[46px] xl:text-[52px] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--text-primary)] ${
+              className={`blur-morph font-display text-[36px] sm:text-[48px] lg:text-[54px] xl:text-[64px] font-medium tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)] ${
                 isBlurring ? "blurring" : ""
               }`}
             >
@@ -96,12 +97,11 @@ export function SimpleHeroSection() {
             </h1>
           </div>
 
-          {/* Buttons: Tight gap, NO CV button in Hero */}
-          <div className="mt-7 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-1.5">
+          <div className="mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-1.5">
             <a
               href="#about"
               onClick={() => playSound("click")}
-              className="about-wave-pill btn-pill-secondary px-4 sm:px-5 py-2.5 text-[13px] font-medium whitespace-nowrap"
+              className="about-wave-pill btn-pill-secondary px-5 sm:px-6 py-3 text-[14px] sm:text-[15px] font-medium whitespace-nowrap"
             >
               About me
             </a>
@@ -109,15 +109,15 @@ export function SimpleHeroSection() {
             <a
               href="#works"
               onClick={() => playSound("click")}
-              className="btn-pill-secondary px-4 sm:px-5 py-2.5 text-[13px] font-medium inline-flex items-center gap-1.5 group whitespace-nowrap"
+              className="btn-pill-secondary px-5 sm:px-6 py-3 text-[14px] sm:text-[15px] font-medium inline-flex items-center gap-1.5 group whitespace-nowrap"
             >
               <span>See my work</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
           </div>
         </motion.div>
 
-        {/* Center Column: Interactive 3D Hijab Avatar + sebg.ch Speech Bubble */}
+        {/* Center Column: Real 3D WebGL Hijab Avatar + sebg.ch Speech Bubble */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
           animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
@@ -129,7 +129,7 @@ export function SimpleHeroSection() {
             initial={{ opacity: 0, y: 6, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: "spring", stiffness: 360, damping: 22 }}
-            className="mb-2.5 px-4 py-2 rounded-2xl bg-[var(--bg-card)] border border-[#111111] dark:border-white/30 text-[12px] font-medium text-[var(--text-primary)] tactile-bubble max-w-[270px] text-center"
+            className="mb-1 px-4 py-2 rounded-2xl bg-[var(--bg-card)] border border-[#111111] dark:border-white/30 text-[12px] sm:text-[13px] font-medium text-[var(--text-primary)] tactile-bubble max-w-[300px] text-center"
           >
             {HERO_HINTS[hintIdx]}
           </motion.div>
@@ -142,14 +142,14 @@ export function SimpleHeroSection() {
           />
         </motion.div>
 
-        {/* Right Column: Intro Bio */}
+        {/* Right Column: Enlarged Intro Bio */}
         <motion.div
           initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4 text-[14.5px] sm:text-[15.5px] lg:text-[16px] leading-[1.65] text-[var(--text-secondary)] order-3"
+          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4 text-[15.5px] sm:text-[17px] lg:text-[18px] leading-[1.65] text-[var(--text-secondary)] order-3"
         >
-          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[14px]">
+          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[14.5px] sm:text-[15.5px]">
             <span>Hi, I&apos;m {personalInfo.name}</span>
             <span>&middot;</span>
             <span className="inline-flex items-center gap-1">
@@ -159,7 +159,7 @@ export function SimpleHeroSection() {
           </div>
 
           <p
-            className={`blur-morph text-[var(--text-primary)] font-normal max-w-[400px] ${
+            className={`blur-morph text-[var(--text-primary)] font-normal max-w-[440px] ${
               isBlurring ? "blurring" : ""
             }`}
           >
@@ -167,10 +167,10 @@ export function SimpleHeroSection() {
           </p>
 
           <div className="pt-1 space-y-1.5">
-            <p className="font-semibold text-[var(--text-primary)]">
+            <p className="font-semibold text-[var(--text-primary)] text-[15px] sm:text-[16.5px]">
               10+ web &amp; mobile products · 180+ test cases written
             </p>
-            <p className="text-[var(--text-muted)] text-[13.5px] sm:text-[14px]">
+            <p className="text-[var(--text-muted)] text-[14px] sm:text-[15px]">
               STLC, exploratory testing, React, Next.js &amp; Laravel
             </p>
           </div>
