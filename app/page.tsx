@@ -1,20 +1,5 @@
-import { PortfolioClient } from "@/components/portfolio-client";
-import {
-  education,
-  workExperience,
-  skillsData,
-  projects,
-  certificates,
-} from "@/lib/data";
+import { SimplePortfolio } from "@/components/simple/simple-portfolio";
 
 export default function PortfolioPage() {
-  return (
-    <PortfolioClient
-      education={education}
-      workExperience={workExperience}
-      skillsData={skillsData}
-      projects={projects}
-      certificates={certificates}
-    />
-  );
+  return <SimplePortfolio />;
 }

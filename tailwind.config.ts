@@ -10,10 +10,19 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
-          "var(--font-quicksand)",
-          "Quicksand",
+          "var(--font-inter)",
+          "Inter",
+          "var(--font-jakarta)",
+          "Plus Jakarta Sans",
           "ui-sans-serif",
           "system-ui",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-jakarta)",
+          "Plus Jakarta Sans",
+          "var(--font-inter)",
+          "Inter",
           "sans-serif",
         ],
         mono: [
@@ -22,7 +31,8 @@ const config: Config = {
           "ui-monospace",
           "monospace",
         ],
-        handwritten: ["var(--font-kalam)", "Kalam", "cursive"],
+        hand: ["var(--font-caveat)", "Caveat", "cursive"],
+        handwritten: ["var(--font-caveat)", "Caveat", "cursive"],
       },
       colors: {
         background: "rgb(var(--background))",

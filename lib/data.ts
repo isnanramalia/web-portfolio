@@ -1,3 +1,16 @@
+export const personalInfo = {
+  name: "Isna Nur Amalia",
+  shortName: "Isna",
+  monogram: "I",
+  role: "Quality Assurance Practitioner & Frontend Developer",
+  location: "Semarang, Indonesia",
+  email: "isnanuramalia13@gmail.com",
+  whatsapp: "https://wa.me/+6283109191936?text=Hi%20Isna,%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss...",
+  cvUrl: "/Isna Nur Amalia - CV.pdf",
+  photoUrl: "/foto.jpg",
+  siteUrl: "https://isnanramalia.vercel.app",
+};
+
 export const education = [
   {
     degree: "Bachelor of Computer Science",
@@ -307,11 +320,17 @@ export interface Project {
   githubFe?: string;
   githubBe?: string;
   website?: string;
+  slug: string;
+  year?: string;
+  role?: string;
   category: ProjectCategory;
 }
 
 export const projects: Project[] = [
   {
+    slug: "sti-alumni-website",
+    year: "2025",
+    role: "Frontend Web Developer",
     title: "Website for Computer Science Alumni",
     description:
       "A web platform for alumni of Dian Nuswantoro University's IT program, providing CV generation, job postings, and alumni tracking.",
@@ -330,6 +349,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "leolit-games",
+    year: "2025",
+    role: "Frontend Web Developer (Internship)",
     title: "Leolit Games - Company Profile Website",
     description:
       "A modern and responsive company profile website for Leolit Games, showcasing services, games, and company updates.",
@@ -348,6 +370,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "dncc-official-website",
+    year: "2024",
+    role: "Web Developer",
     title: "DNCC Official Website",
     description:
       "A comprehensive website for DNCC, providing information on events, organizational structure, and activities.",
@@ -367,6 +392,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "btng-2023",
+    year: "2023",
+    role: "Frontend Developer",
     title: "Registration Web – BTNG 2023",
     description:
       "A registration platform for BTNG 2023, an event organized by DNCC to facilitate new student recruitment.",
@@ -386,6 +414,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "devlearn",
+    year: "2024",
+    role: "Full Stack Contributor",
     title: "DevLearn",
     description:
       "Contributed to the development of DevLearn, an educational platform built with Laravel and Tailwind CSS that helps users learn effectively through proven techniques such as the Pomodoro Technique and Feynman Technique.",
@@ -394,6 +425,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "dinacom-2023",
+    year: "2023",
+    role: "Full Stack Developer",
     title: "DINACOM 2023",
     description:
       "Collaborated with the team to create a registration website for the Dinus Application Competition (DINACOM), a technology competition organized by DNCC. The platform allows participants to register their web, mobile, and desktop applications for the competition. Deploy on dinacom.dnccudinus.org.",
@@ -404,6 +438,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "btng-2024",
+    year: "2024",
+    role: "Project Manager & Frontend Lead",
     title: "Registration Web – BTNG 2024",
     description:
       "Served as Project Manager for BTNG 2024, overseeing the project by adding details from the team leader, fixing bugs, monitoring the development team to prevent errors during GitHub pushes, and deploying the application to CPanel. Deploy on btng.dnccudinus.org",
@@ -414,6 +451,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "skinker-ecommerce",
+    year: "2023",
+    role: "Full Stack Developer",
     title: "SKINKER ECOMMERCE",
     description:
       "Developed Skinker, an e-commerce platform for skincare products, as an early college project. Initially built with vanilla HTML and CSS, then migrated and rebuilt using Laravel framework with Tailwind CSS. Integrated RajaOngkir API to provide real-time shipping cost calculations, enabling accurate delivery pricing based on user location across Indonesia.",
@@ -423,6 +463,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "sicapa-academic-system",
+    year: "2025",
+    role: "Full Stack Developer",
     title: "SICAPA – Academic Performance Measurement System",
     description:
       "A web-based academic grading system that objectively measures student performance based on CPL (Graduate Learning Outcomes) and CPMK (Course Learning Outcomes).",
@@ -442,6 +485,9 @@ export const projects: Project[] = [
     category: "web",
   },
   {
+    slug: "triva-expense-splitter",
+    year: "2025",
+    role: "Mobile & AI Workflow Developer",
     title: "Triva – Group Trip Expense Splitter",
     description:
       "A mobile app for managing and splitting group trip expenses fairly, featuring AI-powered receipt scanning and natural language input.",
@@ -462,6 +508,9 @@ export const projects: Project[] = [
     category: "mobile",
   },
   {
+    slug: "manual-testing-saucedemo",
+    year: "2026",
+    role: "Quality Assurance Practitioner",
     title: "Manual Testing – Saucedemo (Swag Labs)",
     description:
       "Full-cycle manual QA on a demo e-commerce app: Test Plan, 30+ test cases across Login/Product/Cart/Checkout flows, and 9 formal bug reports with Severity & Priority classification.",
@@ -488,6 +537,9 @@ export const projects: Project[] = [
     category: "qa",
   },
   {
+    slug: "uat-testing-sti-alumni",
+    year: "2025",
+    role: "QA & UAT Lead",
     title: "UAT Testing – STI Alumni Website",
     description:
       "Conducted User Acceptance Testing (UAT) on the STI Alumni Website with 75 respondents, achieving 84% satisfaction categorized as 'Sangat Memuaskan'.",
@@ -513,6 +565,9 @@ export const projects: Project[] = [
     category: "qa",
   },
   {
+    slug: "exploratory-testing-grahcis",
+    year: "2026",
+    role: "Quality Assurance Practitioner",
     title: "Exploratory Testing – GRAHCIS Material Management",
     description:
       "Exploratory testing pada modul Material Management (Setup Item) di GRAHCIS — healthcare information system. Menghasilkan 154 test case dari 28 fitur yang diuji, dengan 24 bugs ditemukan, mencakup skenario positive, negative, dan edge case.",
@@ -540,3 +595,20 @@ export const projects: Project[] = [
     category: "qa",
   },
 ];
+
+export function getProjectBySlug(slug: string): Project | undefined {
+  return projects.find((project) => project.slug === slug);
+}
+
+export function getAdjacentProjects(slug: string): {
+  prev: Project;
+  next: Project;
+} {
+  const idx = projects.findIndex((p) => p.slug === slug);
+  if (idx === -1) {
+    return { prev: projects[projects.length - 1], next: projects[0] };
+  }
+  const prev = projects[(idx - 1 + projects.length) % projects.length];
+  const next = projects[(idx + 1) % projects.length];
+  return { prev, next };
+}

@@ -1,20 +1,27 @@
 import type React from "react";
 import type { Metadata } from "next";
-import { Quicksand, JetBrains_Mono, Kalam } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Caveat } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
-const quicksand = Quicksand({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-quicksand",
+  variable: "--font-inter",
   display: "swap",
 });
 
-const kalam = Kalam({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-kalam",
+  weight: ["500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -126,9 +133,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${quicksand.variable} ${jetbrainsMono.variable} ${kalam.variable} font-sans`}
+        className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${caveat.variable} font-sans selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-black`}
       >
         <script
           type="application/ld+json"
