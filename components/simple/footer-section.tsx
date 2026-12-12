@@ -28,7 +28,7 @@ export function SimpleFooterSection({
   return (
     <footer
       id="footer"
-      className="arch-divider relative pt-10 pb-4 overflow-hidden"
+      className="scroll-mt-20 sm:scroll-mt-24 arch-divider relative pt-10 pb-4 overflow-hidden"
     >
       {/* Halftone Dot-Matrix Reaching Hands */}
       <div className="w-full overflow-hidden mb-10">

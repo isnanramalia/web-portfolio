@@ -88,7 +88,7 @@ export function SimpleWorksSection({ onSelectProject }: WorksSectionProps) {
   return (
     <section
       id="works"
-      className="arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
+      className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
     >
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <h2 className="font-display text-[30px] sm:text-[38px] font-medium tracking-[-0.025em] text-[var(--text-primary)]">

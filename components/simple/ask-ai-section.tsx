@@ -92,7 +92,7 @@ export function SimpleAskAiSection() {
   return (
     <section
       id="ask-ai"
-      className="arch-divider py-20 sm:py-24 px-5 sm:px-8 md:px-14"
+      className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-20 sm:py-24 px-5 sm:px-8 md:px-14"
     >
       <div className="max-w-[680px] mx-auto">
         <h2 className="font-display text-[22px] sm:text-[26px] font-medium tracking-tight text-[var(--text-primary)] mb-10">

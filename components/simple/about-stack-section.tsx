@@ -264,7 +264,7 @@ export function SimpleAboutAndStackSection() {
       {/* ==================== ABOUT & JOURNEY SECTION ==================== */}
       <section
         id="about"
-        className="arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
+        className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
       >
         <div className="max-w-[780px] mb-12 space-y-5">
           <span className="text-[12px] font-medium text-[var(--text-muted)] block">
@@ -508,7 +508,7 @@ export function SimpleAboutAndStackSection() {
       {/* ==================== MY STACK & KNOWLEDGE GRAPH ==================== */}
       <section
         id="stack"
-        className="arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
+        className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
       >
         <div className="flex items-end justify-between gap-4 mb-8">
           <h3 className="font-display text-[20px] sm:text-[24px] font-medium tracking-tight text-[var(--text-primary)]">

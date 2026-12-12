@@ -31,7 +31,7 @@ export function SimpleExperimentsSection({
   return (
     <section
       id="experiments"
-      className="arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
+      className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
     >
       <div className="flex items-end justify-between gap-4 mb-10">
         <h2 className="font-display text-[28px] sm:text-[34px] font-medium tracking-[-0.025em] text-[var(--text-primary)]">

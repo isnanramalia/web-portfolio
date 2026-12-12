@@ -71,7 +71,7 @@ export function SimpleBentoSection({
       {/* Logo Ticker */}
       <section
         id="logos"
-        className="arch-divider py-10 sm:py-12 px-5 sm:px-8 md:px-14 overflow-hidden"
+        className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-10 sm:py-12 px-5 sm:px-8 md:px-14 overflow-hidden"
       >
         <div className="mb-6 flex items-center justify-between">
           <p className="text-[12px] font-medium text-[var(--text-muted)]">
@@ -119,7 +119,10 @@ export function SimpleBentoSection({
       </section>
 
       {/* Editorial Statement & Multi-Widget Interactive Bento */}
-      <section id="bento" className="arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14">
+      <section
+        id="bento"
+        className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
+      >
         <motion.h2
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}

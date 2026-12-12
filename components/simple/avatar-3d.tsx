@@ -173,7 +173,7 @@ export function IsnaAvatar3D({
     size === "hero"
       ? "w-[195px] sm:w-[275px] md:w-[305px]"
       : size === "companion"
-        ? "w-[116px] sm:w-[132px]"
+        ? "w-[78px] sm:w-[126px]"
         : "w-[58px] h-[58px]";
 
   const isHappy =
@@ -827,7 +827,13 @@ export function ScrollCompanionAvatar({
                 />
               </div>
             ) : (
-              <div className="rounded-3xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-card)] p-1.5 shadow-lg">
+              <motion.div
+                key={activeSection}
+                initial={{ scale: 0.94, rotate: -3 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 320, damping: 22 }}
+                className="rounded-3xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-card)] p-1.5 shadow-lg"
+              >
                 <IsnaAvatar3D
                   mood={mood}
                   costume={COSTUME_CYCLE[costumeIdx]}
@@ -835,7 +841,7 @@ export function ScrollCompanionAvatar({
                   interactive3D={true}
                   trickKey={trickKey}
                 />
-              </div>
+              </motion.div>
             )}
           </motion.div>
 
@@ -846,9 +852,7 @@ export function ScrollCompanionAvatar({
               initial={{ opacity: 0, x: -8, scale: 0.94 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ duration: 0.25 }}
-              className={`pointer-events-auto mb-3 max-w-[200px] sm:max-w-[240px] rounded-2xl bg-[var(--bg-card)] border border-[#111111] dark:border-white/30 px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble ${
-                isCompact ? "hidden sm:block" : "hidden sm:block"
-              }`}
+              className="hidden sm:block pointer-events-auto mb-3 max-w-[200px] sm:max-w-[240px] rounded-2xl bg-[var(--bg-card)] border border-[#111111] dark:border-white/30 px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble"
             >
               <div className="flex items-start justify-between gap-2">
                 <span>{speech}</span>
