@@ -32,7 +32,7 @@ function ScrollRevealParagraph({ text }: { text: string }) {
     "154+",
     "STLC",
     "UAT",
-    "Semarang,",
+    "Jakarta,",
   ]);
 
   return (
@@ -274,7 +274,7 @@ export function SimpleAboutAndStackSection() {
             </span>
           </FadeOnScroll>
 
-          <ScrollRevealParagraph text="I'm Isna Nur Amalia, a Computer Science graduate (GPA 3.83) based in Semarang, Indonesia — bridging Frontend engineering in React, Next.js, and Laravel, with structured Quality Assurance across STLC, exploratory testing, and UAT." />
+          <ScrollRevealParagraph text="I'm Isna Nur Amalia, a Computer Science graduate (GPA 3.83) based in Jakarta, Indonesia — bridging Frontend engineering in React, Next.js, and Laravel, with structured Quality Assurance across STLC, exploratory testing, and UAT." />
 
           <FadeOnScroll tone="secondary" className="text-[13.5px] sm:text-[14px] leading-[1.75]">
             Because I build software myself, I know how components break under edge cases, async race conditions, and unclear validation. Whether shipping production features at SRLand Properties and Leolit Games or writing 154+ exploratory test cases on GRAHCIS, I care deeply about clarity, reliability, and calm user experiences.

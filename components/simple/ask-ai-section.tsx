@@ -34,7 +34,8 @@ function answerFromIsnaData(query: string): string {
     q.includes("lokasi") ||
     q.includes("location") ||
     q.includes("based") ||
-    q.includes("semarang")
+    q.includes("semarang") ||
+    q.includes("jakarta")
   ) {
     return `I'm based in ${personalInfo.location}. Open to both remote and on-site QA or Frontend opportunities!`;
   }
@@ -93,7 +94,7 @@ function answerFromIsnaData(query: string): string {
     return `You can reach me at ${personalInfo.email}, via WhatsApp, LinkedIn (/in/isnanramalia), or click the CV button in the hero to download my resume!`;
   }
 
-  return "I'm Isna Nur Amalia, a Computer Science graduate (GPA 3.83) based in Semarang, Indonesia, working across Frontend Development (React, Next.js, Laravel) and Quality Assurance (STLC, Exploratory Testing, UAT). Ask me about GRAHCIS, SRLand Properties, UAT Alumni, or my tech stack!";
+  return "I'm Isna Nur Amalia, a Computer Science graduate (GPA 3.83) based in Jakarta, Indonesia, working across Frontend Development (React, Next.js, Laravel) and Quality Assurance (STLC, Exploratory Testing, UAT). Ask me about GRAHCIS, SRLand Properties, UAT Alumni, or my tech stack!";
 }
 
 const PRESETS = [

@@ -36,6 +36,7 @@ interface IsnaAvatar3DProps {
   costume?: AvatarCostume;
   size?: "hero" | "companion" | "compact";
   interactive3D?: boolean;
+  clickable?: boolean;
   trickKey?: number;
   onClick?: () => void;
   className?: string;
@@ -59,6 +60,7 @@ export function IsnaAvatar3D({
   costume = "auto",
   size = "hero",
   interactive3D = true,
+  clickable = true,
   trickKey = 0,
   onClick,
   className = "",
@@ -171,9 +173,9 @@ export function IsnaAvatar3D({
 
   const widthClass =
     size === "hero"
-      ? "w-[215px] sm:w-[300px] lg:w-[365px] xl:w-[395px]"
+      ? "w-[225px] sm:w-[310px] lg:w-[375px] xl:w-[410px]"
       : size === "companion"
-        ? "w-[78px] sm:w-[126px]"
+        ? "w-[106px] sm:w-[158px] md:w-[178px]"
         : "w-[58px] h-[58px]";
 
   const isHappy =
@@ -186,12 +188,14 @@ export function IsnaAvatar3D({
   return (
     <div
       ref={containerRef}
-      onClick={handleTap}
+      onClick={clickable ? handleTap : undefined}
       onMouseLeave={() => {
         pointerX.set(0);
         pointerY.set(0);
       }}
-      className={`perspective-container relative select-none cursor-pointer ${widthClass} ${className}`}
+      className={`perspective-container relative select-none ${
+        clickable ? "cursor-pointer" : "cursor-default"
+      } ${widthClass} ${className}`}
     >
       <motion.div
         style={{
@@ -202,12 +206,14 @@ export function IsnaAvatar3D({
         animate={
           isTricking
             ? {
-                rotateY: [0, 360],
-                y: [0, -18, 0],
-                scale: [1, 1.08, 1],
+                y: [0, -22, 0, -10, 0],
+                rotate: [0, -8, 8, -3, 0],
+                scale: [1, 1.06, 0.96, 1.03, 1],
               }
             : {
                 y: [0, -4, 0],
+                rotate: 0,
+                scale: 1,
               }
         }
         transition={
@@ -219,13 +225,16 @@ export function IsnaAvatar3D({
                   repeat: Infinity,
                   ease: "easeInOut",
                 },
+                rotate: { duration: 0.4 },
+                scale: { duration: 0.4 },
               }
         }
-        whileTap={{ scale: 0.96 }}
+        whileTap={clickable ? { scale: 0.96 } : undefined}
         className="relative w-full"
       >
-        {/* Soft 3D Ground Shadow */}
-        {size !== "compact" && (
+
+        {/* Soft Ground Shadow */}
+        {size === "hero" && (
           <div
             aria-hidden="true"
             className="mx-auto w-[62%] h-3 rounded-full bg-black/10 dark:bg-black/45 blur-md -mt-1 mb-1 translate-y-2 pointer-events-none"
@@ -713,6 +722,7 @@ export function ScrollCompanionAvatar({
   const [trickKey, setTrickKey] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [dismissedBubble, setDismissedBubble] = useState(false);
+  const [showActions, setShowActions] = useState(false);
 
   // Track scroll section
   useEffect(() => {
@@ -788,17 +798,35 @@ export function ScrollCompanionAvatar({
     (isDragging ? "Wheee! Release to snap back." : sectionState.speech);
   const isCompact = !overrideMood && sectionState.compact;
 
+  const gestureByMood: Record<
+    AvatarMood,
+    { rotate: number; y: number; scale: number }
+  > = {
+    welcome: { rotate: 0, y: 0, scale: 1 },
+    inspector: { rotate: 3, y: 0, scale: 1 },
+    compact: { rotate: -4, y: 8, scale: 0.72 },
+    builder: { rotate: 5, y: -4, scale: 0.98 },
+    curious: { rotate: -6, y: -2, scale: 1 },
+    graduate: { rotate: 0, y: -6, scale: 1.04 },
+    architect: { rotate: 3.5, y: 0, scale: 0.98 },
+    playful: { rotate: -3, y: -4, scale: 1.04 },
+    bowtie: { rotate: 2, y: 0, scale: 0.96 },
+    celebrate: { rotate: -5, y: -8, scale: 1.06 },
+  };
+
+  const activeGesture = gestureByMood[mood] || gestureByMood.welcome;
+
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 0, y: 36, scale: 0.85 }}
+          initial={{ opacity: 0, y: 40, scale: 0.85 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 32, scale: 0.85 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-4 left-4 md:bottom-5 md:left-6 z-40 flex items-end gap-2.5 pointer-events-none"
+          exit={{ opacity: 0, y: 36, scale: 0.85 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed bottom-1 left-2 sm:bottom-2 sm:left-5 z-40 flex items-end gap-2 pointer-events-none"
         >
-          {/* Draggable 3D Companion */}
+          {/* Frameless, Enlarged Draggable Companion with Smooth Section Gestures */}
           <motion.div
             drag
             dragSnapToOrigin
@@ -809,64 +837,76 @@ export function ScrollCompanionAvatar({
               playSound("pop");
             }}
             onDragEnd={() => setIsDragging(false)}
-            whileDrag={{ scale: 1.08, rotate: -6 }}
-            className="pointer-events-auto cursor-grab active:cursor-grabbing touch-none"
+            whileDrag={{ scale: 1.06, rotate: -6 }}
+            animate={activeGesture}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "bottom left" }}
+            className="pointer-events-auto cursor-grab active:cursor-grabbing touch-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]"
           >
-            {isCompact ? (
-              <div
-                onClick={() => setDismissedBubble((d) => !d)}
-                className="w-14 h-14 rounded-full bg-[var(--bg-card)] border-2 border-[#111111] dark:border-white/70 tactile-bubble overflow-hidden flex items-center justify-center p-1 hover:scale-105 transition-transform"
-                title="Click or drag Mini Isna"
-              >
-                <IsnaAvatar3D
-                  mood={mood}
-                  costume={COSTUME_CYCLE[costumeIdx]}
-                  size="compact"
-                  interactive3D={false}
-                  trickKey={trickKey}
-                />
-              </div>
-            ) : (
-              <motion.div
-                key={activeSection}
-                initial={{ scale: 0.94, rotate: -3 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 320, damping: 22 }}
-                className="rounded-3xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-card)] p-1.5 shadow-lg"
-              >
-                <IsnaAvatar3D
-                  mood={mood}
-                  costume={COSTUME_CYCLE[costumeIdx]}
-                  size="companion"
-                  interactive3D={true}
-                  trickKey={trickKey}
-                />
-              </motion.div>
-            )}
+            <IsnaAvatar3D
+              mood={mood}
+              costume={COSTUME_CYCLE[costumeIdx]}
+              size="companion"
+              interactive3D={false}
+              trickKey={trickKey}
+              onClick={() => {
+                setShowActions((s) => !s);
+                setDismissedBubble(false);
+              }}
+            />
           </motion.div>
 
-          {/* Speech Bubble (hidden on tiny screens when dismissed or compact unless toggled) */}
-          {!dismissedBubble && (
-            <motion.div
-              key={speech}
-              initial={{ opacity: 0, x: -8, scale: 0.94 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{ duration: 0.25 }}
-              className="hidden sm:block pointer-events-auto mb-3 max-w-[200px] sm:max-w-[240px] rounded-2xl bg-[var(--bg-card)] border border-[#111111] dark:border-white/30 px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span>{speech}</span>
-                <button
-                  type="button"
-                  aria-label="Hide bubble"
-                  onClick={() => setDismissedBubble(true)}
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs leading-none shrink-0"
+          {/* Click-triggered Action Pills & Speech Bubble */}
+          <div className="flex flex-col items-start gap-2 mb-8">
+            <AnimatePresence>
+              {showActions && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.94 }}
+                  transition={{ duration: 0.2 }}
+                  className="pointer-events-auto flex items-center gap-1.5"
                 >
-                  &times;
-                </button>
-              </div>
-            </motion.div>
-          )}
+                  <button
+                    type="button"
+                    onClick={() => triggerAvatarTrick()}
+                    className="btn-pill-secondary px-3 py-1 text-[11.5px] font-medium bg-[var(--bg-card)]/95 backdrop-blur-md"
+                  >
+                    Do a trick
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleAvatarCostume()}
+                    className="btn-pill-secondary px-3 py-1 text-[11.5px] font-medium bg-[var(--bg-card)]/95 backdrop-blur-md"
+                  >
+                    Dress me up
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {!dismissedBubble && (
+              <motion.div
+                key={speech}
+                initial={{ opacity: 0, x: -8, scale: 0.95 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="hidden sm:block pointer-events-auto max-w-[210px] sm:max-w-[245px] rounded-2xl bg-[var(--bg-card)]/95 backdrop-blur-md border border-[#111111] dark:border-white/30 px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span>{speech}</span>
+                  <button
+                    type="button"
+                    aria-label="Hide bubble"
+                    onClick={() => setDismissedBubble(true)}
+                    className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs leading-none shrink-0"
+                  >
+                    &times;
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import confetti from "canvas-confetti";
 import { IsnaAvatar3D, type AvatarCostume } from "@/components/simple/avatar-3d";
 import { playSound } from "@/lib/sound";
 
@@ -36,9 +37,12 @@ export default function NotFound() {
           mood="playful"
           costume={COSTUMES[costumeIdx].id}
           size="hero"
-          interactive3D={true}
+          interactive3D={false}
           trickKey={trickKey}
-          onClick={() => setTrickKey((k) => k + 1)}
+          onClick={() => {
+            setTrickKey((k) => k + 1);
+            confetti({ particleCount: 36, spread: 60, origin: { y: 0.6 } });
+          }}
         />
 
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -58,8 +62,9 @@ export default function NotFound() {
             onClick={() => {
               playSound("trick");
               setTrickKey((k) => k + 1);
+              confetti({ particleCount: 36, spread: 60, origin: { y: 0.6 } });
             }}
-            className="px-4 py-2 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] text-[12.5px] font-medium hover:opacity-85 transition-opacity"
+            className="btn-pill-secondary px-4 py-2 text-[12.5px] font-medium"
           >
             Do a trick
           </button>

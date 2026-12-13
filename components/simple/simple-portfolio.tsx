@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SimpleNavigation } from "@/components/simple/navigation";
+import { SimplePreloader } from "@/components/simple/preloader";
 import { SimpleHeroSection } from "@/components/simple/hero-section";
 import { SimpleBentoSection } from "@/components/simple/bento-section";
 import { SimpleWorksSection } from "@/components/simple/works-section";
@@ -57,6 +58,7 @@ export function SimplePortfolio({ initialSection }: SimplePortfolioProps) {
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
+      <SimplePreloader />
       <SimpleNavigation onOpenCallModal={() => setCallModalOpen(true)} />
 
       <SimpleHeroSection />

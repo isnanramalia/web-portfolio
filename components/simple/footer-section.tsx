@@ -3,10 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { InteractiveVinesCanvas } from "@/components/simple/interactive-vines-canvas";
-import {
-  triggerAvatarTrick,
-  cycleAvatarCostume,
-} from "@/components/simple/avatar-3d";
 import { personalInfo, socialMedia } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
@@ -53,62 +49,43 @@ export function SimpleFooterSection({
                 {personalInfo.role} &middot; {personalInfo.location}
               </p>
             </FadeOnScroll>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerAvatarTrick();
-                  onToast("Mini Isna did a 360° spin!");
-                }}
-                className="btn-pill-secondary px-3.5 py-1.5 text-[11.5px] font-medium"
-              >
-                Do a trick
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  cycleAvatarCostume();
-                  onToast("Switched Mini Isna's accessory!");
-                }}
-                className="btn-pill-secondary px-3.5 py-1.5 text-[11.5px] font-medium"
-              >
-                Dress me up
-              </button>
-            </div>
           </div>
 
-          {/* Right Columns: Menu, Contact, Extras */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 sm:gap-14 text-[13px]">
+          {/* Right Columns: Menu, Contact, Extras (Clean underlined column links) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 sm:gap-14 text-[14px]">
             <div>
-              <h4 className="text-[var(--text-muted)] font-normal mb-3">
+              <h4 className="text-[var(--text-muted)] font-normal mb-4 text-[13.5px]">
                 Menu
               </h4>
-              <ul className="space-y-2 text-[var(--text-primary)]">
+              <ul className="space-y-2.5 text-[var(--text-secondary)]">
                 <li>
-                  <a href="#home" className="hover:underline underline-offset-4">
-                    Home
+                  <a
+                    href="#home"
+                    className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
+                  >
+                    Home page
                   </a>
                 </li>
                 <li>
                   <a
                     href="#works"
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
-                    Projects
+                    Works
                   </a>
                 </li>
                 <li>
                   <a
                     href="#about"
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
-                    About &amp; Journey
+                    About me
                   </a>
                 </li>
                 <li>
                   <a
                     href="#stack"
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
                     Stack
                   </a>
@@ -117,17 +94,17 @@ export function SimpleFooterSection({
             </div>
 
             <div>
-              <h4 className="text-[var(--text-muted)] font-normal mb-3">
+              <h4 className="text-[var(--text-muted)] font-normal mb-4 text-[13.5px]">
                 Contact
               </h4>
-              <ul className="space-y-2 text-[var(--text-primary)]">
+              <ul className="space-y-2.5 text-[var(--text-secondary)]">
                 <li>
                   <button
                     type="button"
                     onClick={copyEmail}
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] text-left pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
-                    Copy Email
+                    Email
                   </button>
                 </li>
                 <li>
@@ -135,7 +112,7 @@ export function SimpleFooterSection({
                     href={personalInfo.whatsapp}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
                     WhatsApp
                   </a>
@@ -146,7 +123,7 @@ export function SimpleFooterSection({
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:underline underline-offset-4"
+                      className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                     >
                       {s.name}
                     </a>
@@ -156,15 +133,15 @@ export function SimpleFooterSection({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <h4 className="text-[var(--text-muted)] font-normal mb-3">
+              <h4 className="text-[var(--text-muted)] font-normal mb-4 text-[13.5px]">
                 Extras
               </h4>
-              <ul className="space-y-2 text-[var(--text-primary)]">
+              <ul className="space-y-2.5 text-[var(--text-secondary)]">
                 <li>
                   <a
                     href={personalInfo.cvUrl}
                     download
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
                     Download CV
                   </a>
@@ -176,7 +153,7 @@ export function SimpleFooterSection({
                       playSound("pop");
                       onOpenAiAgentModal();
                     }}
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] text-left pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
                     View as AI agent
                   </button>
@@ -184,7 +161,7 @@ export function SimpleFooterSection({
                 <li>
                   <Link
                     href="/404-costume"
-                    className="hover:underline underline-offset-4"
+                    className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
                   >
                     404 Costume Page
                   </Link>

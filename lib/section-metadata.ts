@@ -47,7 +47,7 @@ const SECTION_DATA: Record<
   contact: {
     title: "Contact — Isna Nur Amalia | Seeking QA Roles",
     description:
-      "Get in touch with Isna for QA Engineer or Frontend Developer opportunities. Open to full-time, freelance, and internship roles in Semarang, Indonesia or remote.",
+      "Get in touch with Isna for QA Engineer or Frontend Developer opportunities. Open to full-time, freelance, and internship roles in Jakarta, Indonesia or remote.",
     path: "/contact",
   },
 };

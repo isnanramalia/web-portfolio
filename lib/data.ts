@@ -3,7 +3,7 @@ export const personalInfo = {
   shortName: "Isna",
   monogram: "I",
   role: "Quality Assurance Practitioner & Frontend Developer",
-  location: "Semarang, Indonesia",
+  location: "Jakarta, Indonesia",
   email: "isnanuramalia13@gmail.com",
   whatsapp: "https://wa.me/+6283109191936?text=Hi%20Isna,%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss...",
   cvUrl: "/Isna Nur Amalia - CV.pdf",

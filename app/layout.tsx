@@ -2,6 +2,7 @@ import type React from "react";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Caveat } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { CustomCursor } from "@/components/simple/custom-cursor";
 import "./globals.css";
 
 const inter = Inter({
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     "JavaScript",
     "Web Developer",
     "Isna Nur Amalia",
-    "Semarang",
+    "Jakarta",
     "Indonesia",
   ],
   metadataBase: new URL(BASE_URL),
@@ -106,7 +107,7 @@ const jsonLd = {
     "Quality Assurance with hands-on frontend development experience. Skilled in manual testing, STLC, test case design, and bug reporting — with a developer's intuition for where and why software fails.",
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Semarang",
+    addressLocality: "Jakarta",
     addressCountry: "ID",
   },
   email: "isnanuramalia13@gmail.com",
@@ -147,6 +148,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
+          <CustomCursor />
           {children}
         </ThemeProvider>
       </body>

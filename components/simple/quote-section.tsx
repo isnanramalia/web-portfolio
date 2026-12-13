@@ -1,15 +1,30 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
 
 const QUOTE_TEXT =
   "Great work comes from genuine curiosity and caring deeply about the craft you build.";
 
 export function SimpleQuoteSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(containerRef, { once: true, amount: 0.25 });
+  const isInView = useInView(containerRef, { once: true, amount: 0.2 });
   const [typedLength, setTypedLength] = useState(0);
+
+  // Continuous Scroll-Linked Motion on the Quote Section
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 0.92", "end 0.42"],
+  });
+
+  const scrollY = useTransform(scrollYProgress, [0, 1], [34, 0]);
+  const scrollScale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
+  const scrollOpacity = useTransform(scrollYProgress, [0, 0.65, 1], [0.22, 0.85, 1]);
+  const scrollColor = useTransform(
+    scrollYProgress,
+    [0, 1],
+    ["var(--text-muted)", "var(--text-primary)"],
+  );
 
   useEffect(() => {
     if (!isInView) return;
@@ -33,27 +48,37 @@ export function SimpleQuoteSection() {
   return (
     <section
       ref={containerRef}
-      className="w-full border-t border-[var(--border-grid)] pt-16 pb-10 sm:pt-24 sm:pb-12 px-5 sm:px-10 text-center"
+      className="w-full border-t border-[var(--border-grid)] pt-16 pb-10 sm:pt-24 sm:pb-12 px-5 sm:px-10 text-center overflow-hidden"
     >
-      <div className="max-w-[600px] mx-auto">
-        <blockquote className="font-hand text-[20px] sm:text-[24px] lg:text-[27px] leading-[1.38] text-[var(--text-primary)] min-h-[68px]">
+      <motion.div
+        style={{
+          y: scrollY,
+          scale: scrollScale,
+          opacity: scrollOpacity,
+        }}
+        className="max-w-[600px] mx-auto"
+      >
+        <motion.blockquote
+          style={{ color: scrollColor }}
+          className="font-hand text-[20px] sm:text-[24px] lg:text-[27px] leading-[1.38] min-h-[68px]"
+        >
           &ldquo;{QUOTE_TEXT.slice(0, typedLength)}
           {!done ? (
             <span className="inline-block w-[2px] h-[0.9em] bg-current ml-1 align-middle animate-pulse" />
           ) : (
             <>&rdquo;</>
           )}
-        </blockquote>
+        </motion.blockquote>
 
         <motion.cite
-          initial={{ opacity: 0, y: 4 }}
-          animate={done ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
-          transition={{ duration: 0.35 }}
+          initial={{ opacity: 0, y: 6 }}
+          animate={done ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="block not-italic font-hand text-[17px] sm:text-[19px] text-[var(--text-muted)] mt-2.5"
         >
           &mdash; Steve Jobs
         </motion.cite>
-      </div>
+      </motion.div>
     </section>
   );
 }

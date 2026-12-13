@@ -10,7 +10,7 @@ import {
   Check,
   Download,
   Send,
-  Sparkles,
+  MessageSquare,
 } from "lucide-react";
 import {
   personalInfo,
@@ -108,7 +108,7 @@ export function GetInTouchModal({
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[var(--text-muted)]" />
+                <MessageSquare className="w-4 h-4 text-[var(--text-muted)]" />
                 <span className="text-[12px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
                   Say Hello to {personalInfo.shortName}
                 </span>
