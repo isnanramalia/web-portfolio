@@ -517,23 +517,21 @@ export function SimpleAboutAndStackSection({
               <div
                 key={`${src}-${idx}`}
                 onMouseEnter={() => setHoveredPhotoIdx(idx)}
-                className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] transition-all duration-300 ease-out ${
+                className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] transition-[filter,opacity] duration-300 ease-out ${
                   idx === 0 && galleryPhotos.length % 2 === 1
                     ? "col-span-2 md:col-span-3"
                     : ""
                 } ${colSpanClass} ${
-                  isBlurred
-                    ? "blur-[3.5px] opacity-60 scale-[0.985]"
-                    : isFocused
-                      ? "blur-0 opacity-100 scale-[1.02]"
-                      : "blur-0 opacity-100 scale-100"
+                  isBlurred ? "blur-[3.5px] opacity-60" : "blur-0 opacity-100"
                 }`}
               >
                 <SafeImage
                   src={src}
                   alt={`Isna gallery photo ${idx + 1}`}
                   fallbackLabel={`Isna ${idx + 1}`}
-                  className={`w-full h-full object-cover ${focalClass}`}
+                  className={`w-full h-full object-cover ${focalClass} transition-transform duration-500 ease-out ${
+                    isFocused ? "scale-100" : "scale-[1.06]"
+                  }`}
                 />
               </div>
             );
