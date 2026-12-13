@@ -10,6 +10,7 @@ import {
 } from "@/lib/data";
 import { ScrollCompanionAvatar } from "@/components/simple/avatar-3d";
 import { ProjectBackButton } from "@/components/simple/project-back-button";
+import { SafeImage } from "@/components/simple/safe-image";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -104,11 +105,12 @@ export default function ProjectDetailPage({
         </div>
 
         {/* Hero Visual Frame */}
-        <div className="rounded-3xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] mb-14 shadow-sm">
-          <img
+        <div className="rounded-3xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] mb-14 shadow-sm h-[260px] sm:h-[420px] lg:h-[500px]">
+          <SafeImage
             src={project.image}
             alt={project.title}
-            className="w-full max-h-[520px] object-cover"
+            fallbackLabel={project.title}
+            className="w-full h-full object-cover"
           />
         </div>
 

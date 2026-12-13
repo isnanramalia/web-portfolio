@@ -176,7 +176,7 @@ export function SimpleFooterSection({
           tone="secondary"
           className="flex flex-wrap items-center justify-center gap-3 text-[11.5px] pb-4"
         >
-          <span>Designed and built by {personalInfo.name}</span>
+          <span>Built by {personalInfo.name}</span>
           <span className="w-4 h-4 rounded-sm bg-[var(--bg-tile)] border border-[var(--border-card)] inline-flex items-center justify-center font-display font-bold text-[9px] text-[var(--text-primary)]">
             {personalInfo.monogram}
           </span>
@@ -195,9 +195,9 @@ export function SimpleFooterSection({
       {/* Giant Faint Bottom Watermark: "isna amalia" spanning full width */}
       <div
         aria-hidden="true"
-        className="w-full text-center select-none pointer-events-none leading-[0.8] -mb-2 sm:-mb-5"
+        className="w-full text-center select-none pointer-events-none leading-[0.76] -mb-2 sm:-mb-6 overflow-hidden"
       >
-        <span className="font-display font-bold tracking-[-0.04em] text-[var(--watermark-color)] text-[13.5vw] whitespace-nowrap block transition-colors duration-300">
+        <span className="font-display font-bold tracking-[-0.055em] text-[var(--watermark-color)] text-[17.4vw] whitespace-nowrap block transition-colors duration-300">
           isna amalia
         </span>
       </div>

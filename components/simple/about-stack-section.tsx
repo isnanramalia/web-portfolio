@@ -11,6 +11,7 @@ import {
 } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
+import { SafeImage } from "@/components/simple/safe-image";
 
 /* -------------------- SCROLL-REVEAL WORD-BY-WORD (sebg.ch) -------------------- */
 
@@ -284,9 +285,10 @@ export function SimpleAboutAndStackSection() {
         {/* 3-Card Real Portfolio Collage */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end mb-16">
           <div className="md:col-span-4 h-[230px] rounded-2xl overflow-hidden relative border border-[var(--border-card)] bg-[var(--bg-tile)]">
-            <img
+            <SafeImage
               src="/project/grahcis.jpg"
               alt="GRAHCIS QA Exploratory Testing"
+              fallbackLabel="GRAHCIS QA"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
@@ -296,9 +298,10 @@ export function SimpleAboutAndStackSection() {
           </div>
 
           <div className="md:col-span-4 h-[290px] rounded-2xl overflow-hidden relative border border-[var(--border-card)] bg-[#18181B]">
-            <img
+            <SafeImage
               src="/foto.jpg"
               alt="Isna Nur Amalia"
+              fallbackLabel="Isna Nur Amalia"
               className="w-full h-full object-cover object-top"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
@@ -308,9 +311,10 @@ export function SimpleAboutAndStackSection() {
           </div>
 
           <div className="md:col-span-4 h-[215px] rounded-2xl overflow-hidden relative border border-[var(--border-card)] bg-[#0F172A]">
-            <img
+            <SafeImage
               src="/project/leolit.png"
               alt="Leolit Games Company Profile"
+              fallbackLabel="Leolit Games"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
@@ -530,11 +534,14 @@ export function SimpleAboutAndStackSection() {
               title={skill.name}
               className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400 transition-colors"
             >
-              <img
-                src={skill.logo}
-                alt={skill.name}
-                className="w-7 h-7 object-contain grayscale contrast-125 dark:brightness-110"
-              />
+              <div className="w-7 h-7 rounded-md overflow-hidden flex items-center justify-center">
+                <SafeImage
+                  src={skill.logo}
+                  alt={skill.name}
+                  compact
+                  className="w-7 h-7 object-contain grayscale contrast-125 dark:brightness-110"
+                />
+              </div>
               <span className="text-[10px] font-mono text-[var(--text-muted)] text-center leading-tight">
                 {skill.name}
               </span>
@@ -543,7 +550,7 @@ export function SimpleAboutAndStackSection() {
         </div>
 
         {/* Interactive Knowledge Graph */}
-        <div className="relative w-full bg-[var(--bg-card)] rounded-3xl border border-[var(--border-card)] overflow-hidden">
+        <div className="relative w-full overflow-hidden">
           <svg
             viewBox="0 0 1000 470"
             className="w-full h-[310px] sm:h-[420px] select-none"

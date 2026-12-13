@@ -37,6 +37,7 @@ interface IsnaAvatar3DProps {
   size?: "hero" | "companion" | "compact";
   interactive3D?: boolean;
   clickable?: boolean;
+  floating?: boolean;
   trickKey?: number;
   onClick?: () => void;
   className?: string;
@@ -61,6 +62,7 @@ export function IsnaAvatar3D({
   size = "hero",
   interactive3D = true,
   clickable = true,
+  floating = true,
   trickKey = 0,
   onClick,
   className = "",
@@ -173,7 +175,7 @@ export function IsnaAvatar3D({
 
   const widthClass =
     size === "hero"
-      ? "w-[225px] sm:w-[310px] lg:w-[375px] xl:w-[410px]"
+      ? "w-[270px] sm:w-[370px] lg:w-[440px] xl:w-[500px]"
       : size === "companion"
         ? "w-[106px] sm:w-[158px] md:w-[178px]"
         : "w-[58px] h-[58px]";
@@ -210,38 +212,36 @@ export function IsnaAvatar3D({
                 rotate: [0, -8, 8, -3, 0],
                 scale: [1, 1.06, 0.96, 1.03, 1],
               }
-            : {
-                y: [0, -4, 0],
-                rotate: 0,
-                scale: 1,
-              }
+            : floating
+              ? {
+                  y: [0, -4, 0],
+                  rotate: 0,
+                  scale: 1,
+                }
+              : {
+                  y: 0,
+                  rotate: 0,
+                  scale: 1,
+                }
         }
         transition={
           isTricking
             ? { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
-            : {
-                y: {
-                  duration: 4.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                },
-                rotate: { duration: 0.4 },
-                scale: { duration: 0.4 },
-              }
+            : floating
+              ? {
+                  y: {
+                    duration: 4.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  },
+                  rotate: { duration: 0.4 },
+                  scale: { duration: 0.4 },
+                }
+              : { duration: 0 }
         }
         whileTap={clickable ? { scale: 0.96 } : undefined}
         className="relative w-full"
       >
-
-        {/* Soft Ground Shadow */}
-        {size === "hero" && (
-          <div
-            aria-hidden="true"
-            className="mx-auto w-[62%] h-3 rounded-full bg-black/10 dark:bg-black/45 blur-md -mt-1 mb-1 translate-y-2 pointer-events-none"
-            style={{ transform: "translateZ(-25px)" }}
-          />
-        )}
-
         <svg
           viewBox="0 0 360 335"
           fill="none"
@@ -745,7 +745,11 @@ export function ScrollCompanionAvatar({
 
     const onScroll = () => {
       const y = window.scrollY;
-      setVisible(y > 380);
+      const footerEl = document.getElementById("footer");
+      const inFooter = footerEl
+        ? footerEl.getBoundingClientRect().top <= window.innerHeight * 0.86
+        : false;
+      setVisible(y > 380 && !inFooter);
 
       let current = "home";
       for (const id of sectionOrder) {
@@ -824,40 +828,10 @@ export function ScrollCompanionAvatar({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 36, scale: 0.85 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-1 left-2 sm:bottom-2 sm:left-5 z-40 flex items-end gap-2 pointer-events-none"
+          className="fixed bottom-1 left-2 sm:bottom-2 sm:left-5 z-40 flex flex-col items-start gap-2 pointer-events-none"
         >
-          {/* Frameless, Enlarged Draggable Companion with Smooth Section Gestures */}
-          <motion.div
-            drag
-            dragSnapToOrigin
-            dragElastic={0.42}
-            dragTransition={{ bounceStiffness: 280, bounceDamping: 20 }}
-            onDragStart={() => {
-              setIsDragging(true);
-              playSound("pop");
-            }}
-            onDragEnd={() => setIsDragging(false)}
-            whileDrag={{ scale: 1.06, rotate: -6 }}
-            animate={activeGesture}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: "bottom left" }}
-            className="pointer-events-auto cursor-grab active:cursor-grabbing touch-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]"
-          >
-            <IsnaAvatar3D
-              mood={mood}
-              costume={COSTUME_CYCLE[costumeIdx]}
-              size="companion"
-              interactive3D={false}
-              trickKey={trickKey}
-              onClick={() => {
-                setShowActions((s) => !s);
-                setDismissedBubble(false);
-              }}
-            />
-          </motion.div>
-
-          {/* Click-triggered Action Pills & Speech Bubble */}
-          <div className="flex flex-col items-start gap-2 mb-8">
+          {/* Click-triggered Action Pills & Speech Bubble ABOVE Companion Avatar */}
+          <div className="flex flex-col items-start gap-1.5 ml-1">
             <AnimatePresence>
               {showActions && (
                 <motion.div
@@ -888,10 +862,10 @@ export function ScrollCompanionAvatar({
             {!dismissedBubble && (
               <motion.div
                 key={speech}
-                initial={{ opacity: 0, x: -8, scale: 0.95 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 6, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="hidden sm:block pointer-events-auto max-w-[210px] sm:max-w-[245px] rounded-2xl bg-[var(--bg-card)]/95 backdrop-blur-md border border-[#111111] dark:border-white/30 px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble"
+                className="pointer-events-auto max-w-[205px] sm:max-w-[235px] rounded-2xl bg-[var(--bg-card)]/95 backdrop-blur-md border border-[#111111] dark:border-white/30 px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble"
               >
                 <div className="flex items-start justify-between gap-2">
                   <span>{speech}</span>
@@ -907,6 +881,36 @@ export function ScrollCompanionAvatar({
               </motion.div>
             )}
           </div>
+
+          {/* Frameless, Enlarged Draggable Companion with Smooth Section Gestures */}
+          <motion.div
+            drag
+            dragSnapToOrigin
+            dragElastic={0.42}
+            dragTransition={{ bounceStiffness: 280, bounceDamping: 20 }}
+            onDragStart={() => {
+              setIsDragging(true);
+              playSound("pop");
+            }}
+            onDragEnd={() => setIsDragging(false)}
+            whileDrag={{ scale: 1.06, rotate: -6 }}
+            animate={activeGesture}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "bottom left" }}
+            className="pointer-events-auto cursor-grab active:cursor-grabbing touch-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]"
+          >
+            <IsnaAvatar3D
+              mood={mood}
+              costume={COSTUME_CYCLE[costumeIdx]}
+              size="companion"
+              interactive3D={false}
+              trickKey={trickKey}
+              onClick={() => {
+                setShowActions((s) => !s);
+                setDismissedBubble(false);
+              }}
+            />
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

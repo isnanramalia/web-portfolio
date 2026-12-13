@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -24,6 +23,7 @@ import {
 import { projects, type Project, type ProjectCategory } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
+import { SafeImage } from "@/components/simple/safe-image";
 
 type FilterKey = "all" | ProjectCategory;
 type ViewMode = "showcase" | "grid" | "deck";
@@ -155,12 +155,13 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
                   <div className="my-auto py-3">
                     <div className="rounded-xl overflow-hidden bg-white p-2 shadow-md">
                       <div className="relative h-[185px] sm:h-[205px] rounded-lg overflow-hidden bg-neutral-100">
-                        <Image
+                        <SafeImage
                           src={item.image}
                           alt={item.title}
                           width={560}
                           height={360}
                           quality={78}
+                          fallbackLabel={item.title}
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -302,12 +303,12 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
       </div>
 
       {/* Pagination Controls Below Deck */}
-      <div className="mt-7 flex items-center justify-center gap-3.5">
+      <div className="mt-7 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => goTo(safeIdx - 1, -1)}
           aria-label="Previous project card"
-          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-tile)] hover:bg-[var(--bg-card)] text-[var(--text-primary)] flex items-center justify-center transition-colors"
+          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-tile)] text-[var(--text-primary)] flex items-center justify-center transition-colors shrink-0 shadow-sm"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -321,10 +322,10 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
                 type="button"
                 aria-label={`Go to card ${idx + 1}`}
                 onClick={() => goTo(idx)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className={`h-2 rounded-full transition-all duration-300 shrink-0 ${
                   active
-                    ? "w-6 bg-[var(--text-primary)]"
-                    : "w-1.5 bg-[var(--text-muted)]/40 hover:bg-[var(--text-muted)]"
+                    ? "w-6 bg-[#111111] dark:bg-white"
+                    : "w-2 bg-neutral-400/50 dark:bg-neutral-500/55 hover:bg-neutral-600 dark:hover:bg-neutral-300"
                 }`}
               />
             );
@@ -335,7 +336,7 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
           type="button"
           onClick={() => goTo(safeIdx + 1, 1)}
           aria-label="Next project card"
-          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-tile)] hover:bg-[var(--bg-card)] text-[var(--text-primary)] flex items-center justify-center transition-colors"
+          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-tile)] text-[var(--text-primary)] flex items-center justify-center transition-colors shrink-0 shadow-sm"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -568,13 +569,14 @@ export function SimpleWorksSection() {
                         </span>
                       </div>
 
-                      <div className="relative h-[240px] sm:h-[310px] overflow-hidden bg-neutral-900">
-                        <Image
+                      <div className="relative h-[240px] sm:h-[310px] overflow-hidden bg-[var(--bg-tile)]">
+                        <SafeImage
                           src={currentFeatured.image}
                           alt={currentFeatured.title}
                           width={760}
                           height={460}
                           quality={78}
+                          fallbackLabel={currentFeatured.title}
                           className="w-full h-full object-cover opacity-95"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
@@ -657,17 +659,6 @@ export function SimpleWorksSection() {
                           &rarr;
                         </span>
                       </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playSound("click");
-                          setViewMode("deck");
-                        }}
-                        className="btn-pill-secondary px-4 py-2 text-[12.5px] font-medium"
-                      >
-                        Try Card Deck &rarr;
-                      </button>
                     </div>
                   </div>
                 </motion.div>
@@ -694,12 +685,13 @@ export function SimpleWorksSection() {
                   >
                     <div>
                       <div className="relative h-44 rounded-2xl overflow-hidden bg-[var(--bg-tile)] mb-4 border border-[var(--border-card)]">
-                        <Image
+                        <SafeImage
                           src={item.image}
                           alt={item.title}
                           width={560}
                           height={320}
                           quality={70}
+                          fallbackLabel={item.title}
                           className="w-full h-full object-cover"
                         />
                         <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-mono uppercase">

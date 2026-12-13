@@ -7,6 +7,7 @@ import { Lock, Search, Check, ArrowUpRight } from "lucide-react";
 import { projects } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
+import { SafeImage } from "@/components/simple/safe-image";
 
 interface BentoSectionProps {
   onToast: (msg: string) => void;
@@ -208,9 +209,11 @@ export function SimpleBentoSection({ onToast }: BentoSectionProps) {
                 className="group w-24 h-24 sm:w-32 sm:h-32 flex items-center justify-center shrink-0 cursor-pointer"
               >
                 {item.logo ? (
-                  <img
+                  <SafeImage
                     src={item.logo}
                     alt={item.name}
+                    compact
+                    fallbackClassName="rounded-2xl"
                     className="w-full h-full object-contain grayscale contrast-125 dark:brightness-110 group-hover:grayscale-0 transition-all duration-300"
                   />
                 ) : (

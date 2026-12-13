@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
@@ -24,6 +23,7 @@ import {
 } from "lucide-react";
 import { projects, personalInfo, type Project } from "@/lib/data";
 import { playSound, setSoundEnabled, subscribeSound } from "@/lib/sound";
+import { SafeImage } from "@/components/simple/safe-image";
 
 interface NavigationProps {
   onOpenCallModal: () => void;
@@ -476,12 +476,13 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
               <div className="hidden md:flex md:col-span-5 bg-[var(--bg-tile)]/80 rounded-2xl p-3.5 flex-col justify-between border border-[var(--border-card)]">
                 <div>
                   <div className="relative rounded-xl overflow-hidden border border-[var(--border-card)] mb-3 h-[132px] bg-[var(--bg-card)]">
-                    <Image
+                    <SafeImage
                       src={hoveredProject.image}
                       alt={hoveredProject.title}
                       width={320}
                       height={180}
                       quality={60}
+                      fallbackLabel={hoveredProject.title}
                       className="w-full h-full object-cover transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />

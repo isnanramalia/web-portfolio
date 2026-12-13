@@ -42,6 +42,18 @@ const GARDEN_FLOWERS = [
   { x: 1362, h: 21, c: "#38BDF8" },
 ];
 
+const NIGHT_MOTES = [
+  "top-[14%] left-[14%]",
+  "top-[22%] left-[34%]",
+  "top-[12%] left-[56%]",
+  "top-[28%] left-[72%]",
+  "top-[18%] right-[26%]",
+  "top-[36%] left-[18%]",
+  "top-[26%] right-[12%]",
+  "top-[42%] right-[22%]",
+  "top-[32%] left-[44%]",
+];
+
 export function SimpleHeroSection() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -65,31 +77,36 @@ export function SimpleHeroSection() {
     return () => clearInterval(cycleTimer);
   }, []);
 
-  // Slower, gentle seasonal weather progression (~12.5s per stage)
+  // Extended clear period (~28s) before clouds & rain roll through
   useEffect(() => {
-    const weatherTimer = setInterval(() => {
+    const STAGE_DURATIONS: Record<WeatherStage, number> = {
+      clear: 28000,
+      cloudy: 12000,
+      overcast: 11000,
+      rain: 12500,
+    };
+    const stageDuration = STAGE_DURATIONS[WEATHER_ORDER[weatherIdx]];
+    const weatherTimer = setTimeout(() => {
       setWeatherIdx((prev) => (prev + 1) % WEATHER_ORDER.length);
-    }, 12500);
-    return () => clearInterval(weatherTimer);
-  }, []);
+    }, stageDuration);
+    return () => clearTimeout(weatherTimer);
+  }, [weatherIdx]);
 
   const isDark = mounted && resolvedTheme === "dark";
   const stage = WEATHER_ORDER[weatherIdx];
 
   const sunMoonOpacity =
-    stage === "clear" ? 1 : stage === "cloudy" ? 0.62 : stage === "overcast" ? 0.18 : 0.06;
+    stage === "clear" ? 1 : stage === "cloudy" ? 0.68 : stage === "overcast" ? 0.25 : 0.1;
   const cloudOpacity =
-    stage === "clear" ? 0.1 : stage === "cloudy" ? 0.56 : stage === "overcast" ? 0.84 : 0.94;
+    stage === "clear" ? 0.42 : stage === "cloudy" ? 0.72 : stage === "overcast" ? 0.92 : 1;
   const overcastWashOpacity =
-    stage === "clear" ? 0 : stage === "cloudy" ? 0.16 : stage === "overcast" ? 0.48 : 0.68;
+    stage === "clear" ? 0 : stage === "cloudy" ? 0.14 : stage === "overcast" ? 0.44 : 0.64;
   const rainIntensity =
-    stage === "clear" ? 0 : stage === "cloudy" ? 0.12 : stage === "overcast" ? 0.34 : 0.95;
+    stage === "clear" ? 0 : stage === "cloudy" ? 0.22 : stage === "overcast" ? 0.58 : 1;
 
-  // Mini garden blooms brightest when clear/sunny; softens gently when raining
   const gardenOpacity =
     stage === "clear" ? 0.95 : stage === "cloudy" ? 0.8 : stage === "overcast" ? 0.6 : 0.45;
 
-  // Gradual restrained puddle water at bottom (0px -> 4px -> 11px -> 21px)
   const waterHeight =
     stage === "clear" ? 0 : stage === "cloudy" ? 4 : stage === "overcast" ? 11 : 21;
   const waterOpacity =
@@ -100,7 +117,7 @@ export function SimpleHeroSection() {
       id="home"
       className="relative min-h-[100svh] flex flex-col justify-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden"
     >
-      {/* 1. Seasonal Sky & Sun / Moon Atmosphere */}
+      {/* 1. Reference Sky Backdrop & Crepuscular Diagonal Sun / Moon Rays */}
       <motion.div
         aria-hidden="true"
         animate={{ opacity: sunMoonOpacity }}
@@ -109,47 +126,64 @@ export function SimpleHeroSection() {
       >
         {!isDark ? (
           <>
-            {/* Sunny Light Mode: Warm Sunbeams & Golden Sun */}
+            {/* Pale sky-blue upper atmospheric tint */}
+            <div className="absolute inset-0 bg-gradient-to-b from-sky-100/65 via-sky-50/15 to-transparent" />
+
+            {/* Soft Warm Corner Sun Glare Source (Top-Right Light Yellow Sun) */}
             <div
-              className="absolute -top-32 right-[-6%] w-[540px] h-[540px] rounded-full blur-3xl"
+              className="absolute -top-24 -right-24 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(253,230,138,0.65) 0%, rgba(254,243,199,0.28) 45%, transparent 75%)",
+                  "radial-gradient(circle at 72% 28%, rgba(255,253,240,0.65) 0%, rgba(254,240,138,0.34) 26%, rgba(253,230,138,0.12) 52%, transparent 74%)",
+                filter: "blur(12px)",
               }}
             />
-            <div className="absolute top-12 right-[8%] sm:right-[12%] w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-amber-200 via-yellow-100 to-amber-50/40 blur-[2px] opacity-85" />
+
+            {/* Light & Airy Directional Sunbeams fanning diagonally */}
             <div
-              className="absolute -top-10 right-[4%] w-[420px] h-[480px] opacity-30 rotate-[-24deg]"
+              className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(253,230,138,0.45) 0%, rgba(254,243,199,0.12) 55%, transparent 100%)",
-                filter: "blur(24px)",
+                  "conic-gradient(from 0deg at 102% -2%, transparent 0deg, transparent 192deg, rgba(254,240,138,0.22) 197deg, transparent 204deg, rgba(253,230,138,0.18) 210deg, transparent 217deg, rgba(254,240,138,0.25) 223deg, transparent 231deg, rgba(253,230,138,0.19) 238deg, transparent 246deg, rgba(254,240,138,0.14) 252deg, transparent 262deg, transparent 360deg)",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse at 100% 0%, black 0%, rgba(0,0,0,0.82) 38%, rgba(0,0,0,0.28) 62%, transparent 84%)",
+                maskImage:
+                  "radial-gradient(ellipse at 100% 0%, black 0%, rgba(0,0,0,0.82) 38%, rgba(0,0,0,0.28) 62%, transparent 84%)",
+                filter: "blur(8px)",
               }}
             />
           </>
         ) : (
           <>
-            {/* Dark Mode: Luminous Moon, Halo & Twinkling Stars */}
+            {/* Dark Mode: Brilliant White Corner Spotlight Source */}
             <div
-              className="absolute -top-28 right-[-4%] w-[480px] h-[480px] rounded-full blur-3xl"
+              className="absolute -top-24 -right-24 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(186,230,253,0.26) 0%, rgba(165,180,252,0.12) 45%, transparent 75%)",
+                  "radial-gradient(circle at 72% 28%, rgba(255,255,255,0.92) 0%, rgba(241,245,249,0.46) 22%, rgba(203,213,225,0.16) 48%, transparent 74%)",
+                filter: "blur(12px)",
               }}
             />
-            <div className="absolute top-14 right-[8%] sm:right-[13%] w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-slate-100 via-slate-200 to-slate-400/70 shadow-[0_0_55px_rgba(186,230,253,0.35)] opacity-90" />
-            {[
-              "top-[14%] left-[14%]",
-              "top-[22%] left-[34%]",
-              "top-[12%] left-[56%]",
-              "top-[28%] left-[72%]",
-              "top-[18%] right-[26%]",
-              "top-[36%] left-[18%]",
-            ].map((pos, idx) => (
+
+            {/* Volumetric White Spotlight Beams ("cahaya lampu sorot" fanning diagonally) */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "conic-gradient(from 0deg at 102% -2%, transparent 0deg, transparent 192deg, rgba(255,255,255,0.22) 197deg, transparent 204deg, rgba(241,245,249,0.16) 210deg, transparent 217deg, rgba(255,255,255,0.26) 223deg, transparent 231deg, rgba(226,232,240,0.2) 238deg, transparent 246deg, rgba(255,255,255,0.14) 252deg, transparent 262deg, transparent 360deg)",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse at 100% 0%, black 0%, rgba(0,0,0,0.85) 36%, rgba(0,0,0,0.3) 60%, transparent 84%)",
+                maskImage:
+                  "radial-gradient(ellipse at 100% 0%, black 0%, rgba(0,0,0,0.85) 36%, rgba(0,0,0,0.3) 60%, transparent 84%)",
+                filter: "blur(7px)",
+              }}
+            />
+
+            {NIGHT_MOTES.map((pos, idx) => (
               <span
                 key={idx}
-                className={`absolute ${pos} w-1 h-1 rounded-full bg-slate-200/70 animate-pulse`}
-                style={{ animationDelay: `${idx * 450}ms` }}
+                className={`absolute ${pos} w-1 h-1 rounded-full bg-slate-200/55 animate-pulse`}
+                style={{ animationDelay: `${idx * 420}ms` }}
               />
             ))}
           </>
@@ -164,38 +198,67 @@ export function SimpleHeroSection() {
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-300/45 via-slate-200/20 to-transparent dark:from-slate-900/65 dark:via-slate-800/30 dark:to-transparent"
       />
 
-      {/* 3. Drifting Layered Clouds */}
+      {/* 3. Soft Puffy Multi-Lobe Clouds (matching reference screenshots) */}
       <motion.div
         aria-hidden="true"
         animate={{ opacity: cloudOpacity }}
         transition={{ duration: 4.2, ease: "easeInOut" }}
-        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
       >
+        {/* Left Fluffy Cloud Cluster */}
         <motion.div
-          animate={{ x: ["-6%", "6%", "-6%"] }}
-          transition={{ duration: 36, repeat: Infinity, ease: "easeInOut" }}
-          className={`absolute top-6 left-[4%] w-[420px] h-[130px] rounded-full blur-2xl ${
-            stage === "overcast" || stage === "rain"
-              ? "bg-slate-400/45 dark:bg-slate-700/55"
-              : "bg-white/80 dark:bg-slate-600/35"
-          }`}
-        />
+          animate={{ x: ["-3%", "4%", "-3%"] }}
+          transition={{ duration: 34, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-8 left-[6%] sm:left-[12%] w-[260px] h-[110px]"
+        >
+          <div
+            className={`absolute left-8 top-4 w-28 h-20 rounded-full blur-xl ${
+              isDark ? "bg-slate-600/25" : "bg-white/95"
+            }`}
+          />
+          <div
+            className={`absolute left-2 top-8 w-24 h-16 rounded-full blur-xl ${
+              isDark ? "bg-slate-600/20" : "bg-white/90"
+            }`}
+          />
+          <div
+            className={`absolute left-20 top-7 w-28 h-16 rounded-full blur-xl ${
+              isDark ? "bg-slate-500/20" : "bg-white/90"
+            }`}
+          />
+        </motion.div>
+
+        {/* Center-Right Fluffy Cloud Cluster */}
         <motion.div
-          animate={{ x: ["8%", "-8%", "8%"] }}
-          transition={{ duration: 42, repeat: Infinity, ease: "easeInOut" }}
-          className={`absolute top-14 right-[6%] w-[520px] h-[150px] rounded-full blur-2xl ${
-            stage === "overcast" || stage === "rain"
-              ? "bg-slate-400/50 dark:bg-slate-700/60"
-              : "bg-slate-100/85 dark:bg-slate-600/40"
-          }`}
-        />
+          animate={{ x: ["4%", "-5%", "4%"] }}
+          transition={{ duration: 40, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-6 right-[14%] sm:right-[22%] w-[340px] h-[130px]"
+        >
+          <div
+            className={`absolute left-12 top-3 w-36 h-24 rounded-full blur-2xl ${
+              isDark ? "bg-slate-600/25" : "bg-white/95"
+            }`}
+          />
+          <div
+            className={`absolute left-2 top-9 w-28 h-20 rounded-full blur-xl ${
+              isDark ? "bg-slate-600/20" : "bg-white/85"
+            }`}
+          />
+          <div
+            className={`absolute left-28 top-10 w-32 h-20 rounded-full blur-xl ${
+              isDark ? "bg-slate-500/20" : "bg-white/90"
+            }`}
+          />
+        </motion.div>
+
+        {/* Wide Subtle High Mist */}
         <motion.div
-          animate={{ x: ["-4%", "5%", "-4%"] }}
+          animate={{ x: ["-4%", "4%", "-4%"] }}
           transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
-          className={`absolute top-2 left-[32%] w-[480px] h-[120px] rounded-full blur-3xl ${
+          className={`absolute top-1 left-[34%] w-[420px] h-[95px] rounded-full blur-2xl ${
             stage === "overcast" || stage === "rain"
-              ? "bg-slate-500/40 dark:bg-slate-800/65"
-              : "bg-white/75 dark:bg-slate-700/30"
+              ? "bg-slate-400/45 dark:bg-slate-700/45"
+              : "bg-white/75 dark:bg-slate-700/25"
           }`}
         />
       </motion.div>
@@ -203,7 +266,7 @@ export function SimpleHeroSection() {
       {/* 4. Dynamic Rain Canvas */}
       <RainCanvas intensity={rainIntensity} />
 
-      {/* 5. Taman Mini at Bottom of Hero (Visible & lush in Sunny/Clear, softens in Rain) */}
+      {/* 5. Taman Mini at Bottom of Hero */}
       <motion.div
         aria-hidden="true"
         animate={{ opacity: gardenOpacity }}
@@ -215,7 +278,6 @@ export function SimpleHeroSection() {
           preserveAspectRatio="none"
           className="w-full h-9 sm:h-12 block"
         >
-          {/* Gentle rolling turf edge */}
           <path
             d="M0 52 L0 44 Q180 34 360 43 T720 40 T1080 43 T1440 39 L1440 52 Z"
             fill={isDark ? "rgba(34, 197, 94, 0.14)" : "rgba(74, 222, 128, 0.22)"}
@@ -227,7 +289,6 @@ export function SimpleHeroSection() {
             strokeWidth="1.2"
           />
 
-          {/* Mini grass tufts & wildflowers */}
           {GARDEN_FLOWERS.map((fl, idx) => {
             const topY = 44 - fl.h;
             return (
@@ -267,7 +328,7 @@ export function SimpleHeroSection() {
         </svg>
       </motion.div>
 
-      {/* 6. Gradual Subtle Rain Puddle / Water Layer at Bottom (0px -> 21px max) */}
+      {/* 6. Gradual Subtle Rain Puddle / Water Layer at Bottom */}
       <motion.div
         aria-hidden="true"
         animate={{ height: waterHeight, opacity: waterOpacity }}
@@ -305,18 +366,18 @@ export function SimpleHeroSection() {
         )}
       </motion.div>
 
-      {/* Hero Grid */}
-      <div className="relative z-10 max-w-[1320px] w-full mx-auto px-6 sm:px-10 md:px-14 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-10 lg:gap-8">
-        {/* Left Column: Blur-Morph Role Title + Tightly Grouped Buttons */}
+      {/* Hero Grid (Enlarged Scale Across All Columns) */}
+      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-6 sm:px-10 md:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 sm:gap-12 lg:gap-8">
+        {/* Left Column: Enlarged Role Title + Pill Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1"
         >
-          <div className="min-h-[82px] sm:min-h-[112px] flex items-center">
+          <div className="min-h-[96px] sm:min-h-[136px] flex items-center">
             <h1
-              className={`blur-morph font-display text-[32px] sm:text-[42px] lg:text-[46px] xl:text-[52px] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--text-primary)] ${
+              className={`blur-morph font-display text-[38px] sm:text-[50px] lg:text-[56px] xl:text-[62px] font-medium tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)] ${
                 isBlurring ? "blurring" : ""
               }`}
             >
@@ -324,11 +385,11 @@ export function SimpleHeroSection() {
             </h1>
           </div>
 
-          <div className="mt-7 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-1.5">
+          <div className="mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-2">
             <a
               href="#about"
               onClick={() => playSound("click")}
-              className="about-wave-pill btn-pill-secondary px-4 sm:px-5 py-2.5 text-[13px] font-medium whitespace-nowrap"
+              className="about-wave-pill btn-pill-secondary px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium whitespace-nowrap"
             >
               About me
             </a>
@@ -336,56 +397,43 @@ export function SimpleHeroSection() {
             <a
               href="#works"
               onClick={() => playSound("click")}
-              className="btn-pill-secondary px-4 sm:px-5 py-2.5 text-[13px] font-medium inline-flex items-center gap-1.5 group whitespace-nowrap"
+              className="btn-pill-secondary px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium inline-flex items-center gap-1.5 group whitespace-nowrap"
             >
               <span>See my work</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
           </div>
         </motion.div>
 
-        {/* Center Column: Avatar (eyes track cursor only, not clickable in Hero) */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-4 flex flex-col justify-center items-center order-1 lg:order-2 relative"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 360, damping: 22 }}
-            className="mb-2.5 px-4 py-2 rounded-2xl bg-[var(--bg-card)] border border-[#111111] dark:border-white/30 text-[12px] font-medium text-[var(--text-primary)] tactile-bubble max-w-[270px] text-center"
-          >
-            Hi! I&apos;m Isna — scroll down and I&apos;ll show you around.
-          </motion.div>
-
+        {/* Center Column: Large Static Avatar (only eyes track cursor, no label, no floating animation) */}
+        <div className="lg:col-span-4 flex flex-col justify-center items-center order-1 lg:order-2 relative">
           <IsnaAvatar3D
             mood="welcome"
             size="hero"
             interactive3D={false}
             clickable={false}
+            floating={false}
           />
-        </motion.div>
+        </div>
 
-        {/* Right Column: Intro Bio */}
+        {/* Right Column: Enlarged Intro Bio */}
         <motion.div
           initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4 text-[14.5px] sm:text-[15.5px] lg:text-[16px] leading-[1.65] text-[var(--text-secondary)] order-3"
+          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4 text-[15.5px] sm:text-[17px] lg:text-[17.5px] leading-[1.65] text-[var(--text-secondary)] order-3"
         >
-          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[14px]">
+          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[14.5px] sm:text-[15px]">
             <span>Hi, I&apos;m {personalInfo.name}</span>
             <span>&middot;</span>
             <span className="inline-flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" />
+              <MapPin className="w-4 h-4" />
               Jakarta
             </span>
           </div>
 
           <p
-            className={`blur-morph text-[var(--text-primary)] font-normal max-w-[400px] ${
+            className={`blur-morph text-[var(--text-primary)] font-normal max-w-[440px] ${
               isBlurring ? "blurring" : ""
             }`}
           >
@@ -396,7 +444,7 @@ export function SimpleHeroSection() {
             <p className="font-semibold text-[var(--text-primary)]">
               10+ web &amp; mobile products · 180+ test cases written
             </p>
-            <p className="text-[var(--text-muted)] text-[13.5px] sm:text-[14px]">
+            <p className="text-[var(--text-muted)] text-[14px] sm:text-[14.5px]">
               STLC, exploratory testing, React, Next.js &amp; Laravel
             </p>
           </div>
