@@ -35,3 +35,21 @@ export function getExperienceMediaMap(): Record<string, string[]> {
 
   return result;
 }
+
+/**
+ * Dynamically scans `public/isna/*` on the server
+ * and returns an array of public image URLs for the About Me gallery.
+ */
+export function getIsnaGalleryPhotos(): string[] {
+  const baseDir = path.join(process.cwd(), "public", "isna");
+  try {
+    if (!fs.existsSync(baseDir)) return [];
+    return fs
+      .readdirSync(baseDir, { withFileTypes: true })
+      .filter((f) => f.isFile() && IMAGE_EXT_REGEX.test(f.name))
+      .map((f) => `/isna/${encodeURIComponent(f.name)}`)
+      .sort();
+  } catch {
+    return [];
+  }
+}

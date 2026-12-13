@@ -239,14 +239,14 @@ function AdaptiveExperiencePhoto({
           ? "w-[170px] h-[170px]"
           : "w-[214px] h-[146px]"
       : orientation === "portrait"
-        ? "w-[166px] h-[238px]"
+        ? "w-[146px] h-[210px]"
         : orientation === "square"
-          ? "w-[198px] h-[198px]"
-          : "w-[242px] h-[168px]";
+          ? "w-[174px] h-[174px]"
+          : "w-[212px] h-[146px]";
 
   return (
     <div
-      className={`${sizeClass} rounded-2xl overflow-hidden border border-black/15 dark:border-white/20 bg-[var(--bg-card)] p-1.5 shadow-xl shrink-0 transition-[width,height] duration-200`}
+      className={`${sizeClass} rounded-2xl overflow-hidden border border-black/10 dark:border-white/15 bg-[var(--bg-card)] p-1.5 shrink-0 transition-[width,height] duration-200`}
     >
       <img
         src={src}
@@ -268,13 +268,92 @@ function AdaptiveExperiencePhoto({
   );
 }
 
+const ABSTRACT_OFFSETS = [
+  { y: -8, rotate: -3.5 },
+  { y: 10, rotate: 3.2 },
+  { y: -5, rotate: -2.2 },
+  { y: 8, rotate: 4 },
+  { y: -6, rotate: -3 },
+];
+
+function DynamicAlignedImageTrail({
+  active,
+  label,
+  images,
+  placeBelow,
+  offsetX,
+  offsetY,
+}: {
+  active: boolean;
+  label: string;
+  images: string[];
+  placeBelow: boolean;
+  offsetX: ReturnType<typeof useSpring>;
+  offsetY: ReturnType<typeof useSpring>;
+}) {
+  return (
+    <AnimatePresence>
+      {active && images.length > 0 && (
+        <motion.div
+          style={{ x: offsetX, y: offsetY }}
+          initial={{
+            opacity: 0,
+            scale: 0.94,
+          }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.94 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className={`hidden md:flex items-center gap-3.5 sm:gap-4 absolute right-2 lg:right-6 ${
+            placeBelow ? "top-full mt-3" : "bottom-full mb-3"
+          } z-40 pointer-events-none`}
+        >
+          {images.map((src, idx) => {
+            const scatter = ABSTRACT_OFFSETS[idx % ABSTRACT_OFFSETS.length];
+            return (
+              <motion.div
+                key={`${label}-${src}-${idx}`}
+                initial={{
+                  opacity: 0,
+                  y: scatter.y + (placeBelow ? -10 : 12),
+                  scale: 0.86,
+                  rotate: 0,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: scatter.y,
+                  scale: 1,
+                  rotate: scatter.rotate,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 220,
+                  damping: 22,
+                  delay: idx * 0.06,
+                }}
+              >
+                <AdaptiveExperiencePhoto
+                  src={src}
+                  alt={`${label} documentation ${idx + 1}`}
+                  variant="fanned"
+                />
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function SimpleAboutAndStackSection({
   experienceMedia = {},
+  isnaPhotos = [],
 }: {
   experienceMedia?: Record<string, string[]>;
+  isnaPhotos?: string[];
 }) {
   const [expandedRoleKey, setExpandedRoleKey] = useState<string | null>(
-    "Bank Negara Indonesia (BNI)-0",
+    "BNI (via NTT DATA)-0",
   );
   const [expandedEduKey, setExpandedEduKey] = useState<string | null>(null);
   const [aboutTab, setAboutTab] = useState<
@@ -284,18 +363,22 @@ export function SimpleAboutAndStackSection({
   const [articles, setArticles] = useState<MediumArticle[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
 
-  // Desktop Hover Fanned Cards state + Touch/Mobile detection
+  // About Me Photo Gallery hover blur index
+  const [hoveredPhotoIdx, setHoveredPhotoIdx] = useState<number | null>(null);
+
+  // Desktop Dynamic Abstract Aligned Image Trail (follows header cursor smoothly, no overlap)
   const [isTouchOnly, setIsTouchOnly] = useState(false);
   const [hoveredOrg, setHoveredOrg] = useState<{
     key: string;
     label: string;
     images: string[];
+    placeBelow: boolean;
   } | null>(null);
 
-  const cursorX = useMotionValue(-999);
-  const cursorY = useMotionValue(-999);
-  const smoothX = useSpring(cursorX, { stiffness: 190, damping: 24, mass: 0.65 });
-  const smoothY = useSpring(cursorY, { stiffness: 190, damping: 24, mass: 0.65 });
+  const rawShiftX = useMotionValue(0);
+  const rawShiftY = useMotionValue(0);
+  const smoothShiftX = useSpring(rawShiftX, { stiffness: 140, damping: 22, mass: 0.7 });
+  const smoothShiftY = useSpring(rawShiftY, { stiffness: 140, damping: 22, mass: 0.7 });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -306,6 +389,14 @@ export function SimpleAboutAndStackSection({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  const updateShift = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    rawShiftX.set(nx * 24);
+    rawShiftY.set(ny * 10);
+  };
+
   const handleHeaderEnter = (
     e: React.MouseEvent<HTMLButtonElement>,
     key: string,
@@ -315,20 +406,28 @@ export function SimpleAboutAndStackSection({
     if (typeof window !== "undefined" && window.innerWidth < 768) return;
     const images = resolveExperienceImages(orgName, experienceMedia);
     if (images.length === 0) return;
-    cursorX.set(e.clientX);
-    cursorY.set(Math.max(265, e.clientY));
-    setHoveredOrg({ key, label: orgName, images: images.slice(0, 5) });
+    const rect = e.currentTarget.getBoundingClientRect();
+    updateShift(e);
+    setHoveredOrg({
+      key,
+      label: orgName,
+      images,
+      placeBelow: rect.top < 270,
+    });
   };
 
   const handleHeaderMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (isTouchOnly || !hoveredOrg) return;
-    cursorX.set(e.clientX);
-    cursorY.set(Math.max(265, e.clientY));
+    updateShift(e);
   };
 
   const handleHeaderLeave = () => {
     setHoveredOrg(null);
+    rawShiftX.set(0);
+    rawShiftY.set(0);
   };
+
+  const galleryPhotos = isnaPhotos.length > 0 ? isnaPhotos : ["/foto.jpg"];
 
   useEffect(() => {
     let active = true;
@@ -391,46 +490,54 @@ export function SimpleAboutAndStackSection({
           </FadeOnScroll>
         </div>
 
-        {/* 3-Card Real Portfolio Collage */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end mb-16">
-          <div className="md:col-span-4 h-[230px] rounded-2xl overflow-hidden relative border border-[var(--border-card)] bg-[var(--bg-tile)]">
-            <SafeImage
-              src="/project/grahcis.jpg"
-              alt="GRAHCIS QA Exploratory Testing"
-              fallbackLabel="GRAHCIS QA"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-            <span className="absolute bottom-3 left-3 bg-black/75 text-white text-[10.5px] px-2.5 py-1 rounded-full">
-              154 Test Cases &middot; GRAHCIS QA
-            </span>
-          </div>
+        {/* Isna Photo Gallery (public/isna) — hovering one softly blurs the others */}
+        <div
+          onMouseLeave={() => setHoveredPhotoIdx(null)}
+          className="grid grid-cols-2 md:grid-cols-6 gap-3.5 sm:gap-4 mb-16"
+        >
+          {galleryPhotos.map((src, idx) => {
+            const isBlurred =
+              hoveredPhotoIdx !== null && hoveredPhotoIdx !== idx;
+            const isFocused = hoveredPhotoIdx === idx;
+            const colSpanClass =
+              galleryPhotos.length === 5
+                ? idx < 2
+                  ? "md:col-span-3 h-[220px] sm:h-[280px]"
+                  : "md:col-span-2 h-[200px] sm:h-[240px]"
+                : "md:col-span-2 h-[210px] sm:h-[250px]";
 
-          <div className="md:col-span-4 h-[290px] rounded-2xl overflow-hidden relative border border-[var(--border-card)] bg-[#18181B]">
-            <SafeImage
-              src="/foto.jpg"
-              alt="Isna Nur Amalia"
-              fallbackLabel="Isna Nur Amalia"
-              className="w-full h-full object-cover object-top"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-            <span className="absolute bottom-3 left-3 bg-white/20 backdrop-blur-xs text-white text-[10.5px] px-2.5 py-1 rounded-full">
-              Isna Nur Amalia &middot; UDINUS &apos;26
-            </span>
-          </div>
+            const lowerSrc = src.toLowerCase();
+            const focalClass = lowerSrc.includes("/a.")
+              ? "md:object-[50%_18%] object-[50%_18%]"
+              : lowerSrc.includes("foto.")
+                ? "md:object-[50%_15%] object-[50%_15%]"
+                : "object-center";
 
-          <div className="md:col-span-4 h-[215px] rounded-2xl overflow-hidden relative border border-[var(--border-card)] bg-[#0F172A]">
-            <SafeImage
-              src="/project/leolit.png"
-              alt="Leolit Games Company Profile"
-              fallbackLabel="Leolit Games"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-            <span className="absolute bottom-3 left-3 bg-black/75 text-white text-[10.5px] px-2.5 py-1 rounded-full">
-              Next.js &amp; Motion &middot; Leolit Games
-            </span>
-          </div>
+            return (
+              <div
+                key={`${src}-${idx}`}
+                onMouseEnter={() => setHoveredPhotoIdx(idx)}
+                className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] transition-all duration-300 ease-out ${
+                  idx === 0 && galleryPhotos.length % 2 === 1
+                    ? "col-span-2 md:col-span-3"
+                    : ""
+                } ${colSpanClass} ${
+                  isBlurred
+                    ? "blur-[3.5px] opacity-60 scale-[0.985]"
+                    : isFocused
+                      ? "blur-0 opacity-100 scale-[1.02]"
+                      : "blur-0 opacity-100 scale-100"
+                }`}
+              >
+                <SafeImage
+                  src={src}
+                  alt={`Isna gallery photo ${idx + 1}`}
+                  fallbackLabel={`Isna ${idx + 1}`}
+                  className={`w-full h-full object-cover ${focalClass}`}
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* Journey / Certificates / Writing Tabs */}
@@ -496,7 +603,7 @@ export function SimpleAboutAndStackSection({
                   experienceMedia,
                 );
                 return (
-                  <div key={item.key} className="py-3.5 px-2">
+                  <div key={item.key} className="relative py-3.5 px-2">
                     {/* Hover effect restricted ONLY to header button (title, company, period) */}
                     <button
                       type="button"
@@ -526,6 +633,18 @@ export function SimpleAboutAndStackSection({
                         />
                       </div>
                     </button>
+
+                    {/* Dynamic Non-Overlapping Aligned Image Trail (Desktop hover on header only) */}
+                    {!isTouchOnly && (
+                      <DynamicAlignedImageTrail
+                        active={hoveredOrg?.key === item.key}
+                        label={item.company}
+                        images={hoveredOrg?.key === item.key ? hoveredOrg.images : []}
+                        placeBelow={hoveredOrg?.placeBelow ?? false}
+                        offsetX={smoothShiftX}
+                        offsetY={smoothShiftY}
+                      />
+                    )}
 
                     {isOpen && (
                       <motion.div
@@ -573,7 +692,7 @@ export function SimpleAboutAndStackSection({
                 return (
                   <div
                     key={edu.institution}
-                    className="py-3.5 px-2 bg-[var(--bg-subtle)]/50"
+                    className="relative py-3.5 px-2 bg-[var(--bg-subtle)]/50"
                   >
                     <button
                       type="button"
@@ -603,6 +722,18 @@ export function SimpleAboutAndStackSection({
                         />
                       </div>
                     </button>
+
+                    {/* Dynamic Non-Overlapping Aligned Image Trail for Education */}
+                    {!isTouchOnly && (
+                      <DynamicAlignedImageTrail
+                        active={hoveredOrg?.key === eduKey}
+                        label={edu.institution}
+                        images={hoveredOrg?.key === eduKey ? hoveredOrg.images : []}
+                        placeBelow={hoveredOrg?.placeBelow ?? false}
+                        offsetX={smoothShiftX}
+                        offsetY={smoothShiftY}
+                      />
+                    )}
 
                     {isEduOpen && (
                       <motion.div
@@ -635,68 +766,6 @@ export function SimpleAboutAndStackSection({
                   </div>
                 );
               })}
-            </div>
-          )}
-
-          {/* Desktop Hover Effect: Fanned Out Stack of Documentation Photos Following Cursor */}
-          {!isTouchOnly && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden md:block"
-            >
-              <AnimatePresence>
-                {hoveredOrg && (
-                  <motion.div
-                    key={hoveredOrg.key}
-                    style={{ x: smoothX, y: smoothY }}
-                    initial={{ opacity: 0, scale: 0.82 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.85 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="fixed top-0 left-0 -translate-x-1/2 -translate-y-[112%] pointer-events-none"
-                  >
-                    <div className="relative flex items-center justify-center">
-                      {hoveredOrg.images.map((src, idx) => {
-                        const total = hoveredOrg.images.length;
-                        const offset = idx - (total - 1) / 2;
-                        const rotate = offset * 8.5;
-                        const shiftX = offset * 48;
-                        const shiftY = Math.abs(offset) * 10;
-
-                        return (
-                          <motion.div
-                            key={`${hoveredOrg.key}-${src}`}
-                            initial={{ opacity: 0, scale: 0.78, x: 0, y: 12, rotate: 0 }}
-                            animate={{
-                              opacity: 1,
-                              scale: 1,
-                              x: shiftX,
-                              y: shiftY,
-                              rotate,
-                            }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 210,
-                              damping: 22,
-                              delay: idx * 0.04,
-                            }}
-                            style={{
-                              zIndex: idx + 1,
-                              position: idx === 0 ? "relative" : "absolute",
-                            }}
-                          >
-                            <AdaptiveExperiencePhoto
-                              src={src}
-                              alt={`${hoveredOrg.label} documentation ${idx + 1}`}
-                              variant="fanned"
-                            />
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
           )}
 

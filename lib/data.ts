@@ -59,6 +59,26 @@ export interface WorkExperience {
 
 export const workExperience: WorkExperience[] = [
   {
+    company: "BNI (via NTT DATA)",
+    logo: "/logo/bni.png",
+    website: "https://www.bni.co.id/",
+    roles: [
+      {
+        title: "Product Owner Tester",
+        period: "Aug 2026 – Present",
+        shortDescription:
+          "Ensuring the quality of Wondr by BNI's Wealth features through Functional Testing, User Acceptance Testing (UAT), and issue investigation.",
+        fullDescription: `As a Manual Tester, I am responsible for ensuring the quality of Wondr by BNI's Wealth features through Functional Testing and User Acceptance Testing (UAT). My responsibilities include:
+
+• Executing functional testing and UAT to validate application functionality against business requirements.
+• Collaborating with Product Owners to understand requirements and verify feature implementations.
+• Identifying, documenting, and reporting defects, ensuring clear evidence and reproducible test results.
+• Investigating application issues using Kibana/Elastic, DBeaver, and Redis.
+• Managing test execution, defect tracking, and testing documentation using Jira.`,
+      },
+    ],
+  },
+  {
     company: "SRLand Properties",
     logo: "/logo/srland.png",
     website: "https://srland.id/",

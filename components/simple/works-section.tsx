@@ -28,29 +28,6 @@ import { SafeImage } from "@/components/simple/safe-image";
 type FilterKey = "all" | ProjectCategory;
 type ViewMode = "showcase" | "grid" | "deck";
 
-const PROCESS_CARDS = [
-  {
-    step: "01",
-    title: "Exploratory First.",
-    body: "Explore live flows before rigid scripting to uncover state edge cases and hidden system behavior.",
-  },
-  {
-    step: "02",
-    title: "Positive, Negative & Edge.",
-    body: "Cover happy paths, mandatory boundaries, and multi-role permissions across real workflows.",
-  },
-  {
-    step: "03",
-    title: "Severity-Ranked Triage.",
-    body: "Document reproducible steps, expected vs actual results, and clear Severity & Priority.",
-  },
-  {
-    step: "04",
-    title: "Builder-Eye Root Cause.",
-    body: "Connect UI symptoms back to React state, API payloads, and backend validation logic.",
-  },
-];
-
 /* Interactive Flip-Card Deck with Pagination Controls & Throw-Aside Drag */
 function PaginationDeckStage({ items }: { items: Project[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
