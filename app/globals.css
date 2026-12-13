@@ -142,21 +142,23 @@ html.theme-transitioning *::after {
 .arch-divider::after {
   content: "";
   position: absolute;
-  top: -3px;
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background-color: var(--text-muted);
-  opacity: 0.45;
+  top: -2.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background-color: var(--text-primary);
+  opacity: 0.85;
+  box-shadow: 0 0 0 6px var(--bg-page);
   pointer-events: none;
+  z-index: 2;
 }
 
 .arch-divider::before {
-  left: -3px;
+  left: -2px;
 }
 
 .arch-divider::after {
-  right: -3px;
+  right: -2px;
 }
 
 @media (max-width: 1280px) {
@@ -164,9 +166,11 @@ html.theme-transitioning *::after {
     border-left: none;
     border-right: none;
   }
-  .arch-divider::before,
+  .arch-divider::before {
+    left: 14px;
+  }
   .arch-divider::after {
-    display: none;
+    right: 14px;
   }
 }
 

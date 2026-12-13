@@ -48,8 +48,13 @@ export function SimpleQuoteSection() {
   return (
     <section
       ref={containerRef}
-      className="w-full border-t border-[var(--border-grid)] pt-16 pb-10 sm:pt-24 sm:pb-12 px-5 sm:px-10 text-center overflow-hidden"
+      className="w-full border-t border-[var(--border-grid)] relative"
     >
+      <div
+        aria-hidden="true"
+        className="max-w-[1260px] mx-auto arch-divider -mt-[1px] pointer-events-none"
+      />
+      <div className="pt-16 pb-10 sm:pt-24 sm:pb-12 px-5 sm:px-10 text-center overflow-hidden">
       <motion.div
         style={{
           y: scrollY,
@@ -79,6 +84,7 @@ export function SimpleQuoteSection() {
           &mdash; Steve Jobs
         </motion.cite>
       </motion.div>
+      </div>
     </section>
   );
 }

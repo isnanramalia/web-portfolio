@@ -174,7 +174,7 @@ export function SimpleBentoSection({ onToast }: BentoSectionProps) {
       {/* Logo Ticker — Raw enlarged logos (NO background circle), besar-mengecil-besar, grayscale -> color on hover */}
       <section
         id="logos"
-        className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-12 sm:py-14 px-5 sm:px-8 md:px-14 overflow-hidden"
+        className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-12 sm:py-14 px-5 sm:px-8 md:px-14"
       >
         <FadeOnScroll tone="secondary" className="mb-7 flex items-center justify-between">
           <p className="text-[12.5px] font-medium">
