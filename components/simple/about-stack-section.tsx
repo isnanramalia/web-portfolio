@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { ChevronDown, ExternalLink, Award, BookOpen } from "lucide-react";
 import {
   education,
@@ -12,6 +12,7 @@ import {
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
 import { SafeImage } from "@/components/simple/safe-image";
+import { resolveExperienceImages } from "@/lib/experience-resolver";
 
 /* -------------------- SCROLL-REVEAL WORD-BY-WORD (sebg.ch) -------------------- */
 
@@ -210,7 +211,21 @@ interface MediumArticle {
   readingTime: number;
 }
 
-export function SimpleAboutAndStackSection() {
+interface TrailCard {
+  id: number;
+  src: string;
+  x: number;
+  y: number;
+  rotate: number;
+  dx: number;
+  dy: number;
+}
+
+export function SimpleAboutAndStackSection({
+  experienceMedia = {},
+}: {
+  experienceMedia?: Record<string, string[]>;
+}) {
   const [expandedRoleKey, setExpandedRoleKey] = useState<string | null>(
     "SRLand Properties-0",
   );
@@ -220,6 +235,66 @@ export function SimpleAboutAndStackSection() {
   const [activeNodeId, setActiveNodeId] = useState<string>("qa-stlc");
   const [articles, setArticles] = useState<MediumArticle[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
+
+  // Smooth Cursor Image Trail state
+  const [trailCards, setTrailCards] = useState<TrailCard[]>([]);
+  const lastSpawnPosRef = useRef({ x: -999, y: -999, time: 0 });
+  const trailSeqRef = useRef(0);
+  const imgIdxRef = useRef(0);
+  const trailTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      trailTimersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const spawnTrailCard = (
+    clientX: number,
+    clientY: number,
+    orgName: string,
+    force = false,
+  ) => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
+    const images = resolveExperienceImages(orgName, experienceMedia);
+    if (images.length === 0) return;
+
+    const now = performance.now();
+    const dist = Math.hypot(
+      clientX - lastSpawnPosRef.current.x,
+      clientY - lastSpawnPosRef.current.y,
+    );
+    const elapsed = now - lastSpawnPosRef.current.time;
+
+    if (!force && (dist < 76 || elapsed < 155)) return;
+    if (force && elapsed < 190) return;
+
+    lastSpawnPosRef.current = { x: clientX, y: clientY, time: now };
+
+    const src = images[imgIdxRef.current % images.length];
+    imgIdxRef.current += 1;
+
+    const id = ++trailSeqRef.current;
+    const rotate = (Math.random() - 0.5) * 12;
+    const dx = (Math.random() - 0.5) * 20;
+    const dy = -12 - Math.random() * 14;
+
+    setTrailCards((prev) => [
+      ...prev.slice(-4),
+      { id, src, x: clientX, y: clientY, rotate, dx, dy },
+    ]);
+
+    const timerId = window.setTimeout(() => {
+      setTrailCards((prev) => prev.filter((c) => c.id !== id));
+    }, 1050);
+    trailTimersRef.current.push(timerId);
+  };
+
+  const resetTrailCursor = () => {
+    lastSpawnPosRef.current = { x: -999, y: -999, time: performance.now() };
+  };
 
   useEffect(() => {
     let active = true;
@@ -361,11 +436,23 @@ export function SimpleAboutAndStackSection() {
           </div>
 
           {aboutTab === "journey" && (
-            <div className="divide-y divide-[var(--border-grid)] border-t border-b border-[var(--border-grid)]">
+            <div
+              onMouseLeave={resetTrailCursor}
+              className="divide-y divide-[var(--border-grid)] border-t border-b border-[var(--border-grid)]"
+            >
               {flattenedRoles.map((item) => {
                 const isOpen = expandedRoleKey === item.key;
                 return (
-                  <div key={item.key} className="py-3.5 px-2">
+                  <div
+                    key={item.key}
+                    onMouseEnter={(e) =>
+                      spawnTrailCard(e.clientX, e.clientY, item.company, true)
+                    }
+                    onPointerMove={(e) =>
+                      spawnTrailCard(e.clientX, e.clientY, item.company, false)
+                    }
+                    className="py-3.5 px-2 transition-colors hover:bg-[var(--bg-subtle)]/60"
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -408,7 +495,13 @@ export function SimpleAboutAndStackSection() {
               {education.map((edu) => (
                 <div
                   key={edu.institution}
-                  className="py-3.5 px-2 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center text-[13px] bg-[var(--bg-subtle)]/50"
+                  onMouseEnter={(e) =>
+                    spawnTrailCard(e.clientX, e.clientY, edu.institution, true)
+                  }
+                  onPointerMove={(e) =>
+                    spawnTrailCard(e.clientX, e.clientY, edu.institution, false)
+                  }
+                  className="py-3.5 px-2 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center text-[13px] bg-[var(--bg-subtle)]/50 transition-colors hover:bg-[var(--bg-subtle)]/80"
                 >
                   <div className="sm:col-span-5 font-medium text-[var(--text-primary)]">
                     {edu.degree}
@@ -423,6 +516,51 @@ export function SimpleAboutAndStackSection() {
               ))}
             </div>
           )}
+
+          {/* Smooth Floating Cursor Image Trail Portal Layer */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden md:block"
+          >
+            <AnimatePresence>
+              {trailCards.map((card) => (
+                <motion.div
+                  key={card.id}
+                  initial={{
+                    opacity: 0,
+                    scale: 0.72,
+                    x: card.x - 64,
+                    y: card.y - 46,
+                    rotate: card.rotate * 0.4,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    x: card.x - 64 + card.dx,
+                    y: card.y - 54 + card.dy,
+                    rotate: card.rotate,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    scale: 0.86,
+                    y: card.y - 36 + card.dy,
+                  }}
+                  transition={{
+                    duration: 0.52,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="absolute top-0 left-0 w-[136px] h-[96px] rounded-2xl overflow-hidden border border-black/15 dark:border-white/20 bg-[var(--bg-card)] p-1 shadow-xl"
+                >
+                  <SafeImage
+                    src={card.src}
+                    alt="Experience memory"
+                    compact
+                    className="w-full h-full object-cover rounded-xl"
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
 
           {aboutTab === "certificates" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useTheme } from "next-themes";
 
 interface FadeOnScrollProps {
   children: React.ReactNode;
@@ -18,19 +19,28 @@ function ScrollWord({
   progress,
   range,
   tone,
+  isDark,
 }: {
   word: string;
   progress: MotionValue<number>;
   range: [number, number];
   tone: "primary" | "secondary";
+  isDark: boolean;
 }) {
   const opacity = useTransform(progress, range, [0.22, 1]);
+  const targetColor =
+    tone === "secondary"
+      ? isDark
+        ? "#a1a1aa"
+        : "#52525b"
+      : isDark
+        ? "#f4f4f6"
+        : "#111111";
+
   const color = useTransform(
     progress,
     range,
-    tone === "secondary"
-      ? ["rgba(113, 113, 122, 0.38)", "var(--text-secondary)"]
-      : ["rgba(113, 113, 122, 0.35)", "var(--text-primary)"],
+    ["rgba(113, 113, 122, 0.36)", targetColor],
   );
 
   return (
@@ -50,23 +60,35 @@ export function FadeOnScroll({
   tone = "primary",
 }: FadeOnScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
+
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 0.94", "end 0.56"],
   });
 
   const scrollOpacity = useTransform(scrollYProgress, [0, 1], [0.24, 1]);
-  const scrollColor = useTransform(
-    scrollYProgress,
-    [0, 1],
+  const startColor = "rgba(113, 113, 122, 0.45)";
+  const endColor =
     tone === "secondary"
-      ? ["rgba(113, 113, 122, 0.38)", "var(--text-secondary)"]
-      : ["var(--text-muted)", "var(--text-primary)"],
-  );
+      ? isDark
+        ? "#a1a1aa"
+        : "#52525b"
+      : isDark
+        ? "#f4f4f6"
+        : "#111111";
+
+  const scrollColor = useTransform(scrollYProgress, [0, 1], [startColor, endColor]);
 
   const Component = motion[as] as typeof motion.div;
 
-  // When children is plain text, animate word-by-word progressively on scroll
   if (colorShift && typeof children === "string") {
     const words = children.trim().split(/\s+/);
     return (
@@ -88,6 +110,7 @@ export function FadeOnScroll({
               progress={scrollYProgress}
               range={[start, end]}
               tone={tone}
+              isDark={isDark}
             />
           );
         })}

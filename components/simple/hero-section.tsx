@@ -21,8 +21,23 @@ const BIOS_CYCLE = [
   "From system architecture in Laravel & TypeScript to 154+ exploratory test cases — shipping software that holds up under real users.",
 ];
 
-type WeatherStage = "clear" | "cloudy" | "overcast" | "rain";
-const WEATHER_ORDER: WeatherStage[] = ["clear", "cloudy", "overcast", "rain"];
+// a. berawan putih & langit biru -> b. cerah cahaya sorot -> c. langit mendung -> d. grimis -> e. hujan
+type WeatherStage = "partlyCloudy" | "sunny" | "overcast" | "drizzle" | "rain";
+const WEATHER_ORDER: WeatherStage[] = [
+  "partlyCloudy",
+  "sunny",
+  "overcast",
+  "drizzle",
+  "rain",
+];
+
+const STAGE_DURATIONS: Record<WeatherStage, number> = {
+  partlyCloudy: 12000,
+  sunny: 28000,
+  overcast: 11000,
+  drizzle: 11000,
+  rain: 13000,
+};
 
 const GARDEN_FLOWERS = [
   { x: 42, h: 20, c: "#F472B6" },
@@ -77,74 +92,118 @@ export function SimpleHeroSection() {
     return () => clearInterval(cycleTimer);
   }, []);
 
-  // Extended clear period (~28s) before clouds & rain roll through
+  // 5-stage seasonal cycle: partlyCloudy -> sunny (extended) -> overcast -> drizzle -> rain
   useEffect(() => {
-    const STAGE_DURATIONS: Record<WeatherStage, number> = {
-      clear: 28000,
-      cloudy: 12000,
-      overcast: 11000,
-      rain: 12500,
-    };
-    const stageDuration = STAGE_DURATIONS[WEATHER_ORDER[weatherIdx]];
+    const currentStage = WEATHER_ORDER[weatherIdx];
     const weatherTimer = setTimeout(() => {
       setWeatherIdx((prev) => (prev + 1) % WEATHER_ORDER.length);
-    }, stageDuration);
+    }, STAGE_DURATIONS[currentStage]);
     return () => clearTimeout(weatherTimer);
   }, [weatherIdx]);
 
   const isDark = mounted && resolvedTheme === "dark";
   const stage = WEATHER_ORDER[weatherIdx];
 
-  const sunMoonOpacity =
-    stage === "clear" ? 1 : stage === "cloudy" ? 0.68 : stage === "overcast" ? 0.25 : 0.1;
-  const cloudOpacity =
-    stage === "clear" ? 0.42 : stage === "cloudy" ? 0.72 : stage === "overcast" ? 0.92 : 1;
+  // Clear blue sky visibility (strong in partlyCloudy, soft warm sky in sunny)
+  const blueSkyOpacity =
+    stage === "partlyCloudy" ? 1 : stage === "sunny" ? 0.45 : 0;
+
+  // Corner sun / spotlight glare & beams (brightest in sunny)
+  const beamOpacity =
+    stage === "sunny"
+      ? 1
+      : stage === "partlyCloudy"
+        ? 0.28
+        : stage === "overcast"
+          ? 0.08
+          : 0.04;
+
+  // Clouds visibility & darkness (fluffy white in partlyCloudy, heavy slate-gray in overcast/drizzle/rain)
+  const whiteCloudOpacity =
+    stage === "partlyCloudy" ? 1 : stage === "sunny" ? 0.35 : 0;
+  const darkCloudOpacity =
+    stage === "overcast"
+      ? 0.88
+      : stage === "drizzle"
+        ? 0.94
+        : stage === "rain"
+          ? 1
+          : 0;
+
+  // Gloomy overcast sky wash
   const overcastWashOpacity =
-    stage === "clear" ? 0 : stage === "cloudy" ? 0.14 : stage === "overcast" ? 0.44 : 0.64;
+    stage === "overcast"
+      ? 0.58
+      : stage === "drizzle"
+        ? 0.68
+        : stage === "rain"
+          ? 0.82
+          : 0;
+
+  // Rain intensity (0 -> 0 -> 0 -> 0.36 drizzle -> 0.95 rain)
   const rainIntensity =
-    stage === "clear" ? 0 : stage === "cloudy" ? 0.22 : stage === "overcast" ? 0.58 : 1;
+    stage === "drizzle" ? 0.36 : stage === "rain" ? 0.96 : 0;
 
+  // Mini garden at bottom
   const gardenOpacity =
-    stage === "clear" ? 0.95 : stage === "cloudy" ? 0.8 : stage === "overcast" ? 0.6 : 0.45;
+    stage === "sunny" || stage === "partlyCloudy"
+      ? 0.95
+      : stage === "overcast"
+        ? 0.68
+        : stage === "drizzle"
+          ? 0.56
+          : 0.44;
 
+  // Subtle puddle buildup (dry -> dry -> dry -> damp 7px -> puddle 20px)
   const waterHeight =
-    stage === "clear" ? 0 : stage === "cloudy" ? 4 : stage === "overcast" ? 11 : 21;
+    stage === "rain" ? 20 : stage === "drizzle" ? 7 : 0;
   const waterOpacity =
-    stage === "clear" ? 0 : stage === "cloudy" ? 0.18 : stage === "overcast" ? 0.45 : 0.78;
+    stage === "rain" ? 0.78 : stage === "drizzle" ? 0.32 : 0;
 
   return (
     <section
       id="home"
       className="relative min-h-[100svh] flex flex-col justify-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden"
     >
-      {/* 1. Reference Sky Backdrop & Crepuscular Diagonal Sun / Moon Rays */}
+      {/* 1a. Blue Sky Atmosphere (Strongest during "berawan putih & langit biru") */}
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: sunMoonOpacity }}
-        transition={{ duration: 4.2, ease: "easeInOut" }}
+        animate={{ opacity: blueSkyOpacity }}
+        transition={{ duration: 3.4, ease: "easeInOut" }}
+        className="pointer-events-none absolute inset-0"
+      >
+        {!isDark ? (
+          <div className="absolute inset-0 bg-gradient-to-b from-sky-300/45 via-sky-100/30 to-transparent" />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-b from-sky-950/60 via-slate-900/25 to-transparent" />
+        )}
+      </motion.div>
+
+      {/* 1b. Corner Spotlight Glare & Directional Diagonal Beams (Strongest during "cerah cahaya sorot") */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ opacity: beamOpacity }}
+        transition={{ duration: 3.6, ease: "easeInOut" }}
         className="pointer-events-none absolute inset-0"
       >
         {!isDark ? (
           <>
-            {/* Pale sky-blue upper atmospheric tint */}
-            <div className="absolute inset-0 bg-gradient-to-b from-sky-100/65 via-sky-50/15 to-transparent" />
-
-            {/* Soft Warm Corner Sun Glare Source (Top-Right Light Yellow Sun) */}
+            {/* Light Mode: Gentle Warm Yellow Corner Sun Glare */}
             <div
               className="absolute -top-24 -right-24 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle at 72% 28%, rgba(255,253,240,0.65) 0%, rgba(254,240,138,0.34) 26%, rgba(253,230,138,0.12) 52%, transparent 74%)",
+                  "radial-gradient(circle at 72% 28%, rgba(255,253,240,0.68) 0%, rgba(254,240,138,0.34) 26%, rgba(253,230,138,0.12) 52%, transparent 74%)",
                 filter: "blur(12px)",
               }}
             />
 
-            {/* Light & Airy Directional Sunbeams fanning diagonally */}
+            {/* Directional Diagonal Sunbeams */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "conic-gradient(from 0deg at 102% -2%, transparent 0deg, transparent 192deg, rgba(254,240,138,0.22) 197deg, transparent 204deg, rgba(253,230,138,0.18) 210deg, transparent 217deg, rgba(254,240,138,0.25) 223deg, transparent 231deg, rgba(253,230,138,0.19) 238deg, transparent 246deg, rgba(254,240,138,0.14) 252deg, transparent 262deg, transparent 360deg)",
+                  "conic-gradient(from 0deg at 102% -2%, transparent 0deg, transparent 192deg, rgba(254,240,138,0.24) 197deg, transparent 204deg, rgba(253,230,138,0.18) 210deg, transparent 217deg, rgba(254,240,138,0.26) 223deg, transparent 231deg, rgba(253,230,138,0.2) 238deg, transparent 246deg, rgba(254,240,138,0.14) 252deg, transparent 262deg, transparent 360deg)",
                 WebkitMaskImage:
                   "radial-gradient(ellipse at 100% 0%, black 0%, rgba(0,0,0,0.82) 38%, rgba(0,0,0,0.28) 62%, transparent 84%)",
                 maskImage:
@@ -155,17 +214,17 @@ export function SimpleHeroSection() {
           </>
         ) : (
           <>
-            {/* Dark Mode: Brilliant White Corner Spotlight Source */}
+            {/* Dark Mode: Crisp White Corner Spotlight Glare */}
             <div
               className="absolute -top-24 -right-24 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle at 72% 28%, rgba(255,255,255,0.92) 0%, rgba(241,245,249,0.46) 22%, rgba(203,213,225,0.16) 48%, transparent 74%)",
+                  "radial-gradient(circle at 72% 28%, rgba(255,255,255,0.9) 0%, rgba(241,245,249,0.44) 22%, rgba(203,213,225,0.15) 48%, transparent 74%)",
                 filter: "blur(12px)",
               }}
             />
 
-            {/* Volumetric White Spotlight Beams ("cahaya lampu sorot" fanning diagonally) */}
+            {/* Directional White Spotlight Shafts */}
             <div
               className="absolute inset-0"
               style={{
@@ -190,87 +249,88 @@ export function SimpleHeroSection() {
         )}
       </motion.div>
 
-      {/* 2. Overcast Sky Tint Wash */}
+      {/* 2. Overcast Gloomy Sky Wash (for Overcast -> Drizzle -> Rain) */}
       <motion.div
         aria-hidden="true"
         animate={{ opacity: overcastWashOpacity }}
-        transition={{ duration: 4.2, ease: "easeInOut" }}
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-300/45 via-slate-200/20 to-transparent dark:from-slate-900/65 dark:via-slate-800/30 dark:to-transparent"
+        transition={{ duration: 3.4, ease: "easeInOut" }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-400/50 via-slate-300/20 to-transparent dark:from-slate-950/75 dark:via-slate-900/35 dark:to-transparent"
       />
 
-      {/* 3. Soft Puffy Multi-Lobe Clouds (matching reference screenshots) */}
+      {/* 3a. Crisp Fluffy White Clouds ("berawan putih & langit biru") */}
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: cloudOpacity }}
-        transition={{ duration: 4.2, ease: "easeInOut" }}
+        animate={{ opacity: whiteCloudOpacity }}
+        transition={{ duration: 3.4, ease: "easeInOut" }}
         className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
       >
-        {/* Left Fluffy Cloud Cluster */}
+        {/* Left Defined White Cumulus Cluster */}
+        <motion.div
+          animate={{ x: ["-4%", "5%", "-4%"] }}
+          transition={{ duration: 32, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-10 left-[6%] sm:left-[12%] w-[260px] h-[105px]"
+        >
+          <div className="absolute left-10 top-2 w-24 h-16 rounded-full bg-white/95 dark:bg-slate-200/25 blur-md" />
+          <div className="absolute left-2 top-6 w-20 h-14 rounded-full bg-white/90 dark:bg-slate-200/20 blur-md" />
+          <div className="absolute left-24 top-5 w-24 h-14 rounded-full bg-white/90 dark:bg-slate-200/20 blur-md" />
+          <div className="absolute left-6 top-9 w-36 h-10 rounded-full bg-white/95 dark:bg-slate-200/25 blur-lg" />
+        </motion.div>
+
+        {/* Right Defined White Cumulus Cluster */}
+        <motion.div
+          animate={{ x: ["5%", "-6%", "5%"] }}
+          transition={{ duration: 38, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-6 right-[10%] sm:right-[18%] w-[340px] h-[125px]"
+        >
+          <div className="absolute left-14 top-1 w-32 h-20 rounded-full bg-white/95 dark:bg-slate-200/25 blur-md" />
+          <div className="absolute left-3 top-7 w-24 h-16 rounded-full bg-white/90 dark:bg-slate-200/20 blur-md" />
+          <div className="absolute left-32 top-6 w-28 h-16 rounded-full bg-white/90 dark:bg-slate-200/20 blur-md" />
+          <div className="absolute left-8 top-11 w-48 h-12 rounded-full bg-white/95 dark:bg-slate-200/25 blur-lg" />
+        </motion.div>
+
+        {/* Center High Cloud Puff */}
         <motion.div
           animate={{ x: ["-3%", "4%", "-3%"] }}
-          transition={{ duration: 34, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-8 left-[6%] sm:left-[12%] w-[260px] h-[110px]"
+          transition={{ duration: 28, repeat: Infinity, ease: "easeInOut" }}
+          className="hidden sm:block absolute top-14 left-[42%] w-[210px] h-[80px]"
         >
-          <div
-            className={`absolute left-8 top-4 w-28 h-20 rounded-full blur-xl ${
-              isDark ? "bg-slate-600/25" : "bg-white/95"
-            }`}
-          />
-          <div
-            className={`absolute left-2 top-8 w-24 h-16 rounded-full blur-xl ${
-              isDark ? "bg-slate-600/20" : "bg-white/90"
-            }`}
-          />
-          <div
-            className={`absolute left-20 top-7 w-28 h-16 rounded-full blur-xl ${
-              isDark ? "bg-slate-500/20" : "bg-white/90"
-            }`}
-          />
+          <div className="absolute left-6 top-1 w-24 h-14 rounded-full bg-white/85 dark:bg-slate-200/20 blur-md" />
+          <div className="absolute left-16 top-4 w-24 h-12 rounded-full bg-white/80 dark:bg-slate-200/18 blur-md" />
         </motion.div>
+      </motion.div>
 
-        {/* Center-Right Fluffy Cloud Cluster */}
+      {/* 3b. Heavy Gray/Slate Rain Clouds ("mendung -> grimis -> hujan") */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ opacity: darkCloudOpacity }}
+        transition={{ duration: 3.2, ease: "easeInOut" }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
+      >
         <motion.div
-          animate={{ x: ["4%", "-5%", "4%"] }}
+          animate={{ x: ["-5%", "5%", "-5%"] }}
+          transition={{ duration: 34, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-2 left-[2%] w-[440px] h-[135px] rounded-full blur-2xl bg-slate-400/55 dark:bg-slate-700/65"
+        />
+        <motion.div
+          animate={{ x: ["6%", "-6%", "6%"] }}
           transition={{ duration: 40, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-6 right-[14%] sm:right-[22%] w-[340px] h-[130px]"
-        >
-          <div
-            className={`absolute left-12 top-3 w-36 h-24 rounded-full blur-2xl ${
-              isDark ? "bg-slate-600/25" : "bg-white/95"
-            }`}
-          />
-          <div
-            className={`absolute left-2 top-9 w-28 h-20 rounded-full blur-xl ${
-              isDark ? "bg-slate-600/20" : "bg-white/85"
-            }`}
-          />
-          <div
-            className={`absolute left-28 top-10 w-32 h-20 rounded-full blur-xl ${
-              isDark ? "bg-slate-500/20" : "bg-white/90"
-            }`}
-          />
-        </motion.div>
-
-        {/* Wide Subtle High Mist */}
+          className="absolute top-6 right-[4%] w-[520px] h-[150px] rounded-full blur-2xl bg-slate-500/50 dark:bg-slate-800/75"
+        />
         <motion.div
           animate={{ x: ["-4%", "4%", "-4%"] }}
-          transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
-          className={`absolute top-1 left-[34%] w-[420px] h-[95px] rounded-full blur-2xl ${
-            stage === "overcast" || stage === "rain"
-              ? "bg-slate-400/45 dark:bg-slate-700/45"
-              : "bg-white/75 dark:bg-slate-700/25"
-          }`}
+          transition={{ duration: 28, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-0 left-[28%] w-[500px] h-[125px] rounded-full blur-3xl bg-slate-400/60 dark:bg-slate-800/70"
         />
       </motion.div>
 
-      {/* 4. Dynamic Rain Canvas */}
+      {/* 4. Dynamic Fine Rain & Water Splash Canvas */}
       <RainCanvas intensity={rainIntensity} />
 
       {/* 5. Taman Mini at Bottom of Hero */}
       <motion.div
         aria-hidden="true"
         animate={{ opacity: gardenOpacity }}
-        transition={{ duration: 3.5, ease: "easeInOut" }}
+        transition={{ duration: 3.2, ease: "easeInOut" }}
         className="pointer-events-none absolute bottom-0 left-0 right-0 z-[2]"
       >
         <svg
@@ -332,7 +392,7 @@ export function SimpleHeroSection() {
       <motion.div
         aria-hidden="true"
         animate={{ height: waterHeight, opacity: waterOpacity }}
-        transition={{ duration: 3.8, ease: "easeInOut" }}
+        transition={{ duration: 3.4, ease: "easeInOut" }}
         className="pointer-events-none absolute bottom-0 left-0 right-0 z-[3] overflow-hidden"
         style={{
           background: isDark
@@ -343,7 +403,7 @@ export function SimpleHeroSection() {
             : "1px solid rgba(56, 189, 248, 0.32)",
         }}
       >
-        {(stage === "overcast" || stage === "rain") && (
+        {(stage === "drizzle" || stage === "rain") && (
           <div className="relative w-full h-full">
             {[15, 38, 62, 84].map((leftPct, idx) => (
               <motion.span
@@ -405,7 +465,7 @@ export function SimpleHeroSection() {
           </div>
         </motion.div>
 
-        {/* Center Column: Large Static Avatar (only eyes track cursor, no label, no floating animation) */}
+        {/* Center Column: Large Static Avatar (only eyes track cursor) */}
         <div className="lg:col-span-4 flex flex-col justify-center items-center order-1 lg:order-2 relative">
           <IsnaAvatar3D
             mood="welcome"

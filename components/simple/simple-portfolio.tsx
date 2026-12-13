@@ -17,9 +17,13 @@ import { GetInTouchModal, AiAgentModal } from "@/components/simple/modals";
 
 interface SimplePortfolioProps {
   initialSection?: string;
+  experienceMedia?: Record<string, string[]>;
 }
 
-export function SimplePortfolio({ initialSection }: SimplePortfolioProps) {
+export function SimplePortfolio({
+  initialSection,
+  experienceMedia = {},
+}: SimplePortfolioProps) {
   const [callModalOpen, setCallModalOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -69,7 +73,7 @@ export function SimplePortfolio({ initialSection }: SimplePortfolioProps) {
         <SimpleWorksSection />
         <SimpleExperimentsSection onToast={showToast} />
         <SimpleAskAiSection />
-        <SimpleAboutAndStackSection />
+        <SimpleAboutAndStackSection experienceMedia={experienceMedia} />
       </main>
 
       {/* Full-Width Edge-to-Edge Quote & Interactive Flowers Footer (No Left/Right Borders) */}
