@@ -49,13 +49,13 @@ const EXP_PREVIEWS = [
 ];
 
 const SCROLL_TICKS = [
-  { id: "home", label: "Home" },
-  { id: "bento", label: "Craft & QA" },
-  { id: "works", label: "Works" },
-  { id: "experiments", label: "Playground" },
-  { id: "ask-ai", label: "Ask Isna" },
-  { id: "about", label: "About" },
-  { id: "stack", label: "Stack" },
+  { id: "home", label: "Home", widthClass: "w-4" },
+  { id: "bento", label: "Craft & QA", widthClass: "w-6" },
+  { id: "works", label: "Works", widthClass: "w-3" },
+  { id: "experiments", label: "Playground", widthClass: "w-5" },
+  { id: "ask-ai", label: "Ask Isna", widthClass: "w-2.5" },
+  { id: "about", label: "About", widthClass: "w-4" },
+  { id: "stack", label: "Stack", widthClass: "w-3" },
 ];
 
 const BOUNCY_SPRING = {
@@ -503,8 +503,10 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                 <span
                   className={`rounded-full transition-all duration-300 ${
                     active
-                      ? "h-[2px] w-7 bg-[var(--text-primary)]"
-                      : "h-[1.5px] w-3.5 bg-neutral-400/55"
+                      ? "h-[2.5px] w-9 bg-[var(--text-primary)]"
+                      : hoveredTick === idx
+                        ? "h-[2px] w-7 bg-[var(--text-secondary)]"
+                        : `h-[1.5px] ${tick.widthClass} bg-neutral-400/60`
                   }`}
                 />
               </motion.button>

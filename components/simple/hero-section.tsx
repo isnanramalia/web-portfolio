@@ -137,7 +137,7 @@ export function SimpleHeroSection() {
           <IsnaAvatar3D
             mood="welcome"
             size="hero"
-            interactive3D={true}
+            interactive3D={false}
             onClick={() => setHintIdx((i) => (i + 1) % HERO_HINTS.length)}
           />
         </motion.div>
