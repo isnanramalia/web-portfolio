@@ -352,11 +352,10 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
 export function SimpleWorksSection() {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("showcase");
-  const [featuredIdx, setFeaturedIdx] = useState(0);
-  const [activeProcessIdx, setActiveProcessIdx] = useState(0);
 
-  const featuredList = useMemo(
-    () => [projects[12], projects[10], projects[8], projects[9]],
+  const leadFeatured = projects[12]; // GRAHCIS
+  const secondaryFeatured = useMemo(
+    () => [projects[10], projects[8], projects[9]], // Saucedemo, SICAPA, Triva
     [],
   );
 
@@ -374,8 +373,6 @@ export function SimpleWorksSection() {
     if (filter === "all") return projects;
     return projects.filter((p) => p.category === filter);
   }, [filter]);
-
-  const currentFeatured = featuredList[featuredIdx % featuredList.length];
 
   const handleFilterChange = (next: FilterKey) => {
     playSound("click");
@@ -508,161 +505,114 @@ export function SimpleWorksSection() {
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
-          {/* VIEW 1: UNIQUE INTERACTIVE EDITORIAL SHOWCASE */}
+          {/* VIEW 1: CLEAN EDITORIAL SHOWCASE (NO TABS, NO CLUTTER) */}
           {viewMode === "showcase" && filter === "all" && (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-2">
-                {featuredList.map((f, idx) => {
-                  const active = featuredIdx === idx;
-                  return (
-                    <button
-                      key={f.slug}
-                      type="button"
-                      onClick={() => {
-                        playSound("click");
-                        setFeaturedIdx(idx);
-                      }}
-                      className={`px-3.5 py-2 rounded-2xl text-left border transition-colors duration-200 flex items-center gap-2.5 ${
-                        active
-                          ? "bg-[var(--bg-card)] border-[var(--text-primary)]/35"
-                          : "bg-[var(--bg-tile)]/70 border-[var(--border-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <span className="text-[10.5px] font-mono opacity-70">
-                        0{idx + 1}
-                      </span>
-                      <span className="text-[12.5px] font-medium truncate max-w-[170px]">
-                        {f.title.split("–")[0].split("-")[0].trim()}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentFeatured.slug}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                  className="rounded-[30px] bg-[var(--bg-tile)] border border-[var(--border-card)] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+              {/* Lead Spotlight Card */}
+              <div className="rounded-[28px] bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400/70 dark:hover:border-neutral-600 transition-colors p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+                <Link
+                  href={`/projects/${leadFeatured.slug}`}
+                  onClick={() => playSound("pop")}
+                  className="lg:col-span-7 relative h-[240px] sm:h-[330px] rounded-2xl overflow-hidden bg-[var(--bg-tile)] border border-[var(--border-card)] block group"
                 >
-                  {/* Left: Browser Mockup Frame (NO image enlarge, NO hover shadow) */}
-                  <div className="lg:col-span-7">
-                    <Link
-                      href={`/projects/${currentFeatured.slug}`}
-                      onClick={() => playSound("pop")}
-                      className="block rounded-2xl overflow-hidden bg-[var(--bg-card)] border border-[var(--border-card)] group"
-                    >
-                      <div className="px-4 py-2.5 bg-[var(--bg-subtle)] border-b border-[var(--border-card)] flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                        </div>
-                        <span className="text-[10.5px] font-mono text-[var(--text-muted)] truncate">
-                          isna.dev/projects/{currentFeatured.slug}
-                        </span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--bg-tile)] text-[var(--text-secondary)]">
-                          {currentFeatured.year || "2025"}
-                        </span>
-                      </div>
+                  <SafeImage
+                    src={leadFeatured.image}
+                    alt={leadFeatured.title}
+                    width={820}
+                    height={500}
+                    quality={80}
+                    fallbackLabel={leadFeatured.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-sm text-white text-[10.5px] font-mono uppercase tracking-wider">
+                    Featured &middot; {leadFeatured.category} &middot;{" "}
+                    {leadFeatured.year || "2026"}
+                  </span>
+                </Link>
 
-                      <div className="relative h-[240px] sm:h-[310px] overflow-hidden bg-[var(--bg-tile)]">
-                        <SafeImage
-                          src={currentFeatured.image}
-                          alt={currentFeatured.title}
-                          width={760}
-                          height={460}
-                          quality={78}
-                          fallbackLabel={currentFeatured.title}
-                          className="w-full h-full object-cover opacity-95"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                        <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-2 text-white">
-                          <div>
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-300">
-                              {currentFeatured.role}
-                            </span>
-                            <h3 className="text-lg sm:text-xl font-semibold leading-snug">
-                              {currentFeatured.title}
-                            </h3>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {currentFeatured.techStack.slice(0, 3).map((t) => (
-                              <span
-                                key={t}
-                                className="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-mono"
-                              >
-                                {t}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
+                <div className="lg:col-span-5 flex flex-col justify-between gap-5 py-1">
+                  <div className="space-y-3.5">
+                    <span className="text-[11.5px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
+                      {leadFeatured.role || "Featured Project"}
+                    </span>
+                    <h3 className="font-display text-[22px] sm:text-[28px] font-semibold tracking-[-0.02em] leading-[1.18] text-[var(--text-primary)]">
+                      {leadFeatured.title}
+                    </h3>
+                    <p className="text-[14px] sm:text-[15px] text-[var(--text-secondary)] leading-relaxed line-clamp-4">
+                      {leadFeatured.description}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {leadFeatured.techStack.slice(0, 4).map((t) => (
+                        <span
+                          key={t}
+                          className="px-2.5 py-1 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] text-[11px] font-mono text-[var(--text-secondary)]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <Link
+                      href={`/projects/${leadFeatured.slug}`}
+                      onClick={() => playSound("pop")}
+                      className="btn-pill-primary inline-flex items-center gap-3 text-[13px] font-medium pl-5 pr-2 py-2"
+                    >
+                      <span>Open Project</span>
+                      <span className="w-7 h-7 rounded-full bg-white dark:bg-[#111111] text-[#111111] dark:text-white flex items-center justify-center text-xs font-bold">
+                        &rarr;
+                      </span>
                     </Link>
                   </div>
+                </div>
+              </div>
 
-                  {/* Right: Editorial Details + Interactive 4-Step Process Rail */}
-                  <div className="lg:col-span-5 flex flex-col justify-between gap-5">
+              {/* 3-Column Clean Companion Row */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {secondaryFeatured.map((item) => (
+                  <Link
+                    key={item.slug}
+                    href={`/projects/${item.slug}`}
+                    onClick={() => playSound("pop")}
+                    className="group rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400/70 dark:hover:border-neutral-600 transition-colors p-4 sm:p-5 flex flex-col justify-between h-full"
+                  >
                     <div>
-                      <p className="text-[14.5px] sm:text-[15.5px] text-[var(--text-primary)] leading-relaxed">
-                        {currentFeatured.description}
-                      </p>
-
-                      <div className="mt-5 space-y-2">
-                        {PROCESS_CARDS.map((card, idx) => {
-                          const active = activeProcessIdx === idx;
-                          return (
-                            <button
-                              key={card.step}
-                              type="button"
-                              onMouseEnter={() => setActiveProcessIdx(idx)}
-                              onClick={() => {
-                                playSound("click");
-                                setActiveProcessIdx(idx);
-                              }}
-                              className={`w-full text-left px-3.5 py-2.5 rounded-2xl border transition-colors duration-200 ${
-                                active
-                                  ? "bg-[var(--bg-card)] border-[var(--text-primary)]/25"
-                                  : "bg-transparent border-transparent hover:bg-[var(--bg-card)]/60"
-                              }`}
-                            >
-                              <div className="flex items-center justify-between text-[12.5px] font-medium text-[var(--text-primary)]">
-                                <span>
-                                  <span className="font-mono text-[11px] text-[var(--text-muted)] mr-2">
-                                    {card.step}
-                                  </span>
-                                  {card.title}
-                                </span>
-                              </div>
-                              {active && (
-                                <p className="mt-1 text-[12px] text-[var(--text-secondary)] leading-relaxed pl-6">
-                                  {card.body}
-                                </p>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                      <Link
-                        href={`/projects/${currentFeatured.slug}`}
-                        onClick={() => playSound("pop")}
-                        className="btn-pill-primary inline-flex items-center gap-3 text-[13px] font-medium pl-5 pr-2 py-2"
-                      >
-                        <span>Open Project</span>
-                        <span className="w-7 h-7 rounded-full bg-white dark:bg-[#111111] text-[#111111] dark:text-white flex items-center justify-center text-xs font-bold">
-                          &rarr;
+                      <div className="relative h-44 rounded-2xl overflow-hidden bg-[var(--bg-tile)] border border-[var(--border-card)] mb-4">
+                        <SafeImage
+                          src={item.image}
+                          alt={item.title}
+                          width={520}
+                          height={320}
+                          quality={74}
+                          fallbackLabel={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-mono uppercase">
+                          {item.category} &middot; {item.year || "2025"}
                         </span>
-                      </Link>
+                      </div>
+
+                      <h4 className="font-display text-[17px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2">
+                        {item.title}
+                      </h4>
+                      <p className="text-[13px] text-[var(--text-secondary)] mt-2 leading-relaxed line-clamp-2">
+                        {item.description}
+                      </p>
                     </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+
+                    <div className="mt-4 pt-3 border-t border-[var(--border-card)] flex items-center justify-between text-[12px] font-medium text-[var(--text-primary)]">
+                      <span className="text-[11px] font-mono text-[var(--text-muted)] truncate pr-2">
+                        {item.techStack.slice(0, 2).join(" · ")}
+                      </span>
+                      <span className="inline-flex items-center gap-1 shrink-0">
+                        Open
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
 

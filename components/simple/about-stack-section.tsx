@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { ChevronDown, ExternalLink, Award, BookOpen } from "lucide-react";
 import {
   education,
@@ -211,14 +218,54 @@ interface MediumArticle {
   readingTime: number;
 }
 
-interface TrailCard {
-  id: number;
+function AdaptiveExperiencePhoto({
+  src,
+  alt,
+  variant = "fanned",
+}: {
   src: string;
-  x: number;
-  y: number;
-  rotate: number;
-  dx: number;
-  dy: number;
+  alt: string;
+  variant?: "fanned" | "strip";
+}) {
+  const [orientation, setOrientation] = useState<
+    "landscape" | "portrait" | "square"
+  >("landscape");
+
+  const sizeClass =
+    variant === "strip"
+      ? orientation === "portrait"
+        ? "w-[142px] h-[204px]"
+        : orientation === "square"
+          ? "w-[170px] h-[170px]"
+          : "w-[214px] h-[146px]"
+      : orientation === "portrait"
+        ? "w-[166px] h-[238px]"
+        : orientation === "square"
+          ? "w-[198px] h-[198px]"
+          : "w-[242px] h-[168px]";
+
+  return (
+    <div
+      className={`${sizeClass} rounded-2xl overflow-hidden border border-black/15 dark:border-white/20 bg-[var(--bg-card)] p-1.5 shadow-xl shrink-0 transition-[width,height] duration-200`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        onLoad={(e) => {
+          const { naturalWidth, naturalHeight } = e.currentTarget;
+          if (!naturalWidth || !naturalHeight) return;
+          if (naturalWidth > naturalHeight * 1.12) {
+            setOrientation("landscape");
+          } else if (naturalHeight > naturalWidth * 1.12) {
+            setOrientation("portrait");
+          } else {
+            setOrientation("square");
+          }
+        }}
+        className="w-full h-full object-cover rounded-xl"
+      />
+    </div>
+  );
 }
 
 export function SimpleAboutAndStackSection({
@@ -227,8 +274,9 @@ export function SimpleAboutAndStackSection({
   experienceMedia?: Record<string, string[]>;
 }) {
   const [expandedRoleKey, setExpandedRoleKey] = useState<string | null>(
-    "SRLand Properties-0",
+    "Bank Negara Indonesia (BNI)-0",
   );
+  const [expandedEduKey, setExpandedEduKey] = useState<string | null>(null);
   const [aboutTab, setAboutTab] = useState<
     "journey" | "certificates" | "writing"
   >("journey");
@@ -236,64 +284,50 @@ export function SimpleAboutAndStackSection({
   const [articles, setArticles] = useState<MediumArticle[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
 
-  // Smooth Cursor Image Trail state
-  const [trailCards, setTrailCards] = useState<TrailCard[]>([]);
-  const lastSpawnPosRef = useRef({ x: -999, y: -999, time: 0 });
-  const trailSeqRef = useRef(0);
-  const imgIdxRef = useRef(0);
-  const trailTimersRef = useRef<number[]>([]);
+  // Desktop Hover Fanned Cards state + Touch/Mobile detection
+  const [isTouchOnly, setIsTouchOnly] = useState(false);
+  const [hoveredOrg, setHoveredOrg] = useState<{
+    key: string;
+    label: string;
+    images: string[];
+  } | null>(null);
+
+  const cursorX = useMotionValue(-999);
+  const cursorY = useMotionValue(-999);
+  const smoothX = useSpring(cursorX, { stiffness: 190, damping: 24, mass: 0.65 });
+  const smoothY = useSpring(cursorY, { stiffness: 190, damping: 24, mass: 0.65 });
 
   useEffect(() => {
-    return () => {
-      trailTimersRef.current.forEach((id) => window.clearTimeout(id));
-    };
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(hover: none), (pointer: coarse)");
+    const sync = () => setIsTouchOnly(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const spawnTrailCard = (
-    clientX: number,
-    clientY: number,
+  const handleHeaderEnter = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    key: string,
     orgName: string,
-    force = false,
   ) => {
-    if (typeof window === "undefined") return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-
+    if (isTouchOnly) return;
+    if (typeof window !== "undefined" && window.innerWidth < 768) return;
     const images = resolveExperienceImages(orgName, experienceMedia);
     if (images.length === 0) return;
-
-    const now = performance.now();
-    const dist = Math.hypot(
-      clientX - lastSpawnPosRef.current.x,
-      clientY - lastSpawnPosRef.current.y,
-    );
-    const elapsed = now - lastSpawnPosRef.current.time;
-
-    if (!force && (dist < 76 || elapsed < 155)) return;
-    if (force && elapsed < 190) return;
-
-    lastSpawnPosRef.current = { x: clientX, y: clientY, time: now };
-
-    const src = images[imgIdxRef.current % images.length];
-    imgIdxRef.current += 1;
-
-    const id = ++trailSeqRef.current;
-    const rotate = (Math.random() - 0.5) * 12;
-    const dx = (Math.random() - 0.5) * 20;
-    const dy = -12 - Math.random() * 14;
-
-    setTrailCards((prev) => [
-      ...prev.slice(-4),
-      { id, src, x: clientX, y: clientY, rotate, dx, dy },
-    ]);
-
-    const timerId = window.setTimeout(() => {
-      setTrailCards((prev) => prev.filter((c) => c.id !== id));
-    }, 1050);
-    trailTimersRef.current.push(timerId);
+    cursorX.set(e.clientX);
+    cursorY.set(Math.max(265, e.clientY));
+    setHoveredOrg({ key, label: orgName, images: images.slice(0, 5) });
   };
 
-  const resetTrailCursor = () => {
-    lastSpawnPosRef.current = { x: -999, y: -999, time: performance.now() };
+  const handleHeaderMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (isTouchOnly || !hoveredOrg) return;
+    cursorX.set(e.clientX);
+    cursorY.set(Math.max(265, e.clientY));
+  };
+
+  const handleHeaderLeave = () => {
+    setHoveredOrg(null);
   };
 
   useEffect(() => {
@@ -405,7 +439,7 @@ export function SimpleAboutAndStackSection({
             <h3 className="font-display text-[20px] font-medium tracking-tight text-[var(--text-primary)]">
               Journey &amp; Credentials
             </h3>
-            <div className="flex items-center gap-1.5 bg-[var(--bg-tile)] p-1 rounded-full border border-[var(--border-card)]">
+            <div className="flex items-center gap-1 bg-[var(--bg-tile)] p-1 rounded-full border border-[var(--border-card)]">
               {(
                 [
                   { id: "journey", label: "Experience & Edu" },
@@ -415,51 +449,67 @@ export function SimpleAboutAndStackSection({
                   },
                   { id: "writing", label: "Writing" },
                 ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    playSound("click");
-                    setAboutTab(tab.id);
-                  }}
-                  className={`px-3 py-1 rounded-full text-[11.5px] font-medium transition-all ${
-                    aboutTab === tab.id
-                      ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-2xs"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              ).map((tab) => {
+                const active = aboutTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      playSound("click");
+                      setAboutTab(tab.id);
+                    }}
+                    className={`relative px-3.5 py-1.5 rounded-full text-[11.5px] font-medium transition-colors duration-200 ${
+                      active
+                        ? "text-[var(--text-primary)]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="about-tab-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {aboutTab === "journey" && (
-            <div
-              onMouseLeave={resetTrailCursor}
-              className="divide-y divide-[var(--border-grid)] border-t border-b border-[var(--border-grid)]"
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={aboutTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
+          {aboutTab === "journey" && (
+            <div className="divide-y divide-[var(--border-grid)] border-t border-b border-[var(--border-grid)]">
               {flattenedRoles.map((item) => {
                 const isOpen = expandedRoleKey === item.key;
+                const rowImages = resolveExperienceImages(
+                  item.company,
+                  experienceMedia,
+                );
                 return (
-                  <div
-                    key={item.key}
-                    onMouseEnter={(e) =>
-                      spawnTrailCard(e.clientX, e.clientY, item.company, true)
-                    }
-                    onPointerMove={(e) =>
-                      spawnTrailCard(e.clientX, e.clientY, item.company, false)
-                    }
-                    className="py-3.5 px-2 transition-colors hover:bg-[var(--bg-subtle)]/60"
-                  >
+                  <div key={item.key} className="py-3.5 px-2">
+                    {/* Hover effect restricted ONLY to header button (title, company, period) */}
                     <button
                       type="button"
+                      onMouseEnter={(e) =>
+                        handleHeaderEnter(e, item.key, item.company)
+                      }
+                      onMouseMove={handleHeaderMove}
+                      onMouseLeave={handleHeaderLeave}
                       onClick={() => {
                         playSound("click");
                         setExpandedRoleKey(isOpen ? null : item.key);
                       }}
-                      className="w-full text-left grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center text-[13px] group"
+                      className="w-full text-left grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center text-[13px] group rounded-xl py-1 px-1.5 -mx-1.5 transition-colors hover:bg-[var(--bg-subtle)]/75"
                     >
                       <div className="sm:col-span-5 font-medium text-[var(--text-primary)] flex items-center gap-2">
                         <span>{item.title}</span>
@@ -482,85 +532,173 @@ export function SimpleAboutAndStackSection({
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         transition={{ duration: 0.22 }}
-                        className="mt-3 pt-3 border-t border-dashed border-[var(--border-grid)] text-[12.5px] text-[var(--text-secondary)] leading-relaxed whitespace-pre-line pl-1"
+                        className="mt-3 pt-3 border-t border-dashed border-[var(--border-grid)] text-[12.5px] text-[var(--text-secondary)] leading-relaxed pl-1"
                       >
-                        {item.fullDescription}
+                        <div className="whitespace-pre-line">
+                          {item.fullDescription}
+                        </div>
+
+                        {/* Mobile & Touch Fallback: Horizontal Scrollable Thumbnail Strip inside expanded accordion */}
+                        {rowImages.length > 0 && (
+                          <div
+                            className={`mt-4 pt-2 flex items-center gap-3 overflow-x-auto pb-2 snap-x snap-mandatory ${
+                              isTouchOnly ? "flex" : "md:hidden"
+                            }`}
+                          >
+                            {rowImages.map((src, idx) => (
+                              <div key={`${src}-${idx}`} className="snap-start">
+                                <AdaptiveExperiencePhoto
+                                  src={src}
+                                  alt={`${item.company} documentation ${idx + 1}`}
+                                  variant="strip"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </motion.div>
                     )}
                   </div>
                 );
               })}
 
-              {/* Education Row */}
-              {education.map((edu) => (
-                <div
-                  key={edu.institution}
-                  onMouseEnter={(e) =>
-                    spawnTrailCard(e.clientX, e.clientY, edu.institution, true)
-                  }
-                  onPointerMove={(e) =>
-                    spawnTrailCard(e.clientX, e.clientY, edu.institution, false)
-                  }
-                  className="py-3.5 px-2 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center text-[13px] bg-[var(--bg-subtle)]/50 transition-colors hover:bg-[var(--bg-subtle)]/80"
-                >
-                  <div className="sm:col-span-5 font-medium text-[var(--text-primary)]">
-                    {edu.degree}
+              {/* Education Row (Header hover + expandable accordion with Mobile/Touch strip fallback) */}
+              {education.map((edu) => {
+                const eduKey = `edu-${edu.institution}`;
+                const isEduOpen = expandedEduKey === eduKey;
+                const eduImages = resolveExperienceImages(
+                  edu.institution,
+                  experienceMedia,
+                );
+                return (
+                  <div
+                    key={edu.institution}
+                    className="py-3.5 px-2 bg-[var(--bg-subtle)]/50"
+                  >
+                    <button
+                      type="button"
+                      onMouseEnter={(e) =>
+                        handleHeaderEnter(e, eduKey, edu.institution)
+                      }
+                      onMouseMove={handleHeaderMove}
+                      onMouseLeave={handleHeaderLeave}
+                      onClick={() => {
+                        playSound("click");
+                        setExpandedEduKey(isEduOpen ? null : eduKey);
+                      }}
+                      className="w-full text-left grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center text-[13px] rounded-xl py-1 px-1.5 -mx-1.5 transition-colors hover:bg-[var(--bg-subtle)]/90"
+                    >
+                      <div className="sm:col-span-5 font-medium text-[var(--text-primary)]">
+                        {edu.degree}
+                      </div>
+                      <div className="sm:col-span-4 text-[var(--text-secondary)]">
+                        {edu.institution} &middot; GPA 3.83/4.00
+                      </div>
+                      <div className="sm:col-span-3 sm:text-right font-mono text-[11.5px] text-[var(--text-muted)] flex items-center sm:justify-end gap-2">
+                        <span>{edu.period}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform ${
+                            isEduOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </div>
+                    </button>
+
+                    {isEduOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        transition={{ duration: 0.22 }}
+                        className="mt-3 pt-3 border-t border-dashed border-[var(--border-grid)] text-[12.5px] text-[var(--text-secondary)] leading-relaxed pl-1"
+                      >
+                        <div>{edu.description}</div>
+
+                        {eduImages.length > 0 && (
+                          <div
+                            className={`mt-4 pt-2 flex items-center gap-3 overflow-x-auto pb-2 snap-x snap-mandatory ${
+                              isTouchOnly ? "flex" : "md:hidden"
+                            }`}
+                          >
+                            {eduImages.map((src, idx) => (
+                              <div key={`${src}-${idx}`} className="snap-start">
+                                <AdaptiveExperiencePhoto
+                                  src={src}
+                                  alt={`${edu.institution} documentation ${idx + 1}`}
+                                  variant="strip"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </motion.div>
+                    )}
                   </div>
-                  <div className="sm:col-span-4 text-[var(--text-secondary)]">
-                    {edu.institution} &middot; GPA 3.83/4.00
-                  </div>
-                  <div className="sm:col-span-3 sm:text-right font-mono text-[11.5px] text-[var(--text-muted)]">
-                    {edu.period}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
-          {/* Smooth Floating Cursor Image Trail Portal Layer */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden md:block"
-          >
-            <AnimatePresence>
-              {trailCards.map((card) => (
-                <motion.div
-                  key={card.id}
-                  initial={{
-                    opacity: 0,
-                    scale: 0.72,
-                    x: card.x - 64,
-                    y: card.y - 46,
-                    rotate: card.rotate * 0.4,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    x: card.x - 64 + card.dx,
-                    y: card.y - 54 + card.dy,
-                    rotate: card.rotate,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.86,
-                    y: card.y - 36 + card.dy,
-                  }}
-                  transition={{
-                    duration: 0.52,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="absolute top-0 left-0 w-[136px] h-[96px] rounded-2xl overflow-hidden border border-black/15 dark:border-white/20 bg-[var(--bg-card)] p-1 shadow-xl"
-                >
-                  <SafeImage
-                    src={card.src}
-                    alt="Experience memory"
-                    compact
-                    className="w-full h-full object-cover rounded-xl"
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
+          {/* Desktop Hover Effect: Fanned Out Stack of Documentation Photos Following Cursor */}
+          {!isTouchOnly && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden md:block"
+            >
+              <AnimatePresence>
+                {hoveredOrg && (
+                  <motion.div
+                    key={hoveredOrg.key}
+                    style={{ x: smoothX, y: smoothY }}
+                    initial={{ opacity: 0, scale: 0.82 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="fixed top-0 left-0 -translate-x-1/2 -translate-y-[112%] pointer-events-none"
+                  >
+                    <div className="relative flex items-center justify-center">
+                      {hoveredOrg.images.map((src, idx) => {
+                        const total = hoveredOrg.images.length;
+                        const offset = idx - (total - 1) / 2;
+                        const rotate = offset * 8.5;
+                        const shiftX = offset * 48;
+                        const shiftY = Math.abs(offset) * 10;
+
+                        return (
+                          <motion.div
+                            key={`${hoveredOrg.key}-${src}`}
+                            initial={{ opacity: 0, scale: 0.78, x: 0, y: 12, rotate: 0 }}
+                            animate={{
+                              opacity: 1,
+                              scale: 1,
+                              x: shiftX,
+                              y: shiftY,
+                              rotate,
+                            }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 210,
+                              damping: 22,
+                              delay: idx * 0.04,
+                            }}
+                            style={{
+                              zIndex: idx + 1,
+                              position: idx === 0 ? "relative" : "absolute",
+                            }}
+                          >
+                            <AdaptiveExperiencePhoto
+                              src={src}
+                              alt={`${hoveredOrg.label} documentation ${idx + 1}`}
+                              variant="fanned"
+                            />
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
 
           {aboutTab === "certificates" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -647,6 +785,8 @@ export function SimpleAboutAndStackSection({
               )}
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 

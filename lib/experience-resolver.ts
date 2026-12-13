@@ -8,6 +8,9 @@ export function resolveExperienceImages(
   const lower = orgName.toLowerCase();
 
   // Explicit alias rules aligned with folders in public/experience/
+  if (lower.includes("bni") && mediaMap["bni"]) {
+    return mediaMap["bni"];
+  }
   if (lower.includes("srland") && mediaMap["srland"]) {
     return mediaMap["srland"];
   }

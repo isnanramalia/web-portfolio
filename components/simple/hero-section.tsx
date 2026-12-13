@@ -144,15 +144,18 @@ export function SimpleHeroSection() {
   const rainIntensity =
     stage === "drizzle" ? 0.36 : stage === "rain" ? 0.96 : 0;
 
-  // Mini garden at bottom
+  // Mini garden: hidden when cloudy/blue sky, grows once sunny corner light appears
+  const gardenGrowth = stage === "partlyCloudy" ? 0 : 1;
   const gardenOpacity =
-    stage === "sunny" || stage === "partlyCloudy"
-      ? 0.95
-      : stage === "overcast"
-        ? 0.68
-        : stage === "drizzle"
-          ? 0.56
-          : 0.44;
+    stage === "partlyCloudy"
+      ? 0
+      : stage === "sunny"
+        ? 0.96
+        : stage === "overcast"
+          ? 0.7
+          : stage === "drizzle"
+            ? 0.56
+            : 0.44;
 
   // Subtle puddle buildup (dry -> dry -> dry -> damp 7px -> puddle 20px)
   const waterHeight =
@@ -326,11 +329,12 @@ export function SimpleHeroSection() {
       {/* 4. Dynamic Fine Rain & Water Splash Canvas */}
       <RainCanvas intensity={rainIntensity} />
 
-      {/* 5. Taman Mini at Bottom of Hero */}
+      {/* 5. Taman Mini at Bottom of Hero (Hidden in blue sky clouds, grows when sunlight arrives) */}
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: gardenOpacity }}
-        transition={{ duration: 3.2, ease: "easeInOut" }}
+        animate={{ opacity: gardenOpacity, scaleY: gardenGrowth }}
+        style={{ transformOrigin: "50% 100%" }}
+        transition={{ duration: 2.8, ease: [0.22, 1, 0.36, 1] }}
         className="pointer-events-none absolute bottom-0 left-0 right-0 z-[2]"
       >
         <svg
@@ -435,9 +439,9 @@ export function SimpleHeroSection() {
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1"
         >
-          <div className="min-h-[96px] sm:min-h-[136px] flex items-center">
+          <div className="min-h-[82px] sm:min-h-[112px] flex items-center">
             <h1
-              className={`blur-morph font-display text-[38px] sm:text-[50px] lg:text-[56px] xl:text-[62px] font-medium tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)] ${
+              className={`blur-morph font-display text-[30px] sm:text-[38px] lg:text-[42px] xl:text-[48px] font-medium tracking-[-0.03em] leading-[1.08] text-[var(--text-primary)] ${
                 isBlurring ? "blurring" : ""
               }`}
             >

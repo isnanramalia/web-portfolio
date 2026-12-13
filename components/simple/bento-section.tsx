@@ -14,11 +14,12 @@ interface BentoSectionProps {
 }
 
 const PARTNER_LOGOS = [
+  { name: "Bank Negara Indonesia (BNI)", logo: "/logo/bni.png" },
   { name: "SRLand Properties", logo: "/logo/srland.png" },
   { name: "Teknik Elektro UDINUS", logo: "/logo/udinus.png" },
   { name: "Leolit Games", logo: "/logo/leolit-games.png" },
   { name: "Bengkel Koding", logo: "/logo/bengkelkoding.png" },
-  { name: "DNCC Semarang", logo: null },
+  { name: "DNCC Semarang", logo: "/logo/dncc.png" },
 ];
 
 const TEST_ROLES = [
