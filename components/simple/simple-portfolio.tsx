@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SimpleNavigation } from "@/components/simple/navigation";
 import { SimplePreloader } from "@/components/simple/preloader";
 import { SimpleHeroSection } from "@/components/simple/hero-section";
-import { BooDoorSection } from "@/components/simple/boo-door-section";
 import { SimpleBentoSection } from "@/components/simple/bento-section";
 import { SimpleWorksSection } from "@/components/simple/works-section";
 import { SimpleExperimentsSection } from "@/components/simple/experiments-section";
@@ -71,7 +70,6 @@ export function SimplePortfolio({
 
       {/* Architectural Frame Ends After My Stack */}
       <main className="max-w-[1260px] mx-auto arch-frame">
-        <BooDoorSection />
         <SimpleBentoSection onToast={showToast} />
         <SimpleWorksSection />
         <SimpleExperimentsSection onToast={showToast} />

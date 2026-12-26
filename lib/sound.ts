@@ -1,6 +1,15 @@
 "use client";
 
-type SoundType = "pop" | "click" | "toggle" | "trick" | "success" | "door" | "paw";
+type SoundType =
+  | "pop"
+  | "click"
+  | "toggle"
+  | "trick"
+  | "success"
+  | "door"
+  | "paw"
+  | "tick"
+  | "purr";
 
 let audioCtx: AudioContext | null = null;
 let soundEnabled = false;
@@ -102,6 +111,13 @@ export function playSound(type: SoundType = "pop", force = false): void {
       break;
     case "paw":
       playTone(420, 610, 0.065, "sine", 0.038, 0);
+      break;
+    case "tick":
+      playTone(680, 520, 0.032, "triangle", 0.018, 0);
+      break;
+    case "purr":
+      playTone(96, 84, 0.22, "sine", 0.022, 0);
+      playTone(144, 126, 0.26, "triangle", 0.01, 0.04);
       break;
   }
 }
