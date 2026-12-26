@@ -12,7 +12,6 @@ import { SimpleAskAiSection } from "@/components/simple/ask-ai-section";
 import { SimpleAboutAndStackSection } from "@/components/simple/about-stack-section";
 import { SimpleQuoteSection } from "@/components/simple/quote-section";
 import { SimpleFooterSection } from "@/components/simple/footer-section";
-import { ScrollCompanionAvatar } from "@/components/simple/avatar-3d";
 import { GetInTouchModal, AiAgentModal } from "@/components/simple/modals";
 
 interface SimplePortfolioProps {
@@ -87,9 +86,6 @@ export function SimplePortfolio({
         onToast={showToast}
         onOpenAiAgentModal={() => setAiModalOpen(true)}
       />
-
-      {/* Scroll-Reactive Draggable 3D Companion Avatar */}
-      <ScrollCompanionAvatar />
 
       {/* Modals */}
       <GetInTouchModal

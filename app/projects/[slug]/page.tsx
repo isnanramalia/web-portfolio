@@ -8,7 +8,6 @@ import {
   getAdjacentProjects,
   personalInfo,
 } from "@/lib/data";
-import { ScrollCompanionAvatar } from "@/components/simple/avatar-3d";
 import { ProjectBackButton } from "@/components/simple/project-back-button";
 import { SafeImage } from "@/components/simple/safe-image";
 
@@ -157,12 +156,6 @@ export default function ProjectDetailPage({
         </div>
       </main>
 
-      {/* Bowtie Companion Avatar (sebg.ch Case Study Detail Touch!) */}
-      <ScrollCompanionAvatar
-        forceVisible={true}
-        overrideMood="bowtie"
-        overrideSpeech={`This is ${project.title}.`}
-      />
     </div>
   );
 }

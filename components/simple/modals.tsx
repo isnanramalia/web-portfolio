@@ -21,43 +21,30 @@ import {
   skillsData,
 } from "@/lib/data";
 import { playSound } from "@/lib/sound";
-import {
-  IsnaAvatar3D,
-  type AvatarCostume,
-  type AvatarMood,
-} from "@/components/simple/avatar-3d";
 
 /* -------------------- 1. INTERACTIVE GET IN TOUCH MODAL -------------------- */
 
 const CONTACT_TOPICS: {
   id: string;
   label: string;
-  mood: AvatarMood;
-  costume: AvatarCostume;
   bubble: string;
   defaultNote: string;
 }[] = [
   {
     id: "QA Role",
     label: "QA Role",
-    mood: "inspector",
-    costume: "glasses",
     bubble: "Ready to test, break & safeguard your product!",
     defaultNote: "Hi Isna, we'd love to discuss a QA / Software Tester opportunity.",
   },
   {
     id: "Frontend",
     label: "Frontend Dev",
-    mood: "builder",
-    costume: "beret",
     bubble: "Let's craft fast, interactive React & Next.js UIs!",
     defaultNote: "Hi Isna, let's chat about a Frontend Developer role or project.",
   },
   {
     id: "Collab",
     label: "Quick Collab",
-    mood: "bowtie",
-    costume: "bowtie",
     bubble: "Always excited for meaningful tech collaborations!",
     defaultNote: "Hi Isna, I saw your portfolio and wanted to collaborate.",
   },
@@ -123,17 +110,8 @@ export function GetInTouchModal({
               </button>
             </div>
 
-            {/* Interactive Avatar Stage */}
+            {/* Contact intent summary */}
             <div className="rounded-2xl bg-[var(--bg-tile)] border border-[var(--border-card)] p-4 mb-5 flex items-center gap-4">
-              <div className="shrink-0 w-[86px]">
-                <IsnaAvatar3D
-                  mood={customNote ? "celebrate" : activeTopic.mood}
-                  costume={activeTopic.costume}
-                  size="compact"
-                  interactive3D={true}
-                  className="!w-[86px] !h-[86px]"
-                />
-              </div>
               <div className="space-y-1.5 min-w-0">
                 <motion.div
                   key={activeTopic.bubble}
@@ -142,7 +120,7 @@ export function GetInTouchModal({
                   className="px-3 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] text-[12px] font-medium text-[var(--text-primary)] leading-snug"
                 >
                   {customNote
-                    ? "Ooh, typing a custom note — love it!"
+                    ? "Custom note ready."
                     : activeTopic.bubble}
                 </motion.div>
                 <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)]">
@@ -282,7 +260,7 @@ export function AiAgentModal({
 **Email:** ${personalInfo.email}
 
 ## Education
-${education.map((e) => `- ${e.degree} — ${e.institution} (${e.period}): ${e.description}`).join("\n")}
+${education.map((e) => `- ${e.degree}, ${e.institution} (${e.period}): ${e.description}`).join("\n")}
 
 ## Experience
 ${workExperience
@@ -297,7 +275,7 @@ ${workExperience
 ${projects.map((p) => `- [${p.category.toUpperCase()}] **${p.title}**: ${p.description}`).join("\n")}
 
 ## Certifications
-${certificates.map((c) => `- ${c.title} — ${c.issuer} (${c.date})`).join("\n")}
+${certificates.map((c) => `- ${c.title}, ${c.issuer} (${c.date})`).join("\n")}
 
 ## Tech & QA Stack
 ${skillsData.map((s) => s.name).join(", ")}
