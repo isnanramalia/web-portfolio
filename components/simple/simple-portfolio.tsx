@@ -5,12 +5,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SimpleNavigation } from "@/components/simple/navigation";
 import { SimplePreloader } from "@/components/simple/preloader";
 import { SimpleHeroSection } from "@/components/simple/hero-section";
+import { BooDoorSection } from "@/components/simple/boo-door-section";
 import { SimpleBentoSection } from "@/components/simple/bento-section";
 import { SimpleWorksSection } from "@/components/simple/works-section";
 import { SimpleExperimentsSection } from "@/components/simple/experiments-section";
 import { SimpleAboutAndStackSection } from "@/components/simple/about-stack-section";
 import { SimpleQuoteSection } from "@/components/simple/quote-section";
 import { SimpleFooterSection } from "@/components/simple/footer-section";
+import { BooCompanion } from "@/components/simple/boo-companion";
 import { GetInTouchModal, AiAgentModal } from "@/components/simple/modals";
 
 interface SimplePortfolioProps {
@@ -69,6 +71,7 @@ export function SimplePortfolio({
 
       {/* Architectural Frame Ends After My Stack */}
       <main className="max-w-[1260px] mx-auto arch-frame">
+        <BooDoorSection />
         <SimpleBentoSection onToast={showToast} />
         <SimpleWorksSection />
         <SimpleExperimentsSection onToast={showToast} />
@@ -83,6 +86,12 @@ export function SimplePortfolio({
       <SimpleFooterSection
         onToast={showToast}
         onOpenAiAgentModal={() => setAiModalOpen(true)}
+      />
+
+      {/* Boo Companion (text-free, bottom-left) */}
+      <BooCompanion
+        modalOpen={callModalOpen || aiModalOpen}
+        toastActive={Boolean(toastMsg)}
       />
 
       {/* Modals */}

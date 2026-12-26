@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { projects, personalInfo, type Project } from "@/lib/data";
 import { playSound, setSoundEnabled, subscribeSound } from "@/lib/sound";
+import { triggerBooEscapeHatch } from "@/lib/boo-types";
 import { SafeImage } from "@/components/simple/safe-image";
 
 interface NavigationProps {
@@ -114,6 +115,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
   const scrollToSection = (id: string) => {
     playSound("click");
     setOpenDropdown(null);
+    triggerBooEscapeHatch(id);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 

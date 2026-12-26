@@ -343,3 +343,20 @@
   background: rgba(140, 140, 150, 0.35);
   border-radius: 9999px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee,
+  .glow-border-wrap::before,
+  .caret-blink {
+    animation: none !important;
+  }
+
+  .blur-morph,
+  .nav-label {
+    transition: none !important;
+  }
+}
