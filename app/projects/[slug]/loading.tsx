@@ -4,8 +4,8 @@ export default function ProjectDetailLoading() {
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       {/* Top animated progress bar */}
-      <div className="fixed top-0 left-0 right-0 z-[100] h-[2.5px] bg-black/5 dark:bg-white/10 overflow-hidden">
-        <div className="h-full w-2/3 bg-[#111111] dark:bg-white animate-pulse rounded-r-full" />
+      <div className="fixed top-0 left-0 right-0 z-[100] h-[2.5px] bg-black/5 overflow-hidden">
+        <div className="h-full w-2/3 bg-[#111111] animate-pulse rounded-r-full" />
       </div>
 
       {/* Header bar skeleton */}

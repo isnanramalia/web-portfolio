@@ -40,7 +40,7 @@ const CONTACT_TOPICS: {
     id: "Frontend",
     label: "Frontend Dev",
     bubble: "Let's craft fast, interactive React & Next.js UIs!",
-    defaultNote: "Hi Isna, let's chat about a Frontend Developer role or project.",
+    defaultNote: "Hi Isna, I'd like to discuss a Frontend Developer role or project.",
   },
   {
     id: "Collab",
@@ -104,7 +104,7 @@ export function GetInTouchModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-[var(--text-muted)]"
+                className="w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-[var(--text-muted)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -164,7 +164,7 @@ export function GetInTouchModal({
                       }}
                       className={`py-2 px-3 rounded-xl border text-[12px] font-medium transition-all hover:-translate-y-0.5 ${
                         topicIdx === idx
-                          ? "border-[#111111] dark:border-white bg-[#111111] dark:bg-white text-white dark:text-[#111111]"
+                          ? "border-[#111111] bg-[#111111] text-white"
                           : "border-[var(--border-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-tile)]"
                       }`}
                     >
@@ -332,7 +332,7 @@ ${skillsData.map((s) => s.name).join(", ")}
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-[var(--text-muted)]"
+                  className="w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-[var(--text-muted)]"
                 >
                   <X className="w-4 h-4" />
                 </button>

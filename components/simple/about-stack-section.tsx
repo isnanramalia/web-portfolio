@@ -84,7 +84,7 @@ function WordToken({
       style={{ opacity }}
       className={
         isAccent
-          ? "text-sky-600 dark:text-sky-400"
+          ? "text-sky-600"
           : "text-[var(--text-primary)]"
       }
     >
@@ -92,124 +92,6 @@ function WordToken({
     </motion.span>
   );
 }
-
-/* -------------------- KNOWLEDGE GRAPH DATA (Isna's Real Stack) -------------------- */
-
-const GRAPH_NODES = [
-  {
-    id: "qa-stlc",
-    label: "Quality Assurance & STLC",
-    x: 365,
-    y: 225,
-    hub: true,
-    desc: "Test plans, 180+ test cases, exploratory charters, UAT (84%), and Severity/Priority bug reporting.",
-  },
-  {
-    id: "fe-eng",
-    label: "Frontend Engineering",
-    x: 535,
-    y: 170,
-    hub: true,
-    desc: "Responsive, SEO-friendly web interfaces with React, Next.js, TypeScript, Tailwind CSS & Framer Motion.",
-  },
-  {
-    id: "be-data",
-    label: "Full Stack & Data",
-    x: 495,
-    y: 320,
-    hub: true,
-    desc: "End-to-end systems like SICAPA & SRLand HRIS built with Laravel, PHP, MySQL & PostgreSQL.",
-  },
-  {
-    id: "mentoring",
-    label: "Leadership & Mentoring",
-    x: 695,
-    y: 220,
-    hub: true,
-    desc: "Guided 49 students at Bengkel Koding & managed BTNG 2024 web deployment.",
-  },
-  {
-    id: "exploratory",
-    label: "Exploratory Testing",
-    x: 235,
-    y: 175,
-    hub: false,
-    desc: "GRAHCIS Setup Item: 28 features, 154 test cases, 24 defects found.",
-  },
-  {
-    id: "postman",
-    label: "Postman & APIs",
-    x: 270,
-    y: 315,
-    hub: false,
-    desc: "API integration verification and payload validation.",
-  },
-  {
-    id: "uat",
-    label: "UAT & Usability",
-    x: 395,
-    y: 112,
-    hub: false,
-    desc: "75-respondent UAT study on STI Alumni Website (84% satisfaction).",
-  },
-  {
-    id: "react-next",
-    label: "React & Next.js",
-    x: 590,
-    y: 100,
-    hub: false,
-    desc: "Server components, accessible UI, and interactive motion.",
-  },
-  {
-    id: "ts-tailwind",
-    label: "TypeScript & Tailwind",
-    x: 685,
-    y: 128,
-    hub: false,
-    desc: "Type-safe component architectures and responsive layouts.",
-  },
-  {
-    id: "laravel",
-    label: "Laravel & PHP",
-    x: 410,
-    y: 395,
-    hub: false,
-    desc: "Role-based access, CPL/CPMK grading logic, and REST APIs.",
-  },
-  {
-    id: "sql",
-    label: "MySQL & Postgres",
-    x: 605,
-    y: 392,
-    hub: false,
-    desc: "Relational ERD design and data integrity checks.",
-  },
-  {
-    id: "notion-trello",
-    label: "Notion, Trello & Sheets",
-    x: 750,
-    y: 325,
-    hub: false,
-    desc: "Structured QA test matrices, sprint tracking, and documentation.",
-  },
-];
-
-const GRAPH_EDGES: [string, string][] = [
-  ["qa-stlc", "fe-eng"],
-  ["qa-stlc", "be-data"],
-  ["fe-eng", "be-data"],
-  ["fe-eng", "mentoring"],
-  ["qa-stlc", "exploratory"],
-  ["qa-stlc", "postman"],
-  ["qa-stlc", "uat"],
-  ["fe-eng", "react-next"],
-  ["fe-eng", "ts-tailwind"],
-  ["be-data", "laravel"],
-  ["be-data", "sql"],
-  ["be-data", "postman"],
-  ["mentoring", "notion-trello"],
-  ["qa-stlc", "notion-trello"],
-];
 
 interface MediumArticle {
   title: string;
@@ -246,7 +128,7 @@ function AdaptiveExperiencePhoto({
 
   return (
     <div
-      className={`${sizeClass} rounded-2xl overflow-hidden border border-black/10 dark:border-white/15 bg-[var(--bg-card)] p-1.5 shrink-0 transition-[width,height] duration-200`}
+      className={`${sizeClass} rounded-2xl overflow-hidden border border-black/10 bg-[var(--bg-card)] p-1.5 shrink-0 transition-[width,height] duration-200`}
     >
       <img
         src={src}
@@ -359,7 +241,6 @@ export function SimpleAboutAndStackSection({
   const [aboutTab, setAboutTab] = useState<
     "journey" | "certificates" | "writing"
   >("journey");
-  const [activeNodeId, setActiveNodeId] = useState<string>("qa-stlc");
   const [articles, setArticles] = useState<MediumArticle[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
 
@@ -447,17 +328,6 @@ export function SimpleAboutAndStackSection({
       active = false;
     };
   }, []);
-
-  const activeNode =
-    GRAPH_NODES.find((n) => n.id === activeNodeId) || GRAPH_NODES[0];
-
-  const connectedNodeIds = new Set<string>([activeNodeId]);
-  GRAPH_EDGES.forEach(([s, t]) => {
-    if (s === activeNodeId || t === activeNodeId) {
-      connectedNodeIds.add(s);
-      connectedNodeIds.add(t);
-    }
-  });
 
   const flattenedRoles = workExperience.flatMap((exp) =>
     exp.roles.map((role, rIdx) => ({
@@ -820,7 +690,7 @@ export function SimpleAboutAndStackSection({
                     href="https://medium.com/@isnanramalia"
                     target="_blank"
                     rel="noreferrer"
-                    className="px-4 py-2 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0"
+                    className="px-4 py-2 rounded-full bg-[#111111] text-white text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0"
                   >
                     <span>Visit Medium</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -857,7 +727,7 @@ export function SimpleAboutAndStackSection({
         </div>
       </section>
 
-      {/* ==================== MY STACK & KNOWLEDGE GRAPH ==================== */}
+      {/* ==================== MY STACK ==================== */}
       <section
         id="stack"
         className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
@@ -872,7 +742,7 @@ export function SimpleAboutAndStackSection({
         </FadeOnScroll>
 
         {/* Real Skills Icon Grid */}
-        <div className="grid grid-cols-4 sm:grid-cols-8 gap-4 sm:gap-5 py-4 mb-12">
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-4 sm:gap-5 py-4">
           {skillsData.map((skill) => (
             <div
               key={skill.name}
@@ -884,7 +754,7 @@ export function SimpleAboutAndStackSection({
                   src={skill.logo}
                   alt={skill.name}
                   compact
-                  className="w-7 h-7 object-contain grayscale contrast-125 dark:brightness-110"
+                  className="w-7 h-7 object-contain grayscale contrast-125"
                 />
               </div>
               <span className="text-[10px] font-mono text-[var(--text-muted)] text-center leading-tight">
@@ -894,125 +764,6 @@ export function SimpleAboutAndStackSection({
           ))}
         </div>
 
-        {/* Interactive Knowledge Graph */}
-        <div className="relative w-full overflow-hidden">
-          <svg
-            viewBox="0 0 1000 470"
-            className="w-full h-[310px] sm:h-[420px] select-none"
-          >
-            {/* Subtle background constellation dots */}
-            <g fill="#94A3B8" opacity="0.35">
-              {[
-                [120, 90],
-                [180, 260],
-                [210, 390],
-                [310, 75],
-                [480, 65],
-                [640, 60],
-                [830, 110],
-                [870, 240],
-                [820, 410],
-                [140, 340],
-                [735, 420],
-                [285, 415],
-              ].map(([cx, cy], idx) => (
-                <circle key={idx} cx={cx} cy={cy} r="1.4" />
-              ))}
-            </g>
-
-            {/* Edges */}
-            <g>
-              {GRAPH_EDGES.map(([srcId, tgtId]) => {
-                const s = GRAPH_NODES.find((n) => n.id === srcId);
-                const t = GRAPH_NODES.find((n) => n.id === tgtId);
-                if (!s || !t) return null;
-                const active = srcId === activeNodeId || tgtId === activeNodeId;
-                return (
-                  <line
-                    key={`${srcId}-${tgtId}`}
-                    x1={s.x}
-                    y1={s.y}
-                    x2={t.x}
-                    y2={t.y}
-                    stroke={active ? "currentColor" : "#94A3B8"}
-                    strokeOpacity={active ? 0.9 : 0.25}
-                    strokeWidth={active ? 1.8 : 1}
-                    className="transition-all duration-300"
-                  />
-                );
-              })}
-            </g>
-
-            {/* Nodes */}
-            <g>
-              {GRAPH_NODES.map((node) => {
-                const isConnected = connectedNodeIds.has(node.id);
-                const isSelected = node.id === activeNodeId;
-                return (
-                  <g
-                    key={node.id}
-                    onMouseEnter={() => setActiveNodeId(node.id)}
-                    onClick={() => {
-                      playSound("click");
-                      setActiveNodeId(node.id);
-                    }}
-                    style={{
-                      cursor: "pointer",
-                      opacity: isConnected ? 1 : 0.28,
-                      transition: "opacity 0.25s ease",
-                    }}
-                  >
-                    {isSelected && (
-                      <circle
-                        cx={node.x}
-                        cy={node.y}
-                        r={node.hub ? 13 : 9}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeOpacity="0.25"
-                        strokeWidth="1.5"
-                      />
-                    )}
-                    <circle
-                      cx={node.x}
-                      cy={node.y}
-                      r={node.hub ? 6 : 4}
-                      fill={
-                        isSelected || node.hub ? "currentColor" : "#94A3B8"
-                      }
-                    />
-                    <text
-                      x={node.x}
-                      y={node.y + (node.hub ? 19 : 15)}
-                      textAnchor="middle"
-                      fill={
-                        isSelected || node.hub ? "currentColor" : "#71717A"
-                      }
-                      fontSize={node.hub ? "12" : "10.5"}
-                      fontWeight={node.hub || isSelected ? "600" : "400"}
-                    >
-                      {node.label}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-          </svg>
-
-          <div className="sm:absolute sm:bottom-4 sm:left-4 sm:max-w-[330px] m-3 sm:m-0 liquid-glass rounded-2xl p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
-                {activeNode.label}
-              </span>
-              <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--text-secondary)] shrink-0">
-                {activeNode.hub ? "Core Hub" : "Capability"}
-              </span>
-            </div>
-            <p className="mt-1 text-[11.5px] text-[var(--text-secondary)] leading-snug">
-              {activeNode.desc}
-            </p>
-          </div>
-        </div>
       </section>
     </>
   );

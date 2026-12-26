@@ -246,7 +246,7 @@ export function IsnaAvatar3D({
           viewBox="0 0 360 335"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.08)] dark:drop-shadow-[0_14px_26px_rgba(0,0,0,0.45)]"
+          className="w-full h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.08)]"
         >
           <defs>
             <clipPath id={`torso-clip-${size}`}>
@@ -665,11 +665,6 @@ const SECTION_STATES: Record<string, CompanionState> = {
     speech: "Spot the 3 UI bugs or align the Flexbox target!",
     compact: false,
   },
-  "ask-ai": {
-    mood: "curious",
-    speech: "Ask anything about my QA & dev journey.",
-    compact: false,
-  },
   about: {
     mood: "graduate",
     speech: "UDINUS CS (3.83 GPA) · Fullstack & QA Practitioner.",
@@ -737,7 +732,6 @@ export function ScrollCompanionAvatar({
       "bento",
       "works",
       "experiments",
-      "ask-ai",
       "about",
       "stack",
       "footer",
@@ -865,7 +859,7 @@ export function ScrollCompanionAvatar({
                 initial={{ opacity: 0, y: 6, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-auto max-w-[205px] sm:max-w-[235px] rounded-2xl bg-[var(--bg-card)]/95 backdrop-blur-md border border-[#111111] dark:border-white/30 px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble"
+                className="pointer-events-auto max-w-[205px] sm:max-w-[235px] rounded-2xl bg-[var(--bg-card)]/95 backdrop-blur-md border border-[#111111] px-3.5 py-2 text-[11.5px] leading-snug text-[var(--text-primary)] tactile-bubble"
               >
                 <div className="flex items-start justify-between gap-2">
                   <span>{speech}</span>
@@ -897,7 +891,7 @@ export function ScrollCompanionAvatar({
             animate={activeGesture}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: "bottom left" }}
-            className="pointer-events-auto cursor-grab active:cursor-grabbing touch-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]"
+            className="pointer-events-auto cursor-grab active:cursor-grabbing touch-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.12)]"
           >
             <IsnaAvatar3D
               mood={mood}

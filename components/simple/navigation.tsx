@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Home,
@@ -12,9 +11,6 @@ import {
   User,
   Layers,
   ChevronDown,
-  Sun,
-  Moon,
-  MessageCircle,
   Volume2,
   VolumeX,
   ArrowRight,
@@ -55,7 +51,6 @@ const SCROLL_TICKS = [
   { id: "bento", label: "Craft & QA", widthClass: "w-6" },
   { id: "works", label: "Works", widthClass: "w-3" },
   { id: "experiments", label: "Playground", widthClass: "w-5" },
-  { id: "ask-ai", label: "Ask Isna", widthClass: "w-2.5" },
   { id: "about", label: "About", widthClass: "w-4" },
   { id: "stack", label: "Stack", widthClass: "w-3" },
 ];
@@ -70,8 +65,6 @@ const BOUNCY_SPRING = {
 export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeTick, setActiveTick] = useState(0);
   const [hoveredTick, setHoveredTick] = useState<number | null>(null);
@@ -87,7 +80,6 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
   } | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     return subscribeSound(setSoundOn);
   }, []);
 
@@ -165,55 +157,6 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
     router.push(`/projects/${item.slug}`);
   };
 
-  const isDark = mounted && resolvedTheme === "dark";
-
-  const handleThemeToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    playSound("toggle");
-    const nextTheme = isDark ? "light" : "dark";
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => {
-        ready: Promise<void>;
-      };
-    };
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-
-    if (doc.startViewTransition) {
-      const transition = doc.startViewTransition(() => {
-        setTheme(nextTheme);
-      });
-      transition.ready
-        .then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 560,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            },
-          );
-        })
-        .catch(() => {});
-    } else {
-      document.documentElement.classList.add("theme-transitioning");
-      setTheme(nextTheme);
-      setTimeout(() => {
-        document.documentElement.classList.remove("theme-transitioning");
-      }, 550);
-    }
-  };
-
   const activeSectionId = SCROLL_TICKS[activeTick]?.id || "home";
   const activeNavKey: "home" | "projects" | "experiments" | "about" | "stack" =
     openDropdown === "projects"
@@ -222,7 +165,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
         ? "experiments"
         : activeSectionId === "works"
           ? "projects"
-          : activeSectionId === "experiments" || activeSectionId === "ask-ai"
+          : activeSectionId === "experiments"
             ? "experiments"
             : activeSectionId === "about"
               ? "about"
@@ -234,7 +177,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
     <motion.span
       layoutId="nav-active-pill"
       transition={BOUNCY_SPRING}
-      className="pointer-events-none absolute inset-0 rounded-full bg-white dark:bg-white/[0.16] shadow-[0_2px_10px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] border border-black/[0.04] dark:border-white/[0.12]"
+      className="pointer-events-none absolute inset-0 rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.06)] border border-black/[0.04]"
     />
   );
 
@@ -250,7 +193,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
               exit={{ scaleX: 1, opacity: 0 }}
               transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformOrigin: "left" }}
-              className="fixed top-0 left-0 right-0 z-[100] h-[2.5px] bg-[#111111] dark:bg-white"
+              className="fixed top-0 left-0 right-0 z-[100] h-[2.5px] bg-[#111111]"
             />
             <motion.div
               initial={{ opacity: 0, y: -8, scale: 0.94 }}
@@ -287,7 +230,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
               transition={BOUNCY_SPRING}
               onMouseEnter={() => setOpenDropdown(null)}
               onClick={() => scrollToSection("home")}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors"
+              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
               aria-label="Home"
             >
               {activeNavKey === "home" && activePillBackdrop}
@@ -313,7 +256,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                 playSound("click");
                 setOpenDropdown((d) => (d === "projects" ? null : "projects"));
               }}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors"
+              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
               aria-label="Projects"
               aria-expanded={openDropdown === "projects"}
             >
@@ -347,7 +290,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                   d === "experiments" ? null : "experiments",
                 );
               }}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors"
+              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
               aria-label="Playground"
               aria-expanded={openDropdown === "experiments"}
             >
@@ -375,7 +318,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
               transition={BOUNCY_SPRING}
               onMouseEnter={() => setOpenDropdown(null)}
               onClick={() => scrollToSection("about")}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors"
+              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
               aria-label="About"
             >
               {activeNavKey === "about" && activePillBackdrop}
@@ -397,7 +340,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
               transition={BOUNCY_SPRING}
               onMouseEnter={() => setOpenDropdown(null)}
               onClick={() => scrollToSection("stack")}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors"
+              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
               aria-label="Stack"
             >
               {activeNavKey === "stack" && activePillBackdrop}
@@ -411,7 +354,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
               </span>
             </motion.button>
 
-            <div className="h-5 w-[1px] bg-black/10 dark:bg-white/15 mx-0.5 sm:mx-1" />
+            <div className="h-5 w-[1px] bg-black/10 mx-0.5 sm:mx-1" />
 
             {/* CTA Pill with poulo.site Dot-Matrix Hover Reveal */}
             <motion.button
@@ -425,42 +368,19 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                 setOpenDropdown(null);
                 onOpenCallModal();
               }}
-              className="group relative overflow-hidden flex items-center gap-2 bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-transparent hover:text-[#111111] dark:hover:bg-transparent dark:hover:text-white border border-transparent hover:border-black/15 dark:hover:border-white/25 text-[12.5px] sm:text-[13px] font-medium pl-1.5 pr-3.5 py-1.5 rounded-full transition-colors duration-300 shrink-0"
+              className="group relative overflow-hidden flex items-center gap-2 bg-[#111111] text-white hover:bg-transparent hover:text-[#111111] border border-transparent hover:border-black/15 text-[12.5px] sm:text-[13px] font-medium pl-1.5 pr-3.5 py-1.5 rounded-full transition-colors duration-300 shrink-0"
             >
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-20 dot-matrix-hover transition-opacity duration-300"
               />
-              <span className="relative z-10 w-6 h-6 rounded-full bg-white dark:bg-[#111111] text-[#111111] dark:text-white group-hover:bg-[#111111] group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-[#111111] flex items-center justify-center font-display font-bold text-[12px] tracking-tighter transition-colors">
+              <span className="relative z-10 w-6 h-6 rounded-full bg-white text-[#111111] group-hover:bg-[#111111] group-hover:text-white flex items-center justify-center font-display font-bold text-[12px] tracking-tighter transition-colors">
                 {personalInfo.monogram}
               </span>
               <span className="relative z-10">Get in Touch</span>
             </motion.button>
           </motion.nav>
 
-          {/* Mobile inline theme toggle */}
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.9 }}
-            transition={BOUNCY_SPRING}
-            onClick={handleThemeToggle}
-            title="Switch Light / Dark theme"
-            aria-label="Toggle color theme mobile"
-            className="sm:hidden liquid-glass pointer-events-auto w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-primary)] shrink-0"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={isDark ? "sun-m" : "moon-m"}
-                initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
-                animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
-                transition={{ duration: 0.25 }}
-                className="flex items-center justify-center"
-              >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
         </div>
 
         {/* Mega Dropdown: PROJECTS (Direct Link + Compressed Image Preview on Hover, No Overlay) */}
@@ -532,9 +452,9 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                               router.prefetch(`/projects/${item.slug}`);
                             }}
                             onClick={(e) => handleProjectNavigate(e, item)}
-                            className={`w-full text-left px-2.5 py-2 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.09] transition-all hover:translate-x-0.5 flex items-center justify-between gap-2.5 ${
+                            className={`w-full text-left px-2.5 py-2 rounded-xl hover:bg-black/[0.05] transition-all hover:translate-x-0.5 flex items-center justify-between gap-2.5 ${
                               isLoadingThis
-                                ? "bg-black/[0.06] dark:bg-white/[0.1]"
+                                ? "bg-black/[0.06]"
                                 : ""
                             }`}
                           >
@@ -632,7 +552,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                           transition={BOUNCY_SPRING}
                           onMouseEnter={() => setHoveredExpIdx(idx)}
                           onClick={() => scrollToSection("experiments")}
-                          className="w-full text-left p-2.5 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.09] transition-colors"
+                          className="w-full text-left p-2.5 rounded-xl hover:bg-black/[0.05] transition-colors"
                         >
                           <div className="text-[13px] font-medium text-[var(--text-primary)]">
                             {exp.title}
@@ -716,32 +636,7 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
         })}
       </aside>
 
-      {/* 3. Top-Right Circular Theme Toggle (Desktop/Tablet) */}
-      <motion.button
-        type="button"
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
-        transition={BOUNCY_SPRING}
-        onClick={handleThemeToggle}
-        title="Switch Light / Dark theme"
-        aria-label="Toggle color theme"
-        className="hidden sm:flex liquid-glass fixed top-5 right-5 z-40 w-10 h-10 rounded-full items-center justify-center text-[var(--text-primary)]"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={isDark ? "sun-d" : "moon-d"}
-            initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
-            animate={{ rotate: 0, opacity: 1, scale: 1 }}
-            exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
-            transition={{ duration: 0.25 }}
-            className="flex items-center justify-center"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </motion.span>
-        </AnimatePresence>
-      </motion.button>
-
-      {/* 4. Bottom-Right Floating Controls */}
+      {/* 3. Bottom-Right Floating Controls */}
       <div
         className={`fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 items-center gap-2 ${
           scrolled ? "flex" : "hidden sm:flex"
@@ -769,18 +664,6 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
           </span>
         </motion.button>
 
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
-          transition={BOUNCY_SPRING}
-          onClick={() => scrollToSection("ask-ai")}
-          title="Ask Isna's AI"
-          aria-label="Jump to Ask Isna AI"
-          className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-primary)]"
-        >
-          <MessageCircle className="w-4 h-4" />
-        </motion.button>
       </div>
     </>
   );

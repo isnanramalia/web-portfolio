@@ -49,7 +49,7 @@ export default function ProjectDetailPage({
                 href={project.website}
                 target="_blank"
                 rel="noreferrer"
-                className="px-4 py-1.5 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-[12px] font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                className="px-4 py-1.5 rounded-full bg-[#111111] text-white text-[12px] font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity"
               >
                 <span>
                   {project.category === "qa" ? "Open QA Sheet" : "Visit site"}

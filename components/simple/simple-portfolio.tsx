@@ -8,7 +8,6 @@ import { SimpleHeroSection } from "@/components/simple/hero-section";
 import { SimpleBentoSection } from "@/components/simple/bento-section";
 import { SimpleWorksSection } from "@/components/simple/works-section";
 import { SimpleExperimentsSection } from "@/components/simple/experiments-section";
-import { SimpleAskAiSection } from "@/components/simple/ask-ai-section";
 import { SimpleAboutAndStackSection } from "@/components/simple/about-stack-section";
 import { SimpleQuoteSection } from "@/components/simple/quote-section";
 import { SimpleFooterSection } from "@/components/simple/footer-section";
@@ -73,7 +72,6 @@ export function SimplePortfolio({
         <SimpleBentoSection onToast={showToast} />
         <SimpleWorksSection />
         <SimpleExperimentsSection onToast={showToast} />
-        <SimpleAskAiSection />
         <SimpleAboutAndStackSection
           experienceMedia={experienceMedia}
           isnaPhotos={isnaPhotos}
@@ -106,7 +104,7 @@ export function SimplePortfolio({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#111111] dark:bg-white text-white dark:text-[#111111] text-[12.5px] font-medium px-4 py-2.5 rounded-full shadow-lg pointer-events-none text-center max-w-[90vw]"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#111111] text-white text-[12.5px] font-medium px-4 py-2.5 rounded-full shadow-lg pointer-events-none text-center max-w-[90vw]"
           >
             {toastMsg}
           </motion.div>

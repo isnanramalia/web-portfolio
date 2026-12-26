@@ -40,7 +40,7 @@ export function SimpleFooterSection({
               href="#home"
               aria-label="Isna Home"
               onClick={() => playSound("click")}
-              className="w-11 h-11 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] flex items-center justify-center font-display font-bold text-lg tracking-tighter hover:scale-105 transition-transform shadow-sm"
+              className="w-11 h-11 rounded-full bg-[#111111] text-white flex items-center justify-center font-display font-bold text-lg tracking-tighter hover:scale-105 transition-transform shadow-sm"
             >
               {personalInfo.monogram}
             </a>

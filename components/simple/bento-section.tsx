@@ -70,7 +70,7 @@ function InteractiveBentoCard({
         });
       }}
       onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className={`relative overflow-hidden rounded-3xl bg-white dark:bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400/70 dark:hover:border-white/30 transition-colors duration-300 ${className}`}
+      className={`relative overflow-hidden rounded-3xl bg-white border border-[var(--border-card)] hover:border-neutral-400/70 transition-colors duration-300 ${className}`}
     >
       {/* Pointer-tracked radial spotlight (no shadow, no enlarge) */}
       <div
@@ -215,7 +215,7 @@ export function SimpleBentoSection({ onToast }: BentoSectionProps) {
                     alt={item.name}
                     compact
                     fallbackClassName="rounded-2xl"
-                    className="w-full h-full object-contain grayscale contrast-125 dark:brightness-110 group-hover:grayscale-0 transition-all duration-300"
+                    className="w-full h-full object-contain grayscale contrast-125 group-hover:grayscale-0 transition-all duration-300"
                   />
                 ) : (
                   <svg
@@ -318,7 +318,7 @@ export function SimpleBentoSection({ onToast }: BentoSectionProps) {
                     stroke="currentColor"
                     strokeWidth="8"
                     fill="none"
-                    className="text-neutral-200 dark:text-neutral-800"
+                    className="text-neutral-200"
                   />
                   <circle
                     cx="50"
@@ -397,7 +397,7 @@ export function SimpleBentoSection({ onToast }: BentoSectionProps) {
                     }}
                     className={`px-2.5 py-1 rounded-lg font-mono text-[10.5px] border transition-all hover:-translate-y-0.5 ${
                       roleIdx === i
-                        ? "bg-[#111111] dark:bg-white text-white dark:text-[#111111] border-transparent"
+                        ? "bg-[#111111] text-white border-transparent"
                         : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-card)] hover:bg-[var(--bg-subtle)]"
                     }`}
                   >

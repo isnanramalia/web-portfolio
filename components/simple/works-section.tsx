@@ -72,13 +72,13 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
         {total > 2 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 top-0 h-full rounded-[28px] bg-[#262629] dark:bg-[#1f1f23] border border-black/15 dark:border-white/10 -translate-y-4 rotate-[2.2deg] scale-[0.94] opacity-70"
+            className="pointer-events-none absolute inset-x-4 top-0 h-full rounded-[28px] bg-[#262629] border border-black/15 -translate-y-4 rotate-[2.2deg] scale-[0.94] opacity-70"
           />
         )}
         {total > 1 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-2 top-0 h-full rounded-[28px] bg-[#1e1e21] dark:bg-[#1a1a1d] border border-black/15 dark:border-white/15 -translate-y-2 -rotate-[1.6deg] scale-[0.97] opacity-85"
+            className="pointer-events-none absolute inset-x-2 top-0 h-full rounded-[28px] bg-[#1e1e21] border border-black/15 -translate-y-2 -rotate-[1.6deg] scale-[0.97] opacity-85"
           />
         )}
 
@@ -116,7 +116,7 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
               {/* FRONT FACE */}
               <div
                 style={{ backfaceVisibility: "hidden" }}
-                className="absolute inset-0 rounded-[28px] overflow-hidden border border-black/20 dark:border-white/15 bg-gradient-to-b from-[#45454a] via-[#2b2b2f] to-[#1a1a1d] text-white flex flex-col justify-between shadow-lg"
+                className="absolute inset-0 rounded-[28px] overflow-hidden border border-black/20 bg-gradient-to-b from-[#45454a] via-[#2b2b2f] to-[#1a1a1d] text-white flex flex-col justify-between shadow-lg"
               >
                 <div className="flex-1 flex flex-col justify-between p-5 sm:p-6">
                   <div className="flex items-center justify-between text-[11px] font-mono text-white/65">
@@ -188,7 +188,7 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
                   backfaceVisibility: "hidden",
                   transform: "rotateY(180deg)",
                 }}
-                className="absolute inset-0 rounded-[28px] overflow-hidden border border-black/20 dark:border-white/15 bg-[#121214] text-white flex flex-col justify-between shadow-lg"
+                className="absolute inset-0 rounded-[28px] overflow-hidden border border-black/20 bg-[#121214] text-white flex flex-col justify-between shadow-lg"
               >
                 <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between overflow-hidden">
                   <div className="space-y-3">
@@ -301,8 +301,8 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
                 onClick={() => goTo(idx)}
                 className={`h-2 rounded-full transition-all duration-300 shrink-0 ${
                   active
-                    ? "w-6 bg-[#111111] dark:bg-white"
-                    : "w-2 bg-neutral-400/50 dark:bg-neutral-500/55 hover:bg-neutral-600 dark:hover:bg-neutral-300"
+                    ? "w-6 bg-[#111111]"
+                    : "w-2 bg-neutral-400/50 hover:bg-neutral-600"
                 }`}
               />
             );
@@ -486,7 +486,7 @@ export function SimpleWorksSection() {
           {viewMode === "showcase" && filter === "all" && (
             <div className="space-y-6">
               {/* Lead Spotlight Card */}
-              <div className="rounded-[28px] bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400/70 dark:hover:border-neutral-600 transition-colors p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+              <div className="rounded-[28px] bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400/70 transition-colors p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
                 <Link
                   href={`/projects/${leadFeatured.slug}`}
                   onClick={() => playSound("pop")}
@@ -537,7 +537,7 @@ export function SimpleWorksSection() {
                       className="btn-pill-primary inline-flex items-center gap-3 text-[13px] font-medium pl-5 pr-2 py-2"
                     >
                       <span>Open Project</span>
-                      <span className="w-7 h-7 rounded-full bg-white dark:bg-[#111111] text-[#111111] dark:text-white flex items-center justify-center text-xs font-bold">
+                      <span className="w-7 h-7 rounded-full bg-white text-[#111111] flex items-center justify-center text-xs font-bold">
                         &rarr;
                       </span>
                     </Link>
@@ -552,7 +552,7 @@ export function SimpleWorksSection() {
                     key={item.slug}
                     href={`/projects/${item.slug}`}
                     onClick={() => playSound("pop")}
-                    className="group rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400/70 dark:hover:border-neutral-600 transition-colors p-4 sm:p-5 flex flex-col justify-between h-full"
+                    className="group rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400/70 transition-colors p-4 sm:p-5 flex flex-col justify-between h-full"
                   >
                     <div>
                       <div className="relative h-44 rounded-2xl overflow-hidden bg-[var(--bg-tile)] border border-[var(--border-card)] mb-4">
@@ -608,7 +608,7 @@ export function SimpleWorksSection() {
                   <Link
                     href={`/projects/${item.slug}`}
                     onClick={() => playSound("pop")}
-                    className="group bg-[var(--bg-card)] rounded-3xl p-5 sm:p-6 border border-[var(--border-card)] hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors flex flex-col justify-between h-full"
+                    className="group bg-[var(--bg-card)] rounded-3xl p-5 sm:p-6 border border-[var(--border-card)] hover:border-neutral-400 transition-colors flex flex-col justify-between h-full"
                   >
                     <div>
                       <div className="relative h-44 rounded-2xl overflow-hidden bg-[var(--bg-tile)] mb-4 border border-[var(--border-card)]">

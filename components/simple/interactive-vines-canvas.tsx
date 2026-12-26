@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
 import { playSound } from "@/lib/sound";
 
 interface Flower {
@@ -44,7 +43,6 @@ function lerp(a: number, b: number, t: number): number {
 
 export function InteractiveVinesCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { resolvedTheme } = useTheme();
   const [plantedCount, setPlantedCount] = useState(0);
 
   const mouseRef = useRef({ x: -9999, y: -9999, active: false });
@@ -196,7 +194,7 @@ export function InteractiveVinesCanvas() {
       return { dx, dy };
     };
 
-    const drawFlower = (f: Flower, time: number, isDark: boolean) => {
+    const drawFlower = (f: Flower, time: number) => {
       if (f.growth < 1) {
         f.growth = Math.min(1, f.growth + 0.07);
       }
@@ -212,15 +210,9 @@ export function InteractiveVinesCanvas() {
 
       // Default monochrome neutral palette; color blooms around pointer hover
       const mix = Math.min(1, Math.max(hoverIntensity(fx, fy), f.freshTimer));
-      const monoPetal: [number, number, number] = isDark
-        ? [135, 135, 145]
-        : [162, 162, 170];
-      const monoCenter: [number, number, number] = isDark
-        ? [212, 212, 216]
-        : [82, 82, 91];
-      const colorCenter: [number, number, number] = isDark
-        ? [254, 240, 138]
-        : [245, 158, 11];
+      const monoPetal: [number, number, number] = [162, 162, 170];
+      const monoCenter: [number, number, number] = [82, 82, 91];
+      const colorCenter: [number, number, number] = [245, 158, 11];
 
       const pr = lerp(monoPetal[0], f.colorRgb[0], mix);
       const pg = lerp(monoPetal[1], f.colorRgb[1], mix);
@@ -270,14 +262,8 @@ export function InteractiveVinesCanvas() {
       }
 
       ctx.clearRect(0, 0, w, h);
-      const isDark =
-        resolvedTheme === "dark" ||
-        document.documentElement.classList.contains("dark");
-
       // 1. Neutral Monochrome Stems (matching site palette)
-      ctx.strokeStyle = isDark
-        ? "rgba(161, 161, 170, 0.24)"
-        : "rgba(113, 113, 122, 0.28)";
+      ctx.strokeStyle = "rgba(113, 113, 122, 0.28)";
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
@@ -293,12 +279,8 @@ export function InteractiveVinesCanvas() {
       }
 
       // 2. Leaves (monochrome -> soft sage green around hover!)
-      const monoLeaf: [number, number, number] = isDark
-        ? [161, 161, 170]
-        : [120, 120, 128];
-      const greenLeaf: [number, number, number] = isDark
-        ? [74, 222, 128]
-        : [34, 139, 90];
+      const monoLeaf: [number, number, number] = [120, 120, 128];
+      const greenLeaf: [number, number, number] = [34, 139, 90];
 
       for (const leaf of leaves) {
         const { dx, dy } = swayOffset(leaf.x, leaf.y, time, leaf.phase);
@@ -330,10 +312,10 @@ export function InteractiveVinesCanvas() {
 
       // 3. Base & User-Planted Flowers
       for (const f of baseFlowers) {
-        drawFlower(f, time, isDark);
+        drawFlower(f, time);
       }
       for (const pf of plantedRef.current) {
-        drawFlower(pf, time, isDark);
+        drawFlower(pf, time);
       }
 
       rafId = requestAnimationFrame(render);
@@ -346,7 +328,7 @@ export function InteractiveVinesCanvas() {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, [resolvedTheme]);
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

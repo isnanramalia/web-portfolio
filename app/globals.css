@@ -48,50 +48,6 @@
   --radius: 1rem;
 }
 
-html.dark {
-  --bg-page: #0b0b0d;
-  --bg-subtle: #111114;
-  --bg-card: #141417;
-  --bg-tile: #1a1a1f;
-  --text-primary: #f4f4f6;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --border-grid: rgba(255, 255, 255, 0.075);
-  --border-card: rgba(255, 255, 255, 0.09);
-  --glass-bg: linear-gradient(
-    135deg,
-    rgba(36, 36, 44, 0.42) 0%,
-    rgba(16, 16, 20, 0.24) 100%
-  );
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-rim: rgba(255, 255, 255, 0.11);
-  --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.5),
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.22),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.35);
-  --watermark-color: #16161a;
-
-  /* ShadCN compatibility tokens */
-  --background: 11 11 13;
-  --foreground: 244 244 246;
-  --card: 20 20 23;
-  --card-foreground: 244 244 246;
-  --popover: 20 20 23;
-  --popover-foreground: 244 244 246;
-  --primary: 244 244 246;
-  --primary-foreground: 17 17 17;
-  --secondary: 26 26 31;
-  --secondary-foreground: 244 244 246;
-  --muted: 26 26 31;
-  --muted-foreground: 161 161 170;
-  --accent: 26 26 31;
-  --accent-foreground: 244 244 246;
-  --destructive: 248 113 113;
-  --destructive-foreground: 17 17 17;
-  --border: 39 39 42;
-  --input: 39 39 42;
-  --ring: 244 244 246;
-}
-
 @layer base {
   * {
     border-color: var(--border-card);
@@ -103,27 +59,7 @@ html.dark {
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
-}
-
-/* Smooth Theme Switch Animations (View Transitions + CSS Fallback) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition:
-    background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important,
-    color 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important,
-    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important,
-    fill 0.45s ease !important,
-    stroke 0.45s ease !important;
 }
 
 /* Architectural Container Frame Lines */
@@ -242,7 +178,7 @@ html.theme-transitioning *::after {
   }
 
   .btn-pill-primary {
-    @apply rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] transition-all duration-200;
+    @apply rounded-full bg-[#111111] text-white transition-all duration-200;
   }
 
   .btn-pill-primary:hover {
@@ -346,12 +282,6 @@ html.theme-transitioning *::after {
     0 8px 24px -4px rgba(0, 0, 0, 0.05);
 }
 
-html.dark .rainbow-aura {
-  box-shadow: -12px 6px 36px -6px rgba(244, 114, 182, 0.14),
-    12px 6px 36px -6px rgba(96, 165, 250, 0.16),
-    0 12px 30px -4px rgba(0, 0, 0, 0.45);
-}
-
 /* Infinite Logo Ticker */
 @keyframes marqueeScroll {
   0% {
@@ -400,10 +330,6 @@ html.dark .rainbow-aura {
 /* sebg.ch-inspired tactile shadow pill for companion speech bubbles */
 .tactile-bubble {
   box-shadow: 2px 3px 0px 0px rgba(17, 17, 17, 0.9);
-}
-
-html.dark .tactile-bubble {
-  box-shadow: 2px 3px 0px 0px rgba(255, 255, 255, 0.28);
 }
 
 /* Custom Scrollbar */

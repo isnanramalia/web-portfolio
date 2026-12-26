@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useTheme } from "next-themes";
 
 interface Particle {
   x: number;
@@ -33,14 +32,8 @@ interface SplashDrop {
 
 export function RainCanvas({ intensity = 1 }: { intensity?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { resolvedTheme } = useTheme();
-  const isDarkRef = useRef(false);
   const targetIntensityRef = useRef(intensity);
   const currentIntensityRef = useRef(intensity);
-
-  useEffect(() => {
-    isDarkRef.current = resolvedTheme === "dark";
-  }, [resolvedTheme]);
 
   useEffect(() => {
     targetIntensityRef.current = intensity;
@@ -105,18 +98,13 @@ export function RainCanvas({ intensity = 1 }: { intensity?: number }) {
       const alphaScale = currentIntensityRef.current;
 
       if (alphaScale > 0.01) {
-        const isDark =
-          isDarkRef.current ||
-          document.documentElement.classList.contains("dark");
         ctx.lineWidth = 0.85;
         ctx.lineCap = "round";
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           const a = Math.min(0.58, p.opacity * alphaScale);
-          const color = isDark
-            ? `rgba(186, 230, 253, ${a})`
-            : `rgba(71, 85, 105, ${a})`;
+          const color = `rgba(71, 85, 105, ${a})`;
 
           if (p.isDot) {
             ctx.fillStyle = color;
@@ -155,9 +143,7 @@ export function RainCanvas({ intensity = 1 }: { intensity?: number }) {
             ripples.splice(i, 1);
             continue;
           }
-          ctx.strokeStyle = isDark
-            ? `rgba(186, 230, 253, ${r.alpha})`
-            : `rgba(56, 189, 248, ${r.alpha})`;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${r.alpha})`;
           ctx.beginPath();
           ctx.ellipse(r.x, r.y, r.rx, r.rx * 0.3, 0, 0, Math.PI * 2);
           ctx.stroke();
@@ -174,9 +160,7 @@ export function RainCanvas({ intensity = 1 }: { intensity?: number }) {
             splashes.splice(i, 1);
             continue;
           }
-          ctx.fillStyle = isDark
-            ? `rgba(224, 242, 254, ${s.alpha})`
-            : `rgba(100, 116, 139, ${s.alpha * 0.85})`;
+          ctx.fillStyle = `rgba(100, 116, 139, ${s.alpha * 0.85})`;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
           ctx.fill();

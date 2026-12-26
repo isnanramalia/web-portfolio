@@ -2,25 +2,16 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
-import { useTheme } from "next-themes";
 
 const QUOTE_TEXT =
   "Great work comes from genuine curiosity and caring deeply about the craft you build.";
 
 export function SimpleQuoteSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
 
   // Trigger typing cleanly when user actually arrives at the quote section
   const isInView = useInView(containerRef, { once: true, amount: 0.55 });
   const [typedLength, setTypedLength] = useState(0);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isDark = mounted && resolvedTheme === "dark";
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -33,7 +24,7 @@ export function SimpleQuoteSection() {
   const scrollColor = useTransform(
     scrollYProgress,
     [0, 1],
-    ["rgba(113, 113, 122, 0.72)", isDark ? "#f4f4f6" : "#111111"],
+    ["rgba(113, 113, 122, 0.72)", "#111111"],
   );
 
   useEffect(() => {

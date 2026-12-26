@@ -174,19 +174,19 @@ export function SimplePreloader() {
               {/* Outer Chassis Base */}
               <polygon
                 points={chassis.front}
-                className="fill-neutral-100/80 dark:fill-neutral-900 stroke-neutral-300 dark:stroke-neutral-700"
+                className="fill-neutral-100/80 stroke-neutral-300"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
               <polygon
                 points={chassis.right}
-                className="fill-neutral-200/70 dark:fill-neutral-800 stroke-neutral-300 dark:stroke-neutral-700"
+                className="fill-neutral-200/70 stroke-neutral-300"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
               <polygon
                 points={chassis.top}
-                className="fill-[var(--bg-page)] stroke-neutral-300 dark:stroke-neutral-700"
+                className="fill-[var(--bg-page)] stroke-neutral-300"
                 strokeWidth="1.3"
                 strokeLinejoin="round"
               />
@@ -196,19 +196,19 @@ export function SimplePreloader() {
                 const press = k.accent && enterPressed ? 1.8 : 0;
                 const poly = buildKeyPolygon(k.gx, k.gy, k.gw, k.gh, press);
                 const strokeClass = k.accent
-                  ? "stroke-[#111111] dark:stroke-white"
-                  : "stroke-neutral-300 dark:stroke-neutral-700";
+                  ? "stroke-[#111111]"
+                  : "stroke-neutral-300";
                 return (
                   <g key={k.id}>
                     <polygon
                       points={poly.frontSide}
-                      className={`fill-neutral-100/90 dark:fill-neutral-900 ${strokeClass}`}
+                      className={`fill-neutral-100/90 ${strokeClass}`}
                       strokeWidth={k.accent ? "1.3" : "0.85"}
                       strokeLinejoin="round"
                     />
                     <polygon
                       points={poly.rightSide}
-                      className={`fill-neutral-200/70 dark:fill-neutral-800 ${strokeClass}`}
+                      className={`fill-neutral-200/70 ${strokeClass}`}
                       strokeWidth={k.accent ? "1.3" : "0.85"}
                       strokeLinejoin="round"
                     />
@@ -226,9 +226,9 @@ export function SimplePreloader() {
 
           {/* Crisp Progress Line + Monospace Counter ("Loading    100") */}
           <div className="w-[190px] sm:w-[215px]">
-            <div className="w-full h-[1.5px] bg-black/10 dark:bg-white/15 overflow-hidden">
+            <div className="w-full h-[1.5px] bg-black/10 overflow-hidden">
               <div
-                className="h-full bg-[#111111] dark:bg-white transition-all duration-75 ease-out"
+                className="h-full bg-[#111111] transition-all duration-75 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </div>

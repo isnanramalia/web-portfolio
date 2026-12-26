@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { useTheme } from "next-themes";
 
 interface MiniBloom {
   x: number;
@@ -25,22 +24,8 @@ const LIGHT_BLOOM_COLORS = [
   "rgba(52, 211, 153, 0.75)",  // mint
 ];
 
-const DARK_BLOOM_COLORS = [
-  "rgba(249, 168, 212, 0.75)",
-  "rgba(253, 186, 116, 0.72)",
-  "rgba(125, 211, 252, 0.75)",
-  "rgba(196, 181, 253, 0.75)",
-  "rgba(110, 231, 183, 0.72)",
-];
-
 export function CustomCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { resolvedTheme } = useTheme();
-  const isDarkRef = useRef(false);
-
-  useEffect(() => {
-    isDarkRef.current = resolvedTheme === "dark";
-  }, [resolvedTheme]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -67,7 +52,7 @@ export function CustomCursor() {
     };
 
     const spawnBloom = (x: number, y: number, spread = 24) => {
-      const palette = isDarkRef.current ? DARK_BLOOM_COLORS : LIGHT_BLOOM_COLORS;
+      const palette = LIGHT_BLOOM_COLORS;
       const angle = Math.random() * Math.PI * 2;
       const dist = 8 + Math.random() * spread;
       blooms.push({
@@ -156,9 +141,7 @@ export function CustomCursor() {
           ctx.restore();
         }
 
-        ctx.fillStyle = isDarkRef.current
-          ? "rgba(254, 240, 138, 0.9)"
-          : "rgba(245, 158, 11, 0.9)";
+        ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
         ctx.beginPath();
         ctx.arc(0, 0, Math.max(1, r * 0.3), 0, Math.PI * 2);
         ctx.fill();

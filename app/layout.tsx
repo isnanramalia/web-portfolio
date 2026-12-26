@@ -1,7 +1,6 @@
 import type React from "react";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Caveat } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
 import { CustomCursor } from "@/components/simple/custom-cursor";
 import "./globals.css";
 
@@ -134,23 +133,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth">
       <body
-        className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${caveat.variable} font-sans selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-black`}
+        className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${caveat.variable} font-sans selection:bg-neutral-900 selection:text-white`}
       >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange={false}
-        >
-          <CustomCursor />
-          {children}
-        </ThemeProvider>
+        <CustomCursor />
+        {children}
       </body>
     </html>
   );
