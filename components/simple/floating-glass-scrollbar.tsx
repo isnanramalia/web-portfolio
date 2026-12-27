@@ -74,7 +74,11 @@ export function FloatingGlassScrollbar() {
     const heroThreshold = heroEl
       ? Math.max(heroEl.offsetHeight * 0.65, vh * 0.55)
       : vh * 0.65;
-    setVisible(scrollY > heroThreshold);
+    const watermarkEl = document.querySelector('[data-boo-hide-zone="watermark"]');
+    const overWatermark = watermarkEl
+      ? watermarkEl.getBoundingClientRect().top < vh - 40
+      : false;
+    setVisible(scrollY > heroThreshold && !overWatermark);
 
     const ranges: Array<{ label: string; ratio: number }> = [];
     for (const s of SECTION_LABELS) {
@@ -131,18 +135,27 @@ export function FloatingGlassScrollbar() {
     window.scrollTo({ top: ratio * maxScroll, behavior: "smooth" });
   };
 
-  const activeStopIdx = useMemo(() => {
-    let closest = 0;
-    let bestDist = Infinity;
+  const activeSectionLabel = useMemo(() => {
+    return getLabelForRatio(progress);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress, sectionRanges]);
+
+  // First paw stop index for each distinct section label
+  const sectionStartIndices = useMemo(() => {
+    const seen = new Set<string>();
+    const map = new Map<string, number>();
     for (const stop of pawStops) {
-      const d = Math.abs(stop.ratio - progress);
-      if (d < bestDist) {
-        bestDist = d;
-        closest = stop.index;
+      const lbl = getLabelForRatio(stop.ratio);
+      if (!seen.has(lbl)) {
+        seen.add(lbl);
+        map.set(lbl, stop.index);
       }
     }
-    return closest;
-  }, [pawStops, progress]);
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pawStops, sectionRanges]);
+
+  const activeSectionStartIdx = sectionStartIndices.get(activeSectionLabel) ?? 0;
 
   return (
     <nav
@@ -166,13 +179,13 @@ export function FloatingGlassScrollbar() {
           const isPassed = stop.ratio <= progress + 0.025;
           const distBehind = Math.max(0, progress - stop.ratio);
           const isHovered = hoveredIdx === stop.index;
-          const isActive = stop.index === activeStopIdx;
+          const isSectionFirstPaw = stop.index === activeSectionStartIdx;
 
           // Fresh footprints right behind Boo are crispest; older prints gently fade
           let opacity = 0.1;
           if (isHovered) {
             opacity = 0.95;
-          } else if (isActive) {
+          } else if (isSectionFirstPaw) {
             opacity = 0.92;
           } else if (isPassed) {
             const freshness = Math.max(0, 1 - distBehind * 1.45);
@@ -181,13 +194,14 @@ export function FloatingGlassScrollbar() {
 
           // Hide non-active paw print directly underneath Boo Cat so there's zero clutter
           const isUnderBoo = Math.abs(stop.ratio - progress) < 0.045;
-          if (isUnderBoo && !isHovered && !isActive) {
+          if (isUnderBoo && !isHovered && !isSectionFirstPaw) {
             opacity = 0;
           }
 
           const offsetX = stop.side * 5;
           const label = getLabelForRatio(stop.ratio);
-          const showLabel = isHovered || isActive;
+          // Show label ONLY on the first paw of the active section (or when directly hovered)
+          const showLabel = isHovered || isSectionFirstPaw;
 
           return (
             <div

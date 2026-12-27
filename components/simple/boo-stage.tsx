@@ -236,18 +236,21 @@ export function BooStage({
       if (stageWrapRef.current) {
         stageWrapRef.current.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentYRef.current.toFixed(1)}px, 0)`;
 
-        // Hide Boo smoothly when overlapping the grass/flowers section so they never collide.
-        const hideZone = document.querySelector('[data-boo-hide-zone="vines"]');
-        let hiddenOverVines = false;
-        if (hideZone) {
-          const zRect = hideZone.getBoundingClientRect();
-          const booTop = currentYRef.current;
-          const booBottom = booTop + boxH;
-          hiddenOverVines = booBottom > zRect.top && booTop < zRect.bottom;
+        // Hide Boo smoothly when overlapping the grass/flowers or footer watermark.
+        const hideZones = document.querySelectorAll('[data-boo-hide-zone]');
+        let hiddenOverZone = false;
+        const booTop = currentYRef.current;
+        const booBottom = booTop + boxH;
+        for (let i = 0; i < hideZones.length; i++) {
+          const zRect = hideZones[i].getBoundingClientRect();
+          if (booBottom > zRect.top && booTop < zRect.bottom) {
+            hiddenOverZone = true;
+            break;
+          }
         }
-        stageWrapRef.current.style.opacity = hiddenOverVines ? "0" : "1";
+        stageWrapRef.current.style.opacity = hiddenOverZone ? "0" : "1";
         stageWrapRef.current.style.transition = "opacity 220ms ease-out";
-        stageWrapRef.current.style.visibility = hiddenOverVines ? "hidden" : "visible";
+        stageWrapRef.current.style.visibility = hiddenOverZone ? "hidden" : "visible";
       }
 
       if (shadowRef.current) {

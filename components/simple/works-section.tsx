@@ -24,6 +24,7 @@ import { projects, type Project, type ProjectCategory } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
 import { SafeImage } from "@/components/simple/safe-image";
+import { DotChevronButton } from "@/components/simple/dot-chevron-button";
 
 type FilterKey = "all" | ProjectCategory;
 type ViewMode = "showcase" | "grid" | "deck";
@@ -531,16 +532,12 @@ export function SimpleWorksSection() {
                   </div>
 
                   <div className="pt-2">
-                    <Link
+                    <DotChevronButton
+                      size="md"
+                      label="Open Project"
                       href={`/projects/${leadFeatured.slug}`}
                       onClick={() => playSound("pop")}
-                      className="btn-pill-primary inline-flex items-center gap-3 text-[13px] font-medium pl-5 pr-2 py-2"
-                    >
-                      <span>Open Project</span>
-                      <span className="w-7 h-7 rounded-full bg-white text-[#111111] flex items-center justify-center text-xs font-bold">
-                        &rarr;
-                      </span>
-                    </Link>
+                    />
                   </div>
                 </div>
               </div>

@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import { ArrowUpRight, MapPin, CloudSun, Sun, Cloud, CloudDrizzle, CloudRain } from "lucide-react";
 import { RainCanvas } from "@/components/simple/rain-canvas";
 import { IsnaAvatar3D } from "@/components/simple/avatar-3d";
+import { HoldWaveButton } from "@/components/simple/hold-wave-button";
 import { personalInfo } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 
@@ -339,21 +340,28 @@ export function SimpleHeroSection() {
           </div>
 
           <div className="mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-2">
-            <a
-              href="#about"
-              onClick={() => playSound("click")}
-              className="about-wave-pill btn-pill-secondary px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium whitespace-nowrap"
-            >
-              About me
-            </a>
+            <HoldWaveButton
+              label="About me"
+              holdingLabel="Keep holding"
+              targetId="about"
+            />
 
             <a
               href="#works"
               onClick={() => playSound("click")}
-              className="btn-pill-secondary px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium inline-flex items-center gap-1.5 group whitespace-nowrap"
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-black/10 bg-white/60 px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#111111] whitespace-nowrap transition-colors duration-300 hover:border-[#111111]/40"
             >
-              <span>See my work</span>
-              <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              {/* Subtle editorial ink underline sweep */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 bottom-1.5 h-[1.5px] bg-[#111111] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+              />
+              <span className="relative z-10">See my work</span>
+              {/* Diagonal arrow swap (distinct from wipe & press-hold buttons) */}
+              <span className="relative z-10 inline-flex w-4 h-4 overflow-hidden">
+                <ArrowUpRight className="w-4 h-4 opacity-70 transition-transform duration-300 ease-out group-hover:translate-x-4 group-hover:-translate-y-4" />
+                <ArrowUpRight className="w-4 h-4 absolute inset-0 -translate-x-4 translate-y-4 opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
+              </span>
             </a>
           </div>
         </motion.div>
