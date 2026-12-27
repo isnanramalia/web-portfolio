@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink, Github } from "lucide-react";
@@ -16,6 +17,38 @@ export const dynamic = "force-static";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
+}
+
+export function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Metadata {
+  const project = getProjectBySlug(params.slug);
+  if (!project) {
+    return { title: "Project Not Found" };
+  }
+  const url = `https://isnanramalia.vercel.app/projects/${project.slug}`;
+  return {
+    title: `${project.title} — ${project.category.toUpperCase()} Case Study`,
+    description: project.description,
+    alternates: { canonical: url },
+    keywords: [
+      project.title,
+      ...project.techStack,
+      project.category === "qa"
+        ? "Manual Quality Assurance"
+        : "Frontend Development",
+      "Isna Nur Amalia",
+    ],
+    openGraph: {
+      title: `${project.title} | Isna Nur Amalia`,
+      description: project.description,
+      url,
+      type: "article",
+      images: project.image ? [{ url: project.image }] : undefined,
+    },
+  };
 }
 
 export default function ProjectDetailPage({
