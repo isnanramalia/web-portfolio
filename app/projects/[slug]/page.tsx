@@ -11,6 +11,8 @@ import {
 import { ProjectBackButton } from "@/components/simple/project-back-button";
 import { SafeImage } from "@/components/simple/safe-image";
 
+export const dynamic = "force-static";
+
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }

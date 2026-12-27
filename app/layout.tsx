@@ -1,6 +1,6 @@
 import type React from "react";
 import type { Metadata } from "next";
-import { DM_Sans, Outfit, JetBrains_Mono, Caveat } from "next/font/google";
+import { DM_Sans, Bricolage_Grotesque, JetBrains_Mono, Caveat } from "next/font/google";
 import { CustomCursor } from "@/components/simple/custom-cursor";
 import "./globals.css";
 
@@ -11,9 +11,9 @@ const inter = DM_Sans({
   display: "swap",
 });
 
-const plusJakarta = Outfit({
+const plusJakarta = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
   display: "swap",
 });

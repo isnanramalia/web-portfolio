@@ -202,9 +202,9 @@ export function SimpleFooterSection({
       {/* Giant Faint Bottom Watermark: "isna amalia" spanning full width */}
       <div
         aria-hidden="true"
-        className="w-full text-center select-none pointer-events-none leading-[0.76] -mb-2 sm:-mb-6 overflow-hidden"
+        className="w-full text-center select-none pointer-events-none leading-[0.74] -mb-2 sm:-mb-7 overflow-hidden"
       >
-        <span className="font-display font-bold tracking-[-0.055em] text-[var(--watermark-color)] text-[17.4vw] whitespace-nowrap block transition-colors duration-300">
+        <span className="font-display font-bold tracking-[-0.055em] text-[var(--watermark-color)] text-[20vw] sm:text-[21vw] whitespace-nowrap block transition-colors duration-300">
           isna amalia
         </span>
       </div>

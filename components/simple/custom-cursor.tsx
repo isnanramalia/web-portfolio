@@ -119,6 +119,7 @@ export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
+  const [inVinesZone, setInVinesZone] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const [tilt, setTilt] = useState(-14);
   const [stamps, setStamps] = useState<PawStamp[]>([]);
@@ -151,6 +152,7 @@ export function CustomCursor() {
       lastXRef.current = e.clientX;
 
       const target = e.target as HTMLElement | null;
+      setInVinesZone(Boolean(target?.closest('[data-boo-hide-zone="vines"]')));
       setIsHovering(Boolean(target?.closest(INTERACTIVE_SELECTOR)));
     };
 
@@ -160,9 +162,10 @@ export function CustomCursor() {
 
       const target = e.target as HTMLElement | null;
       const hitInteractive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+      const hitVines = Boolean(target?.closest('[data-boo-hide-zone="vines"]'));
 
       // Stamp a cute fading paw print pinned to document coordinates (scrolls with page)
-      if (!hitInteractive && !reducedMotion.matches) {
+      if (!hitInteractive && !hitVines && !reducedMotion.matches) {
         const id = ++stampIdRef.current;
         const rotate = -20 + Math.random() * 40;
         const x = e.pageX;
@@ -235,13 +238,13 @@ export function CustomCursor() {
         ))}
       </div>
 
-      {/* Direct GPU-tracked Cursor: Cute Cat Paw default, Crisp Mini Arrow on interactive hover */}
+      {/* Direct GPU-tracked Cursor: Cute Cat Paw default, Crisp Mini Arrow on interactive hover, hidden over vines */}
       <div
         ref={pawRef}
         aria-hidden="true"
         className="fixed top-0 left-0 z-[9999] pointer-events-none will-change-transform"
         style={{
-          opacity: visible ? 1 : 0,
+          opacity: visible && !inVinesZone ? 1 : 0,
           transition: "opacity 120ms ease-out",
         }}
       >

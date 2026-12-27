@@ -112,32 +112,48 @@ export function SimplePreloader() {
     return () => clearInterval(pressTimer);
   }, [visible]);
 
-  // Smoothly ramp 0 -> 100 then dismiss cleanly
+  // Smoothly ramp 0 -> 100 using direct DOM updates (zero React re-renders per frame)
+  const barRef = React.useRef<HTMLDivElement>(null);
+  const countRef = React.useRef<HTMLSpanElement>(null);
+
   useEffect(() => {
     if (!visible) return;
     const start = performance.now();
-    const minDuration = 1050;
+    const duration = 900;
     let rafId = 0;
+    let doneTimer = 0;
 
     const tick = (now: number) => {
       const elapsed = now - start;
-      const eased = 1 - Math.pow(1 - Math.min(1, elapsed / minDuration), 2.4);
-      const nextVal = Math.min(100, Math.round(eased * 100));
-      setProgress(nextVal);
+      const t = Math.min(1, elapsed / duration);
+      // Smooth cubic ease-out
+      const eased = 1 - Math.pow(1 - t, 3);
+      const pct = Math.min(100, eased * 100);
 
-      if (elapsed < minDuration || document.readyState === "loading") {
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${eased})`;
+      }
+      if (countRef.current) {
+        countRef.current.textContent = String(Math.round(pct));
+      }
+
+      if (t < 1 || document.readyState === "loading") {
         rafId = requestAnimationFrame(tick);
       } else {
-        setProgress(100);
-        setTimeout(() => {
+        if (barRef.current) barRef.current.style.transform = "scaleX(1)";
+        if (countRef.current) countRef.current.textContent = "100";
+        doneTimer = window.setTimeout(() => {
           hasShownInitialPreloader = true;
           setVisible(false);
-        }, 220);
+        }, 160);
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (doneTimer) clearTimeout(doneTimer);
+    };
   }, [visible]);
 
   // Base isometric keyboard chassis polygon
@@ -224,18 +240,19 @@ export function SimplePreloader() {
             </svg>
           </div>
 
-          {/* Crisp Progress Line + Monospace Counter ("Loading    100") */}
+          {/* Crisp GPU-scaled Progress Line + Monospace Counter */}
           <div className="w-[190px] sm:w-[215px]">
-            <div className="w-full h-[1.5px] bg-black/10 overflow-hidden">
+            <div className="w-full h-[1.5px] bg-black/10 overflow-hidden rounded-full">
               <div
-                className="h-full bg-[#111111] transition-all duration-75 ease-out"
-                style={{ width: `${progress}%` }}
+                ref={barRef}
+                className="h-full w-full bg-[#111111] will-change-transform origin-left"
+                style={{ transform: "scaleX(0)" }}
               />
             </div>
 
             <div className="mt-2.5 flex items-center justify-between text-[12px] font-mono text-[var(--text-muted)] tracking-tight">
               <span>Loading</span>
-              <span className="tabular-nums">{progress}</span>
+              <span ref={countRef} className="tabular-nums">0</span>
             </div>
           </div>
         </motion.div>

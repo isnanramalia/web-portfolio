@@ -20,7 +20,7 @@ const config: Config = {
         ],
         display: [
           "var(--font-jakarta)",
-          "Outfit",
+          "Bricolage Grotesque",
           "var(--font-inter)",
           "DM Sans",
           "sans-serif",

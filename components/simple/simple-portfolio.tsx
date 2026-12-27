@@ -58,6 +58,10 @@ export function SimplePortfolio({
     const targetId = map[rawTarget] || rawTarget;
     const t = setTimeout(() => {
       document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+      // Remove stale hash after scrolling so URL doesn't stay stuck on /#works
+      if (typeof window !== "undefined" && window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
     }, 180);
     return () => clearTimeout(t);
   }, [initialSection]);

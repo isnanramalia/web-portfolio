@@ -130,8 +130,8 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
 
                   {/* Framed Center Thumbnail Card (matching Image 2 look) */}
                   <div className="my-auto py-3">
-                    <div className="rounded-xl overflow-hidden bg-white p-2 shadow-md">
-                      <div className="relative h-[185px] sm:h-[205px] rounded-lg overflow-hidden bg-neutral-100">
+                    <div className="rounded-xl overflow-hidden border border-white/20 shadow-sm">
+                      <div className="relative h-[185px] sm:h-[205px] overflow-hidden bg-neutral-100">
                         <SafeImage
                           src={item.image}
                           alt={item.title}

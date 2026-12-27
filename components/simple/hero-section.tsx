@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, MapPin, CloudSun, Sun, Cloud, CloudDrizzle, CloudRain } from "lucide-react";
 import { RainCanvas } from "@/components/simple/rain-canvas";
 import { IsnaAvatar3D } from "@/components/simple/avatar-3d";
@@ -78,29 +78,19 @@ export function SimpleHeroSection() {
   const [weatherIdx, setWeatherIdx] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(false);
 
-  // Multi-layer mouse-driven parallax (avatar in center stays strictly static)
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 75, damping: 22, mass: 0.55 });
-  const smoothY = useSpring(mouseY, { stiffness: 75, damping: 22, mass: 0.55 });
+  const heroRef = useRef<HTMLElement>(null);
 
-  const beamParallaxX = useTransform(smoothX, [-1, 1], [-22, 22]);
-  const beamParallaxY = useTransform(smoothY, [-1, 1], [-14, 14]);
-  const cloudParallaxX = useTransform(smoothX, [-1, 1], [-30, 30]);
-  const cloudParallaxY = useTransform(smoothY, [-1, 1], [-16, 16]);
-  const darkCloudParallaxX = useTransform(smoothX, [-1, 1], [-24, 24]);
-  const darkCloudParallaxY = useTransform(smoothY, [-1, 1], [-12, 12]);
-  const leftTextParallaxX = useTransform(smoothX, [-1, 1], [-14, 14]);
-  const leftTextParallaxY = useTransform(smoothY, [-1, 1], [-8, 8]);
-  const rightTextParallaxX = useTransform(smoothX, [-1, 1], [14, -14]);
-  const rightTextParallaxY = useTransform(smoothY, [-1, 1], [8, -8]);
+  // Vertical scroll-driven parallax (downward depth, zero horizontal mouse jitter)
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
 
-  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-    mouseX.set(nx);
-    mouseY.set(ny);
-  };
+  const skyParallaxY = useTransform(scrollYProgress, [0, 1], [0, 72]);
+  const cloudParallaxY = useTransform(scrollYProgress, [0, 1], [0, 110]);
+  const darkCloudParallaxY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const heroContentParallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const heroContentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.2]);
 
   useEffect(() => {
     const onScroll = () => setHasScrolled(window.scrollY > 40);
@@ -193,12 +183,8 @@ export function SimpleHeroSection() {
 
   return (
     <section
+      ref={heroRef}
       id="home"
-      onPointerMove={handleHeroPointerMove}
-      onPointerLeave={() => {
-        mouseX.set(0);
-        mouseY.set(0);
-      }}
       className="relative min-h-[100svh] flex flex-col justify-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden border-b border-[var(--border-grid)]"
     >
       {/* 1a. Blue Sky Atmosphere (Strongest during "berawan putih & langit biru") */}
@@ -216,7 +202,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: beamOpacity }}
         transition={{ duration: 3.6, ease: "easeInOut" }}
-        style={{ x: beamParallaxX, y: beamParallaxY }}
+        style={{ y: skyParallaxY }}
         className="pointer-events-none absolute inset-0"
       >
         <>
@@ -259,7 +245,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: whiteCloudOpacity }}
         transition={{ duration: 3.4, ease: "easeInOut" }}
-        style={{ x: cloudParallaxX, y: cloudParallaxY }}
+        style={{ y: cloudParallaxY }}
         className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
       >
         {/* Left Defined White Cumulus Cluster */}
@@ -302,7 +288,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: darkCloudOpacity }}
         transition={{ duration: 3.2, ease: "easeInOut" }}
-        style={{ x: darkCloudParallaxX, y: darkCloudParallaxY }}
+        style={{ y: darkCloudParallaxY }}
         className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
       >
         <motion.div
@@ -325,14 +311,16 @@ export function SimpleHeroSection() {
       {/* 4. Dynamic Fine Rain & Water Splash Canvas */}
       <RainCanvas intensity={rainIntensity} />
 
-      {/* Hero Grid (Enlarged Scale Across All Columns) */}
-      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-6 sm:px-10 md:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 sm:gap-12 lg:gap-8">
+      {/* Hero Grid (Vertical scroll parallax only; side texts stay still on mouse move) */}
+      <motion.div
+        style={{ y: heroContentParallaxY, opacity: heroContentOpacity }}
+        className="relative z-10 max-w-[1400px] w-full mx-auto px-6 sm:px-10 md:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 sm:gap-12 lg:gap-8"
+      >
         {/* Left Column: Enlarged Role Title + Pill Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          style={{ x: leftTextParallaxX, y: leftTextParallaxY }}
           className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1"
         >
           <div className="min-h-[82px] sm:min-h-[112px] flex items-center overflow-hidden">
@@ -386,7 +374,6 @@ export function SimpleHeroSection() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          style={{ x: rightTextParallaxX, y: rightTextParallaxY }}
           className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4 text-[15.5px] sm:text-[17px] lg:text-[17.5px] leading-[1.65] text-[var(--text-secondary)] order-3"
         >
           <div className="flex items-center gap-2 text-[var(--text-muted)] text-[14.5px] sm:text-[15px]">
@@ -422,7 +409,7 @@ export function SimpleHeroSection() {
             </p>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Interactive Weather Stage Pill (bottom-left of Hero) */}
       <button

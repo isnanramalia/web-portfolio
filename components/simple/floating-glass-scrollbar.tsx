@@ -131,6 +131,19 @@ export function FloatingGlassScrollbar() {
     window.scrollTo({ top: ratio * maxScroll, behavior: "smooth" });
   };
 
+  const activeStopIdx = useMemo(() => {
+    let closest = 0;
+    let bestDist = Infinity;
+    for (const stop of pawStops) {
+      const d = Math.abs(stop.ratio - progress);
+      if (d < bestDist) {
+        bestDist = d;
+        closest = stop.index;
+      }
+    }
+    return closest;
+  }, [pawStops, progress]);
+
   return (
     <nav
       aria-label="Boo paw trail scroll navigation"
@@ -153,24 +166,28 @@ export function FloatingGlassScrollbar() {
           const isPassed = stop.ratio <= progress + 0.025;
           const distBehind = Math.max(0, progress - stop.ratio);
           const isHovered = hoveredIdx === stop.index;
+          const isActive = stop.index === activeStopIdx;
 
           // Fresh footprints right behind Boo are crispest; older prints gently fade
-          let opacity = 0.08;
+          let opacity = 0.1;
           if (isHovered) {
+            opacity = 0.95;
+          } else if (isActive) {
             opacity = 0.92;
           } else if (isPassed) {
             const freshness = Math.max(0, 1 - distBehind * 1.45);
-            opacity = 0.18 + freshness * 0.44;
+            opacity = 0.2 + freshness * 0.44;
           }
 
-          // Hide the paw print directly underneath Boo Cat so there's zero clutter
-          const isUnderBoo = Math.abs(stop.ratio - progress) < 0.055;
-          if (isUnderBoo && !isHovered) {
+          // Hide non-active paw print directly underneath Boo Cat so there's zero clutter
+          const isUnderBoo = Math.abs(stop.ratio - progress) < 0.045;
+          if (isUnderBoo && !isHovered && !isActive) {
             opacity = 0;
           }
 
           const offsetX = stop.side * 5;
           const label = getLabelForRatio(stop.ratio);
+          const showLabel = isHovered || isActive;
 
           return (
             <div
@@ -198,15 +215,19 @@ export function FloatingGlassScrollbar() {
                 </span>
               </button>
 
-              {/* Soft whisper label on hover */}
+              {/* Always show a small crisp label next to the active paw; also on hover */}
               <AnimatePresence>
-                {isHovered && visible && (
+                {showLabel && visible && (
                   <motion.span
                     initial={{ opacity: 0, x: 6 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 4 }}
-                    transition={{ duration: 0.14, ease: "easeOut" }}
-                    className="pointer-events-none absolute right-[calc(100%+14px)] whitespace-nowrap text-[11px] font-medium tracking-tight text-[var(--text-primary)] bg-[var(--bg-card)]/90 backdrop-blur-sm border border-[var(--border-card)] rounded-full px-2 py-0.5 shadow-sm"
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className={`pointer-events-none absolute right-[calc(100%+14px)] whitespace-nowrap text-[10.5px] font-medium tracking-tight rounded-full px-2 py-0.5 transition-colors ${
+                      isHovered
+                        ? "text-[var(--text-primary)] bg-[var(--bg-card)]/95 border border-[var(--border-card)] shadow-sm"
+                        : "text-[var(--text-primary)]/85 bg-[var(--bg-page)]/80 backdrop-blur-sm border border-[var(--border-grid)]"
+                    }`}
                   >
                     {label}
                   </motion.span>

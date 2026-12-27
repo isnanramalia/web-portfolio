@@ -244,8 +244,9 @@ export function SimpleAboutAndStackSection({
   const [articles, setArticles] = useState<MediumArticle[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
 
-  // About Me Photo Gallery hover blur index
+  // About Me Photo Gallery hover blur index + frosted-glass lightbox state
   const [hoveredPhotoIdx, setHoveredPhotoIdx] = useState<number | null>(null);
+  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
 
   // Desktop Dynamic Abstract Aligned Image Trail (follows header cursor smoothly, no overlap)
   const [isTouchOnly, setIsTouchOnly] = useState(false);
@@ -384,15 +385,21 @@ export function SimpleAboutAndStackSection({
                 : "object-center";
 
             return (
-              <div
+              <button
                 key={`${src}-${idx}`}
+                type="button"
                 onMouseEnter={() => setHoveredPhotoIdx(idx)}
-                className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] transition-[filter,opacity] duration-300 ease-out ${
+                onClick={() => {
+                  playSound("click");
+                  setSelectedPhotoIdx(idx);
+                }}
+                aria-label={`Open photo ${idx + 1}`}
+                className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] text-left transition-[filter,opacity,transform] duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
                   idx === 0 && galleryPhotos.length % 2 === 1
                     ? "col-span-2 md:col-span-3"
                     : ""
                 } ${colSpanClass} ${
-                  isBlurred ? "blur-[3.5px] opacity-60" : "blur-0 opacity-100"
+                  isBlurred ? "blur-[3px] opacity-65" : "blur-0 opacity-100"
                 }`}
               >
                 <SafeImage
@@ -400,13 +407,53 @@ export function SimpleAboutAndStackSection({
                   alt={`Isna gallery photo ${idx + 1}`}
                   fallbackLabel={`Isna ${idx + 1}`}
                   className={`w-full h-full object-cover ${focalClass} transition-transform duration-500 ease-out ${
-                    isFocused ? "scale-100" : "scale-[1.06]"
+                    isFocused ? "scale-[1.08]" : "scale-100"
                   }`}
                 />
-              </div>
+              </button>
             );
           })}
         </div>
+
+        {/* Frosted-Glass Lightbox Modal on Gallery Photo Click */}
+        <AnimatePresence>
+          {selectedPhotoIdx !== null && galleryPhotos[selectedPhotoIdx] && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              onClick={() => setSelectedPhotoIdx(null)}
+              className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8 bg-white/55 backdrop-blur-xl saturate-150"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Photo ${selectedPhotoIdx + 1} preview`}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative max-w-[820px] w-full max-h-[84vh] rounded-3xl overflow-hidden border border-black/10 bg-white/80 backdrop-blur-md shadow-[0_24px_80px_-16px_rgba(0,0,0,0.22)]"
+              >
+                <img
+                  src={galleryPhotos[selectedPhotoIdx]}
+                  alt={`Isna gallery photo ${selectedPhotoIdx + 1}`}
+                  className="w-full h-full max-h-[80vh] object-contain bg-neutral-100/60"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhotoIdx(null)}
+                  aria-label="Close photo preview"
+                  className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md border border-black/10 text-[12px] font-medium text-[#111111] shadow-sm hover:bg-white transition-colors"
+                >
+                  Close
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Journey / Certificates / Writing Tabs */}
         <div>

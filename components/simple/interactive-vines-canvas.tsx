@@ -383,10 +383,12 @@ export function InteractiveVinesCanvas() {
         }}
         onClick={handlePlantFlower}
         title="Move to sway · Click to plant a flower"
-        className="w-full h-[220px] sm:h-[280px] block cursor-crosshair"
+        className="w-full h-[180px] sm:h-[260px] block cursor-crosshair touch-manipulation"
       />
-      <div className="pointer-events-none pt-1.5 pb-2 px-5 sm:px-8 text-right text-[11px] font-mono text-[var(--text-muted)]">
-        Move to sway &middot; Click to bloom ({plantedCount} planted)
+      <div className="pointer-events-none pt-1.5 pb-2 px-5 sm:px-8 text-center sm:text-right text-[11px] font-mono text-[var(--text-muted)]">
+        <span className="sm:hidden">Tap anywhere to bloom</span>
+        <span className="hidden sm:inline">Move to sway &middot; Click to bloom</span>
+        {" "}({plantedCount} planted)
       </div>
     </div>
   );
