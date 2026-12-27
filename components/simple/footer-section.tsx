@@ -154,18 +154,6 @@ export function SimpleFooterSection({
                   </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSound("pop");
-                      onOpenAiAgentModal();
-                    }}
-                    className="inline-block min-w-[116px] text-left pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"
-                  >
-                    View as AI agent
-                  </button>
-                </li>
-                <li>
                   <Link
                     href="/404-costume"
                     className="inline-block min-w-[116px] pb-1.5 border-b border-[var(--border-card)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)] transition-colors"

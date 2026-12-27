@@ -398,9 +398,48 @@ export function SimpleWorksSection() {
         </span>
       </FadeOnScroll>
 
-      {/* Segmented Filter Pill Bar (clean 2x2 grid on mobile, inline pill on desktop) */}
-      <div className="mb-4 sm:mb-3">
-        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 sm:gap-0.5 p-1 rounded-2xl sm:rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] w-full sm:w-auto">
+      {/* Filter Tabs: Clean editorial underline strip on mobile, segmented pill on desktop */}
+      <div className="mb-5 sm:mb-3">
+        {/* Mobile minimal underline tabs */}
+        <div className="sm:hidden flex items-center justify-between border-b border-[var(--border-grid)]">
+          {(
+            [
+              { key: "all", label: "All", count: counts.all },
+              { key: "qa", label: "QA", count: counts.qa },
+              { key: "web", label: "Web", count: counts.web },
+              { key: "mobile", label: "Mobile", count: counts.mobile },
+            ] as const
+          ).map((tab) => {
+            const active = filter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => handleFilterChange(tab.key)}
+                className={`relative pb-2.5 pt-1 text-[13px] font-medium transition-colors ${
+                  active
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <sup className="text-[9.5px] font-mono opacity-60 ml-0.5">
+                  {tab.count}
+                </sup>
+                {active && (
+                  <motion.span
+                    layoutId="works-mobile-underline"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-x-0 bottom-[-1px] h-[2px] rounded-full bg-[#111111]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop segmented pill bar */}
+        <div className="hidden sm:inline-flex items-center gap-0.5 p-1 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)]">
           {(
             [
               { key: "all", label: "All", count: counts.all, icon: Asterisk },
@@ -426,7 +465,7 @@ export function SimpleWorksSection() {
                 key={tab.key}
                 type="button"
                 onClick={() => handleFilterChange(tab.key)}
-                className={`relative px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-[12px] sm:text-[12.5px] font-medium whitespace-nowrap inline-flex items-center justify-center sm:justify-start gap-1.5 transition-colors duration-200 ${
+                className={`relative px-3.5 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition-colors duration-200 ${
                   active
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

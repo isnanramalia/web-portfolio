@@ -819,6 +819,47 @@ export function BooStage({
                 className="pointer-events-none absolute bottom-[6px] left-1/2 -translate-x-1/2 w-[52%] h-[6px] rounded-full bg-black/[0.12] blur-[3.5px] transition-transform duration-150"
               />
 
+              {/* Floating sleepy Zzz cue when Boo is napping after idle */}
+              <AnimatePresence>
+                {mode === "nap" && !reducedMotion && (
+                  <motion.span
+                    key="boo-nap-zzz"
+                    aria-hidden="true"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="pointer-events-none absolute -top-2 left-[14%] z-20 select-none font-display font-bold text-[#111111]/75"
+                  >
+                    {[
+                      { ch: "z", size: "text-[10px]", delay: 0, dx: -2 },
+                      { ch: "z", size: "text-[12px]", delay: 0.65, dx: 4 },
+                      { ch: "Z", size: "text-[14px]", delay: 1.3, dx: 10 },
+                    ].map((item, idx) => (
+                      <motion.span
+                        key={idx}
+                        initial={{ opacity: 0, y: 8, x: 0, scale: 0.7 }}
+                        animate={{
+                          opacity: [0, 0.9, 0],
+                          y: [8, -14, -28],
+                          x: [0, item.dx, item.dx + 4],
+                          scale: [0.7, 1, 0.85],
+                        }}
+                        transition={{
+                          duration: 2.2,
+                          delay: item.delay,
+                          repeat: Infinity,
+                          ease: "easeOut",
+                        }}
+                        className={`absolute left-0 top-0 leading-none ${item.size}`}
+                      >
+                        {item.ch}
+                      </motion.span>
+                    ))}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+
               {/* Subtle minimal dot-puff micro-cue on click (pure geometry, zero text) */}
               <AnimatePresence>
                 {burstKey > 0 && !reducedMotion && (

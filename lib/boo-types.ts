@@ -66,7 +66,7 @@ export const INSPECT_SECTION_IDS = [
 
 export const POKE_LATCH_MS = 1480;
 export const HOVER_DEBOUNCE_MS = 200;
-export const NAP_IDLE_MS = 6500;
+export const NAP_IDLE_MS = 4500;
 export const SCROLL_ACTIVE_DECAY_MS = 480;
 export const DOOR_ENTRY_DURATION_MS = 3800;
 
