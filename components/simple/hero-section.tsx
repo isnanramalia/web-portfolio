@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, MapPin, CloudSun, Sun, Cloud, CloudDrizzle, CloudRain } from "lucide-react";
 import { RainCanvas } from "@/components/simple/rain-canvas";
 import { IsnaAvatar3D } from "@/components/simple/avatar-3d";
+import { HoldWaveButton } from "@/components/simple/hold-wave-button";
 import { personalInfo } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 
@@ -56,10 +57,52 @@ const GARDEN_FLOWERS = [
   { x: 1362, h: 21, c: "#38BDF8" },
 ];
 
-export function SimpleHeroSection() {
+const WEATHER_LABELS: Record<WeatherStage, string> = {
+  partlyCloudy: "Partly Cloudy",
+  sunny: "Sunny",
+  overcast: "Overcast",
+  drizzle: "Drizzle",
+  rain: "Rain",
+};
+
+const WEATHER_ICONS: Record<WeatherStage, React.ReactNode> = {
+  partlyCloudy: <CloudSun className="w-3.5 h-3.5" />,
+  sunny: <Sun className="w-3.5 h-3.5" />,
+  overcast: <Cloud className="w-3.5 h-3.5" />,
+  drizzle: <CloudDrizzle className="w-3.5 h-3.5" />,
+  rain: <CloudRain className="w-3.5 h-3.5" />,
+};
+
+export function SimpleHeroSection({
+  onOpenCallModal,
+}: {
+  onOpenCallModal?: () => void;
+} = {}) {
   const [cycleIdx, setCycleIdx] = useState(0);
   const [isBlurring, setIsBlurring] = useState(false);
   const [weatherIdx, setWeatherIdx] = useState(0);
+  const [hasScrolled, setHasScrolled] = useState(false);
+
+  const heroRef = useRef<HTMLElement>(null);
+
+  // Vertical scroll-driven parallax (downward depth, zero horizontal mouse jitter)
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const skyParallaxY = useTransform(scrollYProgress, [0, 1], [0, 72]);
+  const cloudParallaxY = useTransform(scrollYProgress, [0, 1], [0, 110]);
+  const darkCloudParallaxY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const heroContentParallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const heroContentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.2]);
+
+  useEffect(() => {
+    const onScroll = () => setHasScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const cycleTimer = setInterval(() => {
@@ -145,8 +188,9 @@ export function SimpleHeroSection() {
 
   return (
     <section
+      ref={heroRef}
       id="home"
-      className="relative min-h-[100svh] flex flex-col justify-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden"
+      className="relative min-h-[100svh] flex flex-col justify-center pt-16 sm:pt-28 pb-10 sm:pb-20 overflow-hidden border-b border-[var(--border-grid)]"
     >
       {/* 1a. Blue Sky Atmosphere (Strongest during "berawan putih & langit biru") */}
       <motion.div
@@ -163,6 +207,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: beamOpacity }}
         transition={{ duration: 3.6, ease: "easeInOut" }}
+        style={{ y: skyParallaxY }}
         className="pointer-events-none absolute inset-0"
       >
         <>
@@ -205,6 +250,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: whiteCloudOpacity }}
         transition={{ duration: 3.4, ease: "easeInOut" }}
+        style={{ y: cloudParallaxY }}
         className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
       >
         {/* Left Defined White Cumulus Cluster */}
@@ -247,6 +293,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: darkCloudOpacity }}
         transition={{ duration: 3.2, ease: "easeInOut" }}
+        style={{ y: darkCloudParallaxY }}
         className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
       >
         <motion.div
@@ -269,140 +316,93 @@ export function SimpleHeroSection() {
       {/* 4. Dynamic Fine Rain & Water Splash Canvas */}
       <RainCanvas intensity={rainIntensity} />
 
-      {/* 5. Taman Mini at Bottom of Hero (Hidden in blue sky clouds, grows when sunlight arrives) */}
+      {/* Hero Grid (Vertical scroll parallax only; side texts stay still on mouse move) */}
       <motion.div
-        aria-hidden="true"
-        animate={{ opacity: gardenOpacity, scaleY: gardenGrowth }}
-        style={{ transformOrigin: "50% 100%" }}
-        transition={{ duration: 2.8, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute bottom-0 left-0 right-0 z-[2]"
+        style={{ y: heroContentParallaxY, opacity: heroContentOpacity }}
+        className="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 md:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-12 lg:gap-8 my-auto"
       >
-        <svg
-          viewBox="0 0 1440 52"
-          preserveAspectRatio="none"
-          className="w-full h-9 sm:h-12 block"
-        >
-          <path
-            d="M0 52 L0 44 Q180 34 360 43 T720 40 T1080 43 T1440 39 L1440 52 Z"
-            fill="rgba(74, 222, 128, 0.22)"
-          />
-          <path
-            d="M0 44 Q180 34 360 43 T720 40 T1080 43 T1440 39"
-            fill="none"
-            stroke="rgba(22, 163, 74, 0.28)"
-            strokeWidth="1.2"
-          />
-
-          {GARDEN_FLOWERS.map((fl, idx) => {
-            const topY = 44 - fl.h;
-            return (
-              <g key={idx}>
-                <path
-                  d={`M${fl.x - 10} 46 Q${fl.x - 13} 36 ${fl.x - 16} 31`}
-                  stroke="rgba(34, 197, 94, 0.42)"
-                  strokeWidth="1.3"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                <path
-                  d={`M${fl.x + 8} 46 Q${fl.x + 11} 37 ${fl.x + 14} 32`}
-                  stroke="rgba(34, 197, 94, 0.42)"
-                  strokeWidth="1.3"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                <path
-                  d={`M${fl.x} 46 Q${fl.x + (idx % 2 === 0 ? 3 : -3)} ${46 - fl.h * 0.5} ${fl.x} ${topY}`}
-                  stroke="rgba(22, 163, 74, 0.48)"
-                  strokeWidth="1.4"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                <circle
-                  cx={fl.x}
-                  cy={topY}
-                  r="3.2"
-                  fill={fl.c}
-                  opacity={0.85}
-                />
-                <circle cx={fl.x} cy={topY} r="1.2" fill="#FEF08A" />
-              </g>
-            );
-          })}
-        </svg>
-      </motion.div>
-
-      {/* 6. Gradual Subtle Rain Puddle / Water Layer at Bottom */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ height: waterHeight, opacity: waterOpacity }}
-        transition={{ duration: 3.4, ease: "easeInOut" }}
-        className="pointer-events-none absolute bottom-0 left-0 right-0 z-[3] overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(125, 211, 252, 0.25) 0%, rgba(56, 189, 248, 0.38) 100%)",
-          borderTop: "1px solid rgba(56, 189, 248, 0.32)",
-        }}
-      >
-        {(stage === "drizzle" || stage === "rain") && (
-          <div className="relative w-full h-full">
-            {[15, 38, 62, 84].map((leftPct, idx) => (
-              <motion.span
-                key={leftPct}
-                animate={{
-                  scaleX: [0.4, 1.5, 1.9],
-                  opacity: [0.55, 0.25, 0],
-                }}
-                transition={{
-                  duration: 2.8,
-                  delay: idx * 0.7,
-                  repeat: Infinity,
-                  ease: "easeOut",
-                }}
-                style={{ left: `${leftPct}%` }}
-                className="absolute top-1.5 w-10 h-1.5 rounded-full border border-sky-400/50"
-              />
-            ))}
-          </div>
-        )}
-      </motion.div>
-
-      {/* Hero Grid (Enlarged Scale Across All Columns) */}
-      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-6 sm:px-10 md:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 sm:gap-12 lg:gap-8">
         {/* Left Column: Enlarged Role Title + Pill Buttons */}
         <motion.div
-          initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1"
         >
-          <div className="min-h-[82px] sm:min-h-[112px] flex items-center">
-            <h1
-              className={`blur-morph font-display text-[30px] sm:text-[38px] lg:text-[42px] xl:text-[48px] font-medium tracking-[-0.03em] leading-[1.08] text-[var(--text-primary)] ${
-                isBlurring ? "blurring" : ""
-              }`}
-            >
-              {TITLES_CYCLE[cycleIdx]}
-            </h1>
+          <div className="min-h-[56px] sm:min-h-[112px] flex items-center overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.h1
+                key={cycleIdx}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-[26px] sm:text-[38px] lg:text-[42px] xl:text-[48px] font-medium tracking-[-0.03em] leading-[1.08] text-[var(--text-primary)]"
+              >
+                {TITLES_CYCLE[cycleIdx]}
+              </motion.h1>
+            </AnimatePresence>
           </div>
 
-          <div className="mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-2">
-            <a
-              href="#about"
-              onClick={() => playSound("click")}
-              className="about-wave-pill btn-pill-secondary px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium whitespace-nowrap"
-            >
-              About me
-            </a>
+          <div className="mt-4 sm:mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-2">
+            <HoldWaveButton
+              label="About me"
+              holdingLabel="Keep holding"
+              targetId="about"
+            />
 
-            <a
+            <motion.a
               href="#works"
               onClick={() => playSound("click")}
-              className="btn-pill-secondary px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium inline-flex items-center gap-1.5 group whitespace-nowrap"
+              whileHover="hover"
+              whileTap={{ scale: 0.96 }}
+              initial="rest"
+              animate="rest"
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-black/15 bg-white/80 px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#111111] whitespace-nowrap transition-colors duration-300"
             >
-              <span>See my work</span>
-              <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </a>
+              {/* Expanding dark circle fill from bottom-left on hover */}
+              <motion.span
+                aria-hidden="true"
+                variants={{
+                  rest: { scale: 0, opacity: 0 },
+                  hover: { scale: 3.6, opacity: 1 },
+                }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute left-4 bottom-0 w-16 h-16 rounded-full bg-[#111111]"
+              />
+              {/* Vertical label slot flip */}
+              <span className="relative z-10 h-[1.25em] overflow-hidden inline-flex flex-col">
+                <motion.span
+                  variants={{
+                    rest: { y: "0%" },
+                    hover: { y: "-100%" },
+                  }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  See my work
+                </motion.span>
+                <motion.span
+                  variants={{
+                    rest: { y: "0%" },
+                    hover: { y: "-100%" },
+                  }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-white"
+                  aria-hidden="true"
+                >
+                  See my work
+                </motion.span>
+              </span>
+              <motion.span
+                variants={{
+                  rest: { rotate: 0, color: "#111111" },
+                  hover: { rotate: 45, color: "#FFFFFF" },
+                }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 inline-flex"
+              >
+                <ArrowUpRight className="w-4 h-4" />
+              </motion.span>
+            </motion.a>
           </div>
         </motion.div>
 
@@ -419,29 +419,36 @@ export function SimpleHeroSection() {
 
         {/* Right Column: Enlarged Intro Bio */}
         <motion.div
-          initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4 text-[15.5px] sm:text-[17px] lg:text-[17.5px] leading-[1.65] text-[var(--text-secondary)] order-3"
+          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-2 sm:space-y-4 text-[14px] sm:text-[17px] lg:text-[17.5px] leading-[1.55] sm:leading-[1.65] text-[var(--text-secondary)] order-3"
         >
-          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[14.5px] sm:text-[15px]">
+          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[13px] sm:text-[15px]">
             <span>Hi, I&apos;m {personalInfo.name}</span>
             <span>&middot;</span>
             <span className="inline-flex items-center gap-1">
-              <MapPin className="w-4 h-4" />
+              <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               Jakarta
             </span>
           </div>
 
-          <p
-            className={`blur-morph text-[var(--text-primary)] font-normal max-w-[440px] ${
-              isBlurring ? "blurring" : ""
-            }`}
-          >
-            {BIOS_CYCLE[cycleIdx]}
-          </p>
+          <div className="min-h-[60px] sm:min-h-[86px] max-w-[340px] sm:max-w-[440px] overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={cycleIdx}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.42, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+                className="text-[var(--text-primary)] font-normal"
+              >
+                {BIOS_CYCLE[cycleIdx]}
+              </motion.p>
+            </AnimatePresence>
+          </div>
 
-          <div className="pt-1 space-y-1.5">
+          <div className="hidden sm:block pt-1 space-y-1.5">
             <p className="font-semibold text-[var(--text-primary)]">
               10+ web &amp; mobile products · 180+ test cases written
             </p>
@@ -450,7 +457,47 @@ export function SimpleHeroSection() {
             </p>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
+
+      {/* Interactive Weather Stage Pill (bottom-left of Hero) */}
+      <button
+        type="button"
+        onClick={() => {
+          playSound("click");
+          setWeatherIdx((prev) => (prev + 1) % WEATHER_ORDER.length);
+        }}
+        title="Click to cycle Hero weather"
+        className="hidden sm:inline-flex absolute bottom-6 left-6 z-20 items-center gap-1.5 rounded-full liquid-glass px-3 py-1.5 text-[11px] font-medium text-[var(--text-primary)]/85 hover:text-[var(--text-primary)] hover:scale-[1.03] active:scale-[0.97] transition-all cursor-pointer"
+      >
+        {WEATHER_ICONS[stage]}
+        <span>Jakarta</span>
+        <span className="opacity-45">&middot;</span>
+        <span>{WEATHER_LABELS[stage]}</span>
+      </button>
+
+      {/* Minimal Scroll Cue (fades out once scrolling begins) */}
+      <AnimatePresence>
+        {!hasScrolled && (
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.35 }}
+            className="pointer-events-none hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-1.5 text-[var(--text-muted)]"
+          >
+            <span className="text-[9.5px] font-mono uppercase tracking-[0.18em] opacity-70">
+              Scroll
+            </span>
+            <motion.span
+              animate={{ scaleY: [0.65, 1, 0.65], opacity: [0.4, 0.9, 0.4] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+              style={{ transformOrigin: "50% 0%" }}
+              className="block w-px h-6 bg-[var(--text-primary)]/50 rounded-full"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

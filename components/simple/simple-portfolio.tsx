@@ -11,6 +11,8 @@ import { SimpleExperimentsSection } from "@/components/simple/experiments-sectio
 import { SimpleAboutAndStackSection } from "@/components/simple/about-stack-section";
 import { SimpleQuoteSection } from "@/components/simple/quote-section";
 import { SimpleFooterSection } from "@/components/simple/footer-section";
+import { BooCompanion } from "@/components/simple/boo-companion";
+import { FloatingGlassScrollbar } from "@/components/simple/floating-glass-scrollbar";
 import { GetInTouchModal, AiAgentModal } from "@/components/simple/modals";
 
 interface SimplePortfolioProps {
@@ -56,6 +58,10 @@ export function SimplePortfolio({
     const targetId = map[rawTarget] || rawTarget;
     const t = setTimeout(() => {
       document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+      // Remove stale hash after scrolling so URL doesn't stay stuck on /#works
+      if (typeof window !== "undefined" && window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
     }, 180);
     return () => clearTimeout(t);
   }, [initialSection]);
@@ -65,7 +71,7 @@ export function SimplePortfolio({
       <SimplePreloader />
       <SimpleNavigation onOpenCallModal={() => setCallModalOpen(true)} />
 
-      <SimpleHeroSection />
+      <SimpleHeroSection onOpenCallModal={() => setCallModalOpen(true)} />
 
       {/* Architectural Frame Ends After My Stack */}
       <main className="max-w-[1260px] mx-auto arch-frame">
@@ -83,6 +89,15 @@ export function SimplePortfolio({
       <SimpleFooterSection
         onToast={showToast}
         onOpenAiAgentModal={() => setAiModalOpen(true)}
+      />
+
+      {/* Floating Glass Pill Scrollbar (hidden in hero section) */}
+      <FloatingGlassScrollbar />
+
+      {/* Boo Companion (text-free, bottom-left) */}
+      <BooCompanion
+        modalOpen={callModalOpen || aiModalOpen}
+        toastActive={Boolean(toastMsg)}
       />
 
       {/* Modals */}

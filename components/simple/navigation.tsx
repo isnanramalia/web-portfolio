@@ -16,10 +16,13 @@ import {
   ArrowRight,
   FolderGit2,
   Loader2,
+  Mail,
 } from "lucide-react";
 import { projects, personalInfo, type Project } from "@/lib/data";
 import { playSound, setSoundEnabled, subscribeSound } from "@/lib/sound";
+import { triggerBooEscapeHatch } from "@/lib/boo-types";
 import { SafeImage } from "@/components/simple/safe-image";
+import { DotChevronButton } from "@/components/simple/dot-chevron-button";
 
 interface NavigationProps {
   onOpenCallModal: () => void;
@@ -74,10 +77,45 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
   const [hoveredProject, setHoveredProject] = useState<Project>(projects[12]);
   const [hoveredExpIdx, setHoveredExpIdx] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
+  const [navExpanded, setNavExpanded] = useState(false);
   const [navigatingTo, setNavigatingTo] = useState<{
     slug: string;
     title: string;
   } | null>(null);
+  const closeDropdownTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openDropdownNow = (name: "projects" | "experiments") => {
+    if (closeDropdownTimerRef.current) {
+      clearTimeout(closeDropdownTimerRef.current);
+      closeDropdownTimerRef.current = null;
+    }
+    setOpenDropdown(name);
+  };
+
+  const scheduleCloseDropdown = () => {
+    if (closeDropdownTimerRef.current) {
+      clearTimeout(closeDropdownTimerRef.current);
+    }
+    closeDropdownTimerRef.current = setTimeout(() => {
+      setOpenDropdown(null);
+      closeDropdownTimerRef.current = null;
+    }, 180);
+  };
+
+  const cancelCloseDropdown = () => {
+    if (closeDropdownTimerRef.current) {
+      clearTimeout(closeDropdownTimerRef.current);
+      closeDropdownTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeDropdownTimerRef.current) {
+        clearTimeout(closeDropdownTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     return subscribeSound(setSoundOn);
@@ -85,7 +123,11 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 55);
+      const heroEl = document.getElementById("home");
+      const heroThreshold = heroEl
+        ? Math.max(heroEl.offsetHeight * 0.65, window.innerHeight * 0.55)
+        : window.innerHeight * 0.65;
+      setScrolled(window.scrollY > heroThreshold);
       let current = 0;
       SCROLL_TICKS.forEach((t, idx) => {
         const el = document.getElementById(t.id);
@@ -114,6 +156,12 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
   const scrollToSection = (id: string) => {
     playSound("click");
     setOpenDropdown(null);
+    triggerBooEscapeHatch(id);
+    if (typeof window !== "undefined") {
+      // Clear stale /#works hash so the URL always reflects the current section cleanly
+      const nextUrl = id === "home" ? window.location.pathname : `${window.location.pathname}#${id}`;
+      window.history.replaceState(null, "", nextUrl);
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -181,6 +229,39 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
     />
   );
 
+  const navExpandedNow = navExpanded || openDropdown !== null;
+
+  const renderExpandableLabel = (
+    text: string,
+    hasChevron = false,
+    isOpen = false,
+  ) => (
+    <span
+      className="relative z-10 hidden sm:grid transition-[grid-template-columns,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+      style={{
+        gridTemplateColumns: navExpandedNow ? "1fr" : "0fr",
+        opacity: navExpandedNow ? 1 : 0,
+      }}
+    >
+      <span className="overflow-hidden whitespace-nowrap shrink-0 flex items-center">
+        <span
+          className={`inline-flex items-center gap-1 pl-2 pr-1 whitespace-nowrap shrink-0 transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            navExpandedNow ? "translate-x-0" : "-translate-x-1.5"
+          }`}
+        >
+          <span>{text}</span>
+          {hasChevron && (
+            <ChevronDown
+              className={`w-3 h-3 opacity-55 transition-transform duration-200 ${
+                isOpen ? "rotate-180" : ""
+              }`}
+            />
+          )}
+        </span>
+      </span>
+    </span>
+  );
+
   return (
     <>
       {/* Top Route Loading Progress Bar & Pill Feedback */}
@@ -212,186 +293,170 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
       {/* 1. Compact Transparent & Bouncy Liquid Glass Top Navigation Pill */}
       <header
         id="top-nav-wrapper"
-        onMouseLeave={() => setOpenDropdown(null)}
-        className="fixed top-4 sm:top-5 left-0 right-0 z-50 flex flex-col items-center px-2.5 sm:px-4 pointer-events-none"
+        onMouseLeave={scheduleCloseDropdown}
+        onMouseEnter={cancelCloseDropdown}
+        className="fixed top-4 sm:top-5 left-0 right-0 z-50 flex flex-col items-center px-2 sm:px-4 pointer-events-none"
       >
-        <div className="w-full flex items-center justify-center gap-2 sm:gap-0">
+        <div
+          className="inline-flex items-center gap-2 pointer-events-none"
+          style={{ ["--nav-h" as string]: "56px" }}
+        >
           <motion.nav
             id="top-nav-pill"
-            layout
-            transition={BOUNCY_SPRING}
-            className="nav-pill liquid-glass pointer-events-auto flex items-center gap-0.5 sm:gap-1 rounded-full p-1.5 max-w-full"
+            onPointerEnter={() => setNavExpanded(true)}
+            onPointerLeave={() => setNavExpanded(false)}
+            onFocus={() => setNavExpanded(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setNavExpanded(false);
+              }
+            }}
+            className="liquid-glass pointer-events-auto h-[var(--nav-h)] shrink-0 flex items-center gap-1 rounded-full p-1"
           >
             {/* Home */}
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.94 }}
-              transition={BOUNCY_SPRING}
               onMouseEnter={() => setOpenDropdown(null)}
               onClick={() => scrollToSection("home")}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
+              className="relative h-[calc(var(--nav-h)-8px)] min-w-[calc(var(--nav-h)-8px)] flex items-center justify-center px-3 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors shrink-0"
               aria-label="Home"
             >
               {activeNavKey === "home" && activePillBackdrop}
               <Home
-                className={`relative z-10 w-[16px] h-[16px] shrink-0 transition-opacity ${
+                className={`relative z-10 w-[17px] h-[17px] shrink-0 transition-opacity ${
                   activeNavKey === "home" ? "opacity-100" : "opacity-70"
                 }`}
               />
-              <span className="nav-label relative z-10 hidden sm:inline">
-                Home
-              </span>
-            </motion.button>
+              {renderExpandableLabel("Home")}
+            </button>
 
-            {/* Projects */}
-            <motion.button
+            {/* Work */}
+            <button
               type="button"
               data-open={openDropdown === "projects"}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.94 }}
-              transition={BOUNCY_SPRING}
-              onMouseEnter={() => setOpenDropdown("projects")}
+              onMouseEnter={() => openDropdownNow("projects")}
               onClick={() => {
                 playSound("click");
                 setOpenDropdown((d) => (d === "projects" ? null : "projects"));
               }}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
-              aria-label="Projects"
+              className="relative h-[calc(var(--nav-h)-8px)] min-w-[calc(var(--nav-h)-8px)] flex items-center justify-center px-3 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors shrink-0"
+              aria-label="Work"
               aria-expanded={openDropdown === "projects"}
             >
               {activeNavKey === "projects" && activePillBackdrop}
               <Briefcase
-                className={`relative z-10 w-[16px] h-[16px] shrink-0 transition-opacity ${
+                className={`relative z-10 w-[17px] h-[17px] shrink-0 transition-opacity ${
                   activeNavKey === "projects" ? "opacity-100" : "opacity-70"
                 }`}
               />
-              <span className="nav-label relative z-10 hidden sm:inline-flex items-center gap-1">
-                Projects
-                <ChevronDown
-                  className={`w-3 h-3 opacity-55 transition-transform duration-300 ${
-                    openDropdown === "projects" ? "rotate-180" : ""
-                  }`}
-                />
-              </span>
-            </motion.button>
+              {renderExpandableLabel("Work", true, openDropdown === "projects")}
+            </button>
 
-            {/* Playground */}
-            <motion.button
+            {/* Experiments */}
+            <button
               type="button"
               data-open={openDropdown === "experiments"}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.94 }}
-              transition={BOUNCY_SPRING}
-              onMouseEnter={() => setOpenDropdown("experiments")}
+              onMouseEnter={() => openDropdownNow("experiments")}
               onClick={() => {
                 playSound("click");
                 setOpenDropdown((d) =>
                   d === "experiments" ? null : "experiments",
                 );
               }}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
-              aria-label="Playground"
+              className="relative h-[calc(var(--nav-h)-8px)] min-w-[calc(var(--nav-h)-8px)] flex items-center justify-center px-3 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors shrink-0"
+              aria-label="Experiments"
               aria-expanded={openDropdown === "experiments"}
             >
               {activeNavKey === "experiments" && activePillBackdrop}
               <FlaskConical
-                className={`relative z-10 w-[16px] h-[16px] shrink-0 transition-opacity ${
+                className={`relative z-10 w-[17px] h-[17px] shrink-0 transition-opacity ${
                   activeNavKey === "experiments" ? "opacity-100" : "opacity-70"
                 }`}
               />
-              <span className="nav-label relative z-10 hidden sm:inline-flex items-center gap-1">
-                Playground
-                <ChevronDown
-                  className={`w-3 h-3 opacity-55 transition-transform duration-300 ${
-                    openDropdown === "experiments" ? "rotate-180" : ""
-                  }`}
-                />
-              </span>
-            </motion.button>
+              {renderExpandableLabel(
+                "Experiments",
+                true,
+                openDropdown === "experiments",
+              )}
+            </button>
 
             {/* About */}
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.94 }}
-              transition={BOUNCY_SPRING}
               onMouseEnter={() => setOpenDropdown(null)}
               onClick={() => scrollToSection("about")}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
+              className="relative h-[calc(var(--nav-h)-8px)] min-w-[calc(var(--nav-h)-8px)] flex items-center justify-center px-3 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors shrink-0"
               aria-label="About"
             >
               {activeNavKey === "about" && activePillBackdrop}
               <User
-                className={`relative z-10 w-[16px] h-[16px] shrink-0 transition-opacity ${
+                className={`relative z-10 w-[17px] h-[17px] shrink-0 transition-opacity ${
                   activeNavKey === "about" ? "opacity-100" : "opacity-70"
                 }`}
               />
-              <span className="nav-label relative z-10 hidden sm:inline">
-                About
-              </span>
-            </motion.button>
+              {renderExpandableLabel("About")}
+            </button>
 
             {/* Stack */}
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.94 }}
-              transition={BOUNCY_SPRING}
               onMouseEnter={() => setOpenDropdown(null)}
               onClick={() => scrollToSection("stack")}
-              className="nav-item relative flex items-center px-2.5 sm:px-3 py-2 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors"
+              className="relative h-[calc(var(--nav-h)-8px)] min-w-[calc(var(--nav-h)-8px)] flex items-center justify-center px-3 rounded-full text-[13px] font-medium text-[var(--text-primary)] hover:bg-black/[0.04] transition-colors shrink-0"
               aria-label="Stack"
             >
               {activeNavKey === "stack" && activePillBackdrop}
               <Layers
-                className={`relative z-10 w-[16px] h-[16px] shrink-0 transition-opacity ${
+                className={`relative z-10 w-[17px] h-[17px] shrink-0 transition-opacity ${
                   activeNavKey === "stack" ? "opacity-100" : "opacity-70"
                 }`}
               />
-              <span className="nav-label relative z-10 hidden sm:inline">
-                Stack
-              </span>
-            </motion.button>
+              {renderExpandableLabel("Stack")}
+            </button>
+          </motion.nav>
 
-            <div className="h-5 w-[1px] bg-black/10 mx-0.5 sm:mx-1" />
+          {/* Standalone sibling CTA pill strictly matched to --nav-h */}
+          <div className="pointer-events-auto shrink-0 flex items-center">
+            {/* Desktop full pill button */}
+            <div className="hidden sm:flex items-center">
+              <DotChevronButton
+                size="nav"
+                label="Get in Touch"
+                onMouseEnter={() => setOpenDropdown(null)}
+                onClick={() => {
+                  playSound("pop");
+                  setOpenDropdown(null);
+                  onOpenCallModal();
+                }}
+              />
+            </div>
 
-            {/* CTA Pill with poulo.site Dot-Matrix Hover Reveal */}
-            <motion.button
+            {/* Mobile standalone circular icon-only pill */}
+            <button
               type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.95 }}
-              transition={BOUNCY_SPRING}
-              onMouseEnter={() => setOpenDropdown(null)}
               onClick={() => {
                 playSound("pop");
                 setOpenDropdown(null);
                 onOpenCallModal();
               }}
-              className="group relative overflow-hidden flex items-center gap-2 bg-[#111111] text-white hover:bg-transparent hover:text-[#111111] border border-transparent hover:border-black/15 text-[12.5px] sm:text-[13px] font-medium pl-1.5 pr-3.5 py-1.5 rounded-full transition-colors duration-300 shrink-0"
+              aria-label="Contact"
+              className="sm:hidden h-[var(--nav-h)] w-[var(--nav-h)] rounded-full bg-[#111111] text-white flex items-center justify-center shadow-[0_6px_20px_-8px_rgba(0,0,0,0.28)] active:scale-95 transition-transform"
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-20 dot-matrix-hover transition-opacity duration-300"
-              />
-              <span className="relative z-10 w-6 h-6 rounded-full bg-white text-[#111111] group-hover:bg-[#111111] group-hover:text-white flex items-center justify-center font-display font-bold text-[12px] tracking-tighter transition-colors">
-                {personalInfo.monogram}
-              </span>
-              <span className="relative z-10">Get in Touch</span>
-            </motion.button>
-          </motion.nav>
-
+              <Mail className="w-[18px] h-[18px]" />
+            </button>
+          </div>
         </div>
 
         {/* Mega Dropdown: PROJECTS (Direct Link + Compressed Image Preview on Hover, No Overlay) */}
         <AnimatePresence>
           {openDropdown === "projects" && (
+            <div className="pointer-events-auto pt-3 w-full max-w-[700px]" onMouseEnter={cancelCloseDropdown}>
             <motion.div
               initial={{ opacity: 0, y: -6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.96 }}
               transition={BOUNCY_SPRING}
-              className="liquid-glass pointer-events-auto mt-3 w-full max-w-[700px] rounded-3xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4"
+              className="liquid-glass w-full rounded-3xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4"
             >
               <div className="hidden md:flex md:col-span-5 bg-[var(--bg-tile)]/80 rounded-2xl p-3.5 flex-col justify-between border border-[var(--border-card)]">
                 <div>
@@ -502,16 +567,18 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                 </div>
               </div>
             </motion.div>
+            </div>
           )}
 
           {/* Mega Dropdown: PLAYGROUND */}
           {openDropdown === "experiments" && (
+            <div className="pointer-events-auto pt-3 w-full max-w-[620px]" onMouseEnter={cancelCloseDropdown}>
             <motion.div
               initial={{ opacity: 0, y: -6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.96 }}
               transition={BOUNCY_SPRING}
-              className="liquid-glass pointer-events-auto mt-3 w-full max-w-[620px] rounded-3xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4"
+              className="liquid-glass w-full rounded-3xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4"
             >
               <div className="hidden md:flex md:col-span-5 bg-[var(--bg-tile)]/80 rounded-2xl p-4 flex-col justify-between border border-[var(--border-card)]">
                 <div>
@@ -583,58 +650,12 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                 </div>
               </div>
             </motion.div>
+            </div>
           )}
         </AnimatePresence>
       </header>
 
-      {/* 2. Fixed Left Scroll Progress Ticks (Matching Uploaded Image 2 Pill Badge) */}
-      <aside
-        aria-label="Scroll progress"
-        onMouseLeave={() => setHoveredTick(null)}
-        className="hidden lg:flex fixed left-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-3.5"
-      >
-        {SCROLL_TICKS.map((tick, idx) => {
-          const active = idx === activeTick;
-          const showPill = hoveredTick === idx;
-          return (
-            <div key={tick.id} className="relative flex items-center h-4">
-              <motion.button
-                type="button"
-                whileHover={{ x: 2 }}
-                transition={BOUNCY_SPRING}
-                onMouseEnter={() => setHoveredTick(idx)}
-                onClick={() => scrollToSection(tick.id)}
-                className="flex items-center py-1 pr-3 text-left"
-                aria-label={`Jump to ${tick.label}`}
-              >
-                <span
-                  className={`rounded-full transition-all duration-300 ${
-                    active
-                      ? "h-[2.5px] w-9 bg-[var(--text-primary)]"
-                      : hoveredTick === idx
-                        ? "h-[2px] w-7 bg-[var(--text-secondary)]"
-                        : `h-[1.5px] ${tick.widthClass} bg-neutral-400/60`
-                  }`}
-                />
-              </motion.button>
-
-              <AnimatePresence>
-                {showPill && (
-                  <motion.span
-                    initial={{ opacity: 0, x: -6, scale: 0.92 }}
-                    animate={{ opacity: 1, x: 0, scale: 1 }}
-                    exit={{ opacity: 0, x: -6, scale: 0.92 }}
-                    transition={BOUNCY_SPRING}
-                    className="liquid-glass px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[var(--text-primary)] whitespace-nowrap pointer-events-none"
-                  >
-                    {tick.label}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-      </aside>
+      {/* 2. Left Scroll Rail intentionally removed — navigation focuses on the right-edge Paw Trail */}
 
       {/* 3. Bottom-Right Floating Controls */}
       <div

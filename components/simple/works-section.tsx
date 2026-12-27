@@ -24,6 +24,7 @@ import { projects, type Project, type ProjectCategory } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
 import { SafeImage } from "@/components/simple/safe-image";
+import { DotChevronButton } from "@/components/simple/dot-chevron-button";
 
 type FilterKey = "all" | ProjectCategory;
 type ViewMode = "showcase" | "grid" | "deck";
@@ -62,10 +63,10 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
   const PILL_ICONS = [CheckCircle2, Layers, Cpu, Code2];
 
   return (
-    <div className="py-4 sm:py-6 flex flex-col items-center">
+    <div className="py-3 sm:py-6 flex flex-col items-center">
       {/* Stacked Deck Stage */}
       <div
-        className="relative w-full max-w-[440px] sm:max-w-[480px] h-[475px] sm:h-[505px]"
+        className="relative w-full max-w-[360px] sm:max-w-[480px] h-[440px] sm:h-[505px]"
         style={{ perspective: "1400px" }}
       >
         {/* Background Stacked Peek Cards */}
@@ -82,22 +83,24 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
           />
         )}
 
-        {/* Active Draggable & Flippable Card */}
+        {/* Active Draggable & Flippable Card (smooth horizontal swipe on mobile & desktop) */}
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={item.slug}
             custom={direction}
-            initial={{ opacity: 0, x: direction * 64, rotate: direction * 3, scale: 0.96 }}
+            initial={{ opacity: 0, x: direction * 48, rotate: direction * 2.5, scale: 0.97 }}
             animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -direction * 90, rotate: -direction * 5, scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 280, damping: 26 }}
+            exit={{ opacity: 0, x: -direction * 68, rotate: -direction * 3.5, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.7 }}
             drag={total > 1 ? "x" : false}
+            dragDirectionLock
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.45}
+            dragElastic={0.55}
+            whileDrag={{ scale: 0.985, rotate: 1 }}
             onDragEnd={(_, info) => {
-              if (info.offset.x < -75 || info.velocity.x < -420) {
+              if (info.offset.x < -52 || info.velocity.x < -280) {
                 goTo(safeIdx + 1, 1);
-              } else if (info.offset.x > 75 || info.velocity.x > 420) {
+              } else if (info.offset.x > 52 || info.velocity.x > 280) {
                 goTo(safeIdx - 1, -1);
               }
             }}
@@ -105,7 +108,7 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
               playSound("toggle");
               setIsFlipped((f) => !f);
             }}
-            className="relative w-full h-full cursor-pointer select-none"
+            className="relative w-full h-full cursor-pointer select-none touch-pan-y"
           >
             <motion.div
               animate={{ rotateY: isFlipped ? 180 : 0 }}
@@ -130,8 +133,8 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
 
                   {/* Framed Center Thumbnail Card (matching Image 2 look) */}
                   <div className="my-auto py-3">
-                    <div className="rounded-xl overflow-hidden bg-white p-2 shadow-md">
-                      <div className="relative h-[185px] sm:h-[205px] rounded-lg overflow-hidden bg-neutral-100">
+                    <div className="rounded-xl overflow-hidden border border-white/20 shadow-sm">
+                      <div className="relative h-[185px] sm:h-[205px] overflow-hidden bg-neutral-100">
                         <SafeImage
                           src={item.image}
                           alt={item.title}
@@ -279,18 +282,24 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
         </AnimatePresence>
       </div>
 
-      {/* Pagination Controls Below Deck */}
-      <div className="mt-7 flex items-center justify-center gap-3">
+      {/* Pagination Controls Below Deck (compact counter on mobile, dots on desktop) */}
+      <div className="mt-6 sm:mt-7 flex items-center justify-center gap-3.5">
         <button
           type="button"
           onClick={() => goTo(safeIdx - 1, -1)}
           aria-label="Previous project card"
-          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-tile)] text-[var(--text-primary)] flex items-center justify-center transition-colors shrink-0 shadow-sm"
+          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-tile)] text-[var(--text-primary)] flex items-center justify-center transition-colors shrink-0 shadow-sm active:scale-95"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-1.5">
+        {/* Mobile compact progress pill */}
+        <div className="sm:hidden px-3.5 py-1.5 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] text-[11.5px] font-mono text-[var(--text-primary)] tabular-nums">
+          {String(safeIdx + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </div>
+
+        {/* Desktop dots */}
+        <div className="hidden sm:flex items-center gap-1.5">
           {items.map((dotItem, idx) => {
             const active = idx === safeIdx;
             return (
@@ -313,14 +322,15 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
           type="button"
           onClick={() => goTo(safeIdx + 1, 1)}
           aria-label="Next project card"
-          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-tile)] text-[var(--text-primary)] flex items-center justify-center transition-colors shrink-0 shadow-sm"
+          className="w-10 h-10 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-tile)] text-[var(--text-primary)] flex items-center justify-center transition-colors shrink-0 shadow-sm active:scale-95"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
 
-      <p className="mt-4 text-[11.5px] font-mono text-[var(--text-muted)] text-center">
-        Throw the top card aside, or tap it to flip.
+      <p className="mt-3 text-[11px] sm:text-[11.5px] font-mono text-[var(--text-muted)] text-center">
+        <span className="sm:hidden">Swipe left / right &middot; Tap to flip</span>
+        <span className="hidden sm:inline">Throw the top card aside, or tap it to flip.</span>
       </p>
     </div>
   );
@@ -329,6 +339,20 @@ function PaginationDeckStage({ items }: { items: Project[] }) {
 export function SimpleWorksSection() {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("showcase");
+
+  // Default to Deck view automatically on mobile (< sm)
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => {
+      if (mq.matches) {
+        setViewMode("deck");
+      }
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const leadFeatured = projects[12]; // GRAHCIS
   const secondaryFeatured = useMemo(
@@ -364,19 +388,58 @@ export function SimpleWorksSection() {
       id="works"
       className="scroll-mt-20 sm:scroll-mt-24 arch-divider py-16 sm:py-20 px-5 sm:px-8 md:px-14"
     >
-      <FadeOnScroll className="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <FadeOnScroll className="flex flex-col items-start gap-1.5 mb-5 sm:mb-6">
         <h2 className="font-display text-[32px] sm:text-[40px] font-medium tracking-[-0.025em]">
           Works.
         </h2>
-        <span className="text-[12px] font-mono">
+        <span className="text-[12px] font-mono text-[var(--text-muted)]">
           {filteredProjects.length} project
           {filteredProjects.length > 1 ? "s" : ""} &middot; Web, Mobile &amp; QA
         </span>
       </FadeOnScroll>
 
-      {/* Segmented Filter Pill Bar with Smooth Sliding Pill Indicator */}
-      <div className="mb-3">
-        <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-2xl sm:rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] max-w-full">
+      {/* Filter Tabs: Clean editorial underline strip on mobile, segmented pill on desktop */}
+      <div className="mb-5 sm:mb-3">
+        {/* Mobile minimal underline tabs */}
+        <div className="sm:hidden flex items-center justify-between border-b border-[var(--border-grid)]">
+          {(
+            [
+              { key: "all", label: "All", count: counts.all },
+              { key: "qa", label: "QA", count: counts.qa },
+              { key: "web", label: "Web", count: counts.web },
+              { key: "mobile", label: "Mobile", count: counts.mobile },
+            ] as const
+          ).map((tab) => {
+            const active = filter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => handleFilterChange(tab.key)}
+                className={`relative pb-2.5 pt-1 text-[13px] font-medium transition-colors ${
+                  active
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <sup className="text-[9.5px] font-mono opacity-60 ml-0.5">
+                  {tab.count}
+                </sup>
+                {active && (
+                  <motion.span
+                    layoutId="works-mobile-underline"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-x-0 bottom-[-1px] h-[2px] rounded-full bg-[#111111]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop segmented pill bar */}
+        <div className="hidden sm:inline-flex items-center gap-0.5 p-1 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)]">
           {(
             [
               { key: "all", label: "All", count: counts.all, icon: Asterisk },
@@ -402,7 +465,7 @@ export function SimpleWorksSection() {
                 key={tab.key}
                 type="button"
                 onClick={() => handleFilterChange(tab.key)}
-                className={`relative px-3.5 py-1.5 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors duration-200 ${
+                className={`relative px-3.5 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition-colors duration-200 ${
                   active
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -426,8 +489,8 @@ export function SimpleWorksSection() {
         </div>
       </div>
 
-      {/* Segmented View Mode Bar with Smooth Sliding Pill Indicator */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+      {/* Segmented View Mode Bar with Smooth Sliding Pill Indicator (hidden on mobile; Deck only) */}
+      <div className="hidden sm:flex flex-wrap items-center justify-between gap-4 mb-10">
         <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)]">
           {(
             [
@@ -531,16 +594,12 @@ export function SimpleWorksSection() {
                   </div>
 
                   <div className="pt-2">
-                    <Link
+                    <DotChevronButton
+                      size="md"
+                      label="Open Project"
                       href={`/projects/${leadFeatured.slug}`}
                       onClick={() => playSound("pop")}
-                      className="btn-pill-primary inline-flex items-center gap-3 text-[13px] font-medium pl-5 pr-2 py-2"
-                    >
-                      <span>Open Project</span>
-                      <span className="w-7 h-7 rounded-full bg-white text-[#111111] flex items-center justify-center text-xs font-bold">
-                        &rarr;
-                      </span>
-                    </Link>
+                    />
                   </div>
                 </div>
               </div>

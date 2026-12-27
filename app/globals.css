@@ -60,6 +60,31 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Strictly replace native OS cursor with custom Cat Paw cursor on desktop */
+  @media (pointer: fine) {
+    *,
+    *::before,
+    *::after {
+      cursor: none !important;
+    }
+  }
+
+  /* Hide native scrollbar on desktop where Paw Trail replaces it */
+  @media (min-width: 768px) {
+    html,
+    body {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+  }
 }
 
 /* Architectural Container Frame Lines */
@@ -332,14 +357,42 @@
   box-shadow: 2px 3px 0px 0px rgba(17, 17, 17, 0.9);
 }
 
-/* Custom Scrollbar */
+/* Quiet ink scrollbar */
+@supports (scrollbar-width: thin) and (not selector(::-webkit-scrollbar)) {
+  * {
+    scrollbar-color: rgba(17, 17, 17, 0.5) transparent;
+    scrollbar-width: thin;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 140, 150, 0.35);
-  border-radius: 9999px;
+  background: rgba(17, 17, 17, 0.5);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(17, 17, 17, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee,
+  .glow-border-wrap::before,
+  .caret-blink {
+    animation: none !important;
+  }
+
+  .blur-morph,
+  .nav-label {
+    transition: none !important;
+  }
 }

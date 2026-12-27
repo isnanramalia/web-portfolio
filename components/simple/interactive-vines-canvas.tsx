@@ -68,7 +68,10 @@ export function InteractiveVinesCanvas() {
       leaves = [];
       baseFlowers = [];
 
-      const strandCount = Math.max(10, Math.floor(w / 115));
+      const isMobile = w < 640;
+      const strandCount = isMobile
+        ? Math.max(3, Math.floor(w / 145))
+        : Math.max(10, Math.floor(w / 115));
 
       for (let s = 0; s < strandCount; s++) {
         const startFromLeft = s % 2 === 0;
@@ -122,7 +125,9 @@ export function InteractiveVinesCanvas() {
         });
       }
 
-      const garlandCount = Math.max(8, Math.floor(w / 145));
+      const garlandCount = isMobile
+        ? Math.max(3, Math.floor(w / 150))
+        : Math.max(8, Math.floor(w / 145));
       for (let g = 0; g < garlandCount; g++) {
         const cx = ((g + 0.5) / garlandCount) * w;
         const pts: { x: number; y: number }[] = [];
@@ -178,15 +183,15 @@ export function InteractiveVinesCanvas() {
     };
 
     const swayOffset = (x: number, y: number, time: number, phase: number) => {
-      let dx = Math.sin(time * 0.0014 + phase + x * 0.01) * 3.2;
-      let dy = Math.cos(time * 0.0012 + phase + y * 0.01) * 2.0;
+      let dx = Math.sin(time * 0.00068 + phase + x * 0.008) * 2.4;
+      let dy = Math.cos(time * 0.00058 + phase + y * 0.008) * 1.4;
 
       if (mouseRef.current.active) {
         const distX = x - mouseRef.current.x;
         const distY = y - mouseRef.current.y;
         const dist = Math.hypot(distX, distY);
         if (dist < 145 && dist > 1) {
-          const force = (1 - dist / 145) * 16;
+          const force = (1 - dist / 145) * 12;
           dx += (distX / dist) * force;
           dy += (distY / dist) * force;
         }
@@ -205,28 +210,41 @@ export function InteractiveVinesCanvas() {
       const { dx, dy } = swayOffset(f.x, f.y, time, f.phase);
       const fx = f.x + dx;
       const fy = f.y + dy;
-      const radius = f.r * f.growth;
-      const rot = time * 0.00032 * (f.petals % 2 === 0 ? 1 : -1) + f.phase;
-
-      // Default monochrome neutral palette; color blooms around pointer hover
       const mix = Math.min(1, Math.max(hoverIntensity(fx, fy), f.freshTimer));
-      const monoPetal: [number, number, number] = [162, 162, 170];
-      const monoCenter: [number, number, number] = [82, 82, 91];
+      // Softly pop scale when hovered so the highlighted flower stands out
+      const radius = f.r * f.growth * (1 + mix * 0.2);
+      const rot = time * 0.00014 * (f.petals % 2 === 0 ? 1 : -1) + f.phase;
+
+      // Soft pastel-muted default so it blends gently with the B&W palette; full vivid color on hover
+      const softBase: [number, number, number] = [214, 214, 218];
+      const baseMix = 0.42 + mix * 0.58;
+      const pr = lerp(softBase[0], f.colorRgb[0], baseMix);
+      const pg = lerp(softBase[1], f.colorRgb[1], baseMix);
+      const pb = lerp(softBase[2], f.colorRgb[2], baseMix);
+
+      const softCenter: [number, number, number] = [196, 178, 146];
       const colorCenter: [number, number, number] = [245, 158, 11];
-
-      const pr = lerp(monoPetal[0], f.colorRgb[0], mix);
-      const pg = lerp(monoPetal[1], f.colorRgb[1], mix);
-      const pb = lerp(monoPetal[2], f.colorRgb[2], mix);
-
-      const cr = lerp(monoCenter[0], colorCenter[0], mix);
-      const cg = lerp(monoCenter[1], colorCenter[1], mix);
-      const cb = lerp(monoCenter[2], colorCenter[2], mix);
+      const cr = lerp(softCenter[0], colorCenter[0], mix);
+      const cg = lerp(softCenter[1], colorCenter[1], mix);
+      const cb = lerp(softCenter[2], colorCenter[2], mix);
 
       ctx.save();
       ctx.translate(fx, fy);
+
+      // Subtle luminous highlight halo on hover
+      if (mix > 0.06) {
+        const halo = ctx.createRadialGradient(0, 0, radius * 0.2, 0, 0, radius * 1.9);
+        halo.addColorStop(0, `rgba(${f.colorRgb[0]}, ${f.colorRgb[1]}, ${f.colorRgb[2]}, ${mix * 0.28})`);
+        halo.addColorStop(1, `rgba(${f.colorRgb[0]}, ${f.colorRgb[1]}, ${f.colorRgb[2]}, 0)`);
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.rotate(rot);
 
-      ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${0.52 + mix * 0.4})`;
+      ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${0.56 + mix * 0.42})`;
       for (let p = 0; p < f.petals; p++) {
         const a = (p / f.petals) * Math.PI * 2;
         ctx.save();
@@ -245,7 +263,7 @@ export function InteractiveVinesCanvas() {
         ctx.restore();
       }
 
-      ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${0.72 + mix * 0.28})`;
+      ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${0.68 + mix * 0.32})`;
       ctx.beginPath();
       ctx.arc(0, 0, Math.max(1.8, radius * 0.32), 0, Math.PI * 2);
       ctx.fill();
@@ -262,8 +280,8 @@ export function InteractiveVinesCanvas() {
       }
 
       ctx.clearRect(0, 0, w, h);
-      // 1. Neutral Monochrome Stems (matching site palette)
-      ctx.strokeStyle = "rgba(113, 113, 122, 0.28)";
+      // 1. Soft muted sage stems (gentle on the B&W editorial palette)
+      ctx.strokeStyle = "rgba(104, 132, 114, 0.24)";
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
@@ -278,9 +296,9 @@ export function InteractiveVinesCanvas() {
         ctx.stroke();
       }
 
-      // 2. Leaves (monochrome -> soft sage green around hover!)
-      const monoLeaf: [number, number, number] = [120, 120, 128];
-      const greenLeaf: [number, number, number] = [34, 139, 90];
+      // 2. Soft sage-muted leaves that warm into richer green on hover
+      const softLeaf: [number, number, number] = [132, 156, 140];
+      const richLeaf: [number, number, number] = [42, 139, 94];
 
       for (const leaf of leaves) {
         const { dx, dy } = swayOffset(leaf.x, leaf.y, time, leaf.phase);
@@ -288,14 +306,14 @@ export function InteractiveVinesCanvas() {
         const ly = leaf.y + dy;
         const mix = hoverIntensity(lx, ly);
 
-        const lr = lerp(monoLeaf[0], greenLeaf[0], mix);
-        const lg = lerp(monoLeaf[1], greenLeaf[1], mix);
-        const lb = lerp(monoLeaf[2], greenLeaf[2], mix);
+        const lr = lerp(softLeaf[0], richLeaf[0], mix);
+        const lg = lerp(softLeaf[1], richLeaf[1], mix);
+        const lb = lerp(softLeaf[2], richLeaf[2], mix);
 
-        ctx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${0.28 + mix * 0.34})`;
+        ctx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${0.32 + mix * 0.44})`;
         ctx.save();
         ctx.translate(lx, ly);
-        ctx.rotate(leaf.angle + Math.sin(time * 0.002 + leaf.phase) * 0.14);
+        ctx.rotate(leaf.angle + Math.sin(time * 0.0009 + leaf.phase) * 0.08);
         ctx.beginPath();
         ctx.ellipse(
           leaf.size * 0.5,
@@ -361,7 +379,7 @@ export function InteractiveVinesCanvas() {
   };
 
   return (
-    <div className="relative w-full overflow-hidden">
+    <div className="relative w-full overflow-hidden" data-boo-hide-zone="vines">
       <canvas
         ref={canvasRef}
         onPointerMove={handlePointerMove}
@@ -369,11 +387,13 @@ export function InteractiveVinesCanvas() {
           mouseRef.current.active = false;
         }}
         onClick={handlePlantFlower}
-        title="Hover to reveal color & sway · Click to plant a flower"
-        className="w-full h-[220px] sm:h-[280px] block cursor-crosshair"
+        title="Move to sway · Click to plant a flower"
+        className="w-full h-[180px] sm:h-[260px] block cursor-crosshair touch-manipulation"
       />
-      <div className="pointer-events-none absolute bottom-3 right-5 sm:right-8 text-[10.5px] font-mono text-[var(--text-muted)] opacity-75">
-        Hover for color &middot; Click to bloom ({plantedCount} planted)
+      <div className="pointer-events-none pt-1.5 pb-2 px-5 sm:px-8 text-center sm:text-right text-[11px] font-mono text-[var(--text-muted)]">
+        <span className="sm:hidden">Tap anywhere to bloom</span>
+        <span className="hidden sm:inline">Move to sway &middot; Click to bloom</span>
+        {" "}({plantedCount} planted)
       </div>
     </div>
   );

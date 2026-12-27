@@ -10,7 +10,8 @@ export function ProjectBackButton() {
 
   const handleBack = () => {
     playSound("click");
-    router.push("/#works");
+    // Navigate home cleanly and let SimplePortfolio scroll to works & strip the hash
+    router.push("/#works", { scroll: false });
   };
 
   return (

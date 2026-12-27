@@ -128,7 +128,7 @@ function AdaptiveExperiencePhoto({
 
   return (
     <div
-      className={`${sizeClass} rounded-2xl overflow-hidden border border-black/10 bg-[var(--bg-card)] p-1.5 shrink-0 transition-[width,height] duration-200`}
+      className={`${sizeClass} rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-card)] shrink-0 transition-[width,height] duration-200`}
     >
       <img
         src={src}
@@ -144,7 +144,7 @@ function AdaptiveExperiencePhoto({
             setOrientation("square");
           }
         }}
-        className="w-full h-full object-cover rounded-xl"
+        className="w-full h-full object-cover"
       />
     </div>
   );
@@ -244,8 +244,9 @@ export function SimpleAboutAndStackSection({
   const [articles, setArticles] = useState<MediumArticle[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
 
-  // About Me Photo Gallery hover blur index
+  // About Me Photo Gallery hover blur index + frosted-glass lightbox state
   const [hoveredPhotoIdx, setHoveredPhotoIdx] = useState<number | null>(null);
+  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
 
   // Desktop Dynamic Abstract Aligned Image Trail (follows header cursor smoothly, no overlap)
   const [isTouchOnly, setIsTouchOnly] = useState(false);
@@ -372,9 +373,9 @@ export function SimpleAboutAndStackSection({
             const colSpanClass =
               galleryPhotos.length === 5
                 ? idx < 2
-                  ? "md:col-span-3 h-[220px] sm:h-[280px]"
-                  : "md:col-span-2 h-[200px] sm:h-[240px]"
-                : "md:col-span-2 h-[210px] sm:h-[250px]";
+                  ? "md:col-span-3 h-[200px] md:h-[280px]"
+                  : "md:col-span-2 h-[200px] md:h-[240px]"
+                : "md:col-span-2 h-[200px] md:h-[250px]";
 
             const lowerSrc = src.toLowerCase();
             const focalClass = lowerSrc.includes("/a.")
@@ -384,15 +385,23 @@ export function SimpleAboutAndStackSection({
                 : "object-center";
 
             return (
-              <div
+              <button
                 key={`${src}-${idx}`}
+                type="button"
                 onMouseEnter={() => setHoveredPhotoIdx(idx)}
-                className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] transition-[filter,opacity] duration-300 ease-out ${
+                onClick={() => {
+                  playSound("click");
+                  setSelectedPhotoIdx(idx);
+                }}
+                aria-label={`Open photo ${idx + 1}`}
+                className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] text-left transition-[filter,opacity,transform] duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                  idx >= 3 ? "hidden md:block" : ""
+                } ${
                   idx === 0 && galleryPhotos.length % 2 === 1
                     ? "col-span-2 md:col-span-3"
                     : ""
                 } ${colSpanClass} ${
-                  isBlurred ? "blur-[3.5px] opacity-60" : "blur-0 opacity-100"
+                  isBlurred ? "blur-[3px] opacity-65" : "blur-0 opacity-100"
                 }`}
               >
                 <SafeImage
@@ -400,13 +409,53 @@ export function SimpleAboutAndStackSection({
                   alt={`Isna gallery photo ${idx + 1}`}
                   fallbackLabel={`Isna ${idx + 1}`}
                   className={`w-full h-full object-cover ${focalClass} transition-transform duration-500 ease-out ${
-                    isFocused ? "scale-100" : "scale-[1.06]"
+                    isFocused ? "scale-[1.08]" : "scale-100"
                   }`}
                 />
-              </div>
+              </button>
             );
           })}
         </div>
+
+        {/* Frosted-Glass Lightbox Modal on Gallery Photo Click */}
+        <AnimatePresence>
+          {selectedPhotoIdx !== null && galleryPhotos[selectedPhotoIdx] && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              onClick={() => setSelectedPhotoIdx(null)}
+              className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8 bg-white/55 backdrop-blur-xl saturate-150"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Photo ${selectedPhotoIdx + 1} preview`}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative max-w-[820px] w-full max-h-[84vh] rounded-3xl overflow-hidden border border-black/10 bg-white/80 backdrop-blur-md shadow-[0_24px_80px_-16px_rgba(0,0,0,0.22)]"
+              >
+                <img
+                  src={galleryPhotos[selectedPhotoIdx]}
+                  alt={`Isna gallery photo ${selectedPhotoIdx + 1}`}
+                  className="w-full h-full max-h-[80vh] object-contain bg-neutral-100/60"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhotoIdx(null)}
+                  aria-label="Close photo preview"
+                  className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md border border-black/10 text-[12px] font-medium text-[#111111] shadow-sm hover:bg-white transition-colors"
+                >
+                  Close
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Journey / Certificates / Writing Tabs */}
         <div>
@@ -747,14 +796,14 @@ export function SimpleAboutAndStackSection({
             <div
               key={skill.name}
               title={skill.name}
-              className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400 transition-colors"
+              className="group flex flex-col items-center gap-2 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400 transition-colors"
             >
               <div className="w-7 h-7 rounded-md overflow-hidden flex items-center justify-center">
                 <SafeImage
                   src={skill.logo}
                   alt={skill.name}
                   compact
-                  className="w-7 h-7 object-contain grayscale contrast-125"
+                  className="w-7 h-7 object-contain grayscale contrast-125 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-300"
                 />
               </div>
               <span className="text-[10px] font-mono text-[var(--text-muted)] text-center leading-tight">
