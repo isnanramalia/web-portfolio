@@ -9,6 +9,7 @@ import {
   personalInfo,
 } from "@/lib/data";
 import { ProjectBackButton } from "@/components/simple/project-back-button";
+import { ProjectSwipeNav } from "@/components/simple/project-swipe-nav";
 import { SafeImage } from "@/components/simple/safe-image";
 
 export const dynamic = "force-static";
@@ -156,7 +157,12 @@ export default function ProjectDetailPage({
             <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
+        <p className="sm:hidden mt-6 text-center text-[11px] font-mono text-[var(--text-muted)]">
+          Swipe left to go back &middot; Swipe right for next
+        </p>
       </main>
+
+      <ProjectSwipeNav nextSlug={next.slug} />
 
     </div>
   );

@@ -61,16 +61,12 @@ export function DotChevronButton({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Uniform 4px inset on all 4 sides keeps the circular badge perfectly concentric
+  // Use concrete numeric pixel sizes so Framer Motion interpolates width smoothly (never jumps on CSS var())
   const isNav = size === "nav";
   const isSm = size === "sm";
-  const heightStyle = isNav ? "var(--nav-h, 56px)" : isSm ? 46 : 42;
+  const heightPx = isNav ? 56 : isSm ? 46 : 42;
   const insetPx = 4;
-  const badgeStyle = isNav
-    ? "calc(var(--nav-h, 56px) - 8px)"
-    : isSm
-      ? 38
-      : 34;
+  const badgePx = heightPx - insetPx * 2; // 48px (nav) / 38px (sm) / 34px (md)
   const labelPaddingClass = isNav
     ? "pl-[56px] pr-5 text-[13px] sm:text-[13.5px]"
     : isSm
@@ -84,7 +80,7 @@ export function DotChevronButton({
         onMouseEnter?.();
       }}
       onPointerLeave={() => setActive(false)}
-      style={{ height: heightStyle }}
+      style={{ height: heightPx }}
       className={`group relative inline-flex items-center justify-center rounded-full bg-[#111111] shrink-0 overflow-hidden select-none whitespace-nowrap shadow-[0_6px_20px_-8px_rgba(0,0,0,0.28)] ${className}`}
     >
       {/* Concentric expanding off-white interior wipe (uniform 4px dark border frame) */}
@@ -92,12 +88,12 @@ export function DotChevronButton({
         aria-hidden="true"
         initial={false}
         animate={{
-          width: active ? `calc(100% - ${insetPx * 2}px)` : badgeStyle,
+          width: active ? `calc(100% - ${insetPx * 2}px)` : `${badgePx}px`,
         }}
         transition={
           reducedMotion
             ? { duration: 0 }
-            : { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+            : { duration: 0.56, ease: [0.22, 1, 0.36, 1] }
         }
         style={{
           left: insetPx,
@@ -110,8 +106,8 @@ export function DotChevronButton({
         <motion.span
           initial={false}
           animate={{ opacity: active ? 0 : 1, x: active ? -4 : 0 }}
-          transition={{ duration: reducedMotion ? 0 : 0.16 }}
-          style={{ width: badgeStyle, height: badgeStyle }}
+          transition={{ duration: reducedMotion ? 0 : 0.2 }}
+          style={{ width: badgePx, height: badgePx }}
           className="absolute left-0 top-0 flex items-center justify-center text-[#111111]"
         >
           <DotChevron />
@@ -139,12 +135,12 @@ export function DotChevronButton({
               transition={
                 active && !reducedMotion
                   ? {
-                      duration: 1.05,
-                      delay: 0.08 + idx * 0.06,
+                      duration: 1.4,
+                      delay: 0.14 + idx * 0.08,
                       repeat: Infinity,
                       ease: "easeInOut",
                     }
-                  : { duration: reducedMotion ? 0 : 0.16 }
+                  : { duration: reducedMotion ? 0 : 0.24 }
               }
               className="text-[#111111] shrink-0"
             >
@@ -161,7 +157,7 @@ export function DotChevronButton({
           opacity: active ? 0 : 1,
           x: active ? 8 : 0,
         }}
-        transition={{ duration: reducedMotion ? 0 : 0.2, ease: "easeOut" }}
+        transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
         className={`relative z-10 font-medium text-white leading-none ${labelPaddingClass}`}
       >
         {mobileLabel ? (

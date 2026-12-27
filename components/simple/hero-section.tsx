@@ -73,7 +73,11 @@ const WEATHER_ICONS: Record<WeatherStage, React.ReactNode> = {
   rain: <CloudRain className="w-3.5 h-3.5" />,
 };
 
-export function SimpleHeroSection() {
+export function SimpleHeroSection({
+  onOpenCallModal,
+}: {
+  onOpenCallModal?: () => void;
+} = {}) {
   const [cycleIdx, setCycleIdx] = useState(0);
   const [isBlurring, setIsBlurring] = useState(false);
   const [weatherIdx, setWeatherIdx] = useState(0);
@@ -186,7 +190,7 @@ export function SimpleHeroSection() {
     <section
       ref={heroRef}
       id="home"
-      className="relative min-h-[100svh] flex flex-col justify-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden border-b border-[var(--border-grid)]"
+      className="relative min-h-[100svh] flex flex-col justify-center pt-16 sm:pt-28 pb-10 sm:pb-20 overflow-hidden border-b border-[var(--border-grid)]"
     >
       {/* 1a. Blue Sky Atmosphere (Strongest during "berawan putih & langit biru") */}
       <motion.div
@@ -315,7 +319,7 @@ export function SimpleHeroSection() {
       {/* Hero Grid (Vertical scroll parallax only; side texts stay still on mouse move) */}
       <motion.div
         style={{ y: heroContentParallaxY, opacity: heroContentOpacity }}
-        className="relative z-10 max-w-[1400px] w-full mx-auto px-6 sm:px-10 md:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 sm:gap-12 lg:gap-8"
+        className="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 md:px-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-12 lg:gap-8 my-auto"
       >
         {/* Left Column: Enlarged Role Title + Pill Buttons */}
         <motion.div
@@ -324,7 +328,7 @@ export function SimpleHeroSection() {
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1"
         >
-          <div className="min-h-[82px] sm:min-h-[112px] flex items-center overflow-hidden">
+          <div className="min-h-[56px] sm:min-h-[112px] flex items-center overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.h1
                 key={cycleIdx}
@@ -332,37 +336,73 @@ export function SimpleHeroSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-[30px] sm:text-[38px] lg:text-[42px] xl:text-[48px] font-medium tracking-[-0.03em] leading-[1.08] text-[var(--text-primary)]"
+                className="font-display text-[26px] sm:text-[38px] lg:text-[42px] xl:text-[48px] font-medium tracking-[-0.03em] leading-[1.08] text-[var(--text-primary)]"
               >
                 {TITLES_CYCLE[cycleIdx]}
               </motion.h1>
             </AnimatePresence>
           </div>
 
-          <div className="mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-2">
+          <div className="mt-4 sm:mt-8 flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-start gap-2">
             <HoldWaveButton
               label="About me"
               holdingLabel="Keep holding"
               targetId="about"
             />
 
-            <a
+            <motion.a
               href="#works"
               onClick={() => playSound("click")}
-              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-black/10 bg-white/60 px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#111111] whitespace-nowrap transition-colors duration-300 hover:border-[#111111]/40"
+              whileHover="hover"
+              whileTap={{ scale: 0.96 }}
+              initial="rest"
+              animate="rest"
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-black/15 bg-white/80 px-5 sm:px-6 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#111111] whitespace-nowrap transition-colors duration-300"
             >
-              {/* Subtle editorial ink underline sweep */}
-              <span
+              {/* Expanding dark circle fill from bottom-left on hover */}
+              <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-4 bottom-1.5 h-[1.5px] bg-[#111111] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                variants={{
+                  rest: { scale: 0, opacity: 0 },
+                  hover: { scale: 3.6, opacity: 1 },
+                }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute left-4 bottom-0 w-16 h-16 rounded-full bg-[#111111]"
               />
-              <span className="relative z-10">See my work</span>
-              {/* Diagonal arrow swap (distinct from wipe & press-hold buttons) */}
-              <span className="relative z-10 inline-flex w-4 h-4 overflow-hidden">
-                <ArrowUpRight className="w-4 h-4 opacity-70 transition-transform duration-300 ease-out group-hover:translate-x-4 group-hover:-translate-y-4" />
-                <ArrowUpRight className="w-4 h-4 absolute inset-0 -translate-x-4 translate-y-4 opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
+              {/* Vertical label slot flip */}
+              <span className="relative z-10 h-[1.25em] overflow-hidden inline-flex flex-col">
+                <motion.span
+                  variants={{
+                    rest: { y: "0%" },
+                    hover: { y: "-100%" },
+                  }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  See my work
+                </motion.span>
+                <motion.span
+                  variants={{
+                    rest: { y: "0%" },
+                    hover: { y: "-100%" },
+                  }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-white"
+                  aria-hidden="true"
+                >
+                  See my work
+                </motion.span>
               </span>
-            </a>
+              <motion.span
+                variants={{
+                  rest: { rotate: 0, color: "#111111" },
+                  hover: { rotate: 45, color: "#FFFFFF" },
+                }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 inline-flex"
+              >
+                <ArrowUpRight className="w-4 h-4" />
+              </motion.span>
+            </motion.a>
           </div>
         </motion.div>
 
@@ -382,18 +422,18 @@ export function SimpleHeroSection() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4 text-[15.5px] sm:text-[17px] lg:text-[17.5px] leading-[1.65] text-[var(--text-secondary)] order-3"
+          className="lg:col-span-4 flex flex-col items-center lg:items-start text-center lg:text-left space-y-2 sm:space-y-4 text-[14px] sm:text-[17px] lg:text-[17.5px] leading-[1.55] sm:leading-[1.65] text-[var(--text-secondary)] order-3"
         >
-          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[14.5px] sm:text-[15px]">
+          <div className="flex items-center gap-2 text-[var(--text-muted)] text-[13px] sm:text-[15px]">
             <span>Hi, I&apos;m {personalInfo.name}</span>
             <span>&middot;</span>
             <span className="inline-flex items-center gap-1">
-              <MapPin className="w-4 h-4" />
+              <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               Jakarta
             </span>
           </div>
 
-          <div className="min-h-[76px] sm:min-h-[86px] max-w-[440px] overflow-hidden">
+          <div className="min-h-[60px] sm:min-h-[86px] max-w-[340px] sm:max-w-[440px] overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.p
                 key={cycleIdx}
@@ -408,7 +448,7 @@ export function SimpleHeroSection() {
             </AnimatePresence>
           </div>
 
-          <div className="pt-1 space-y-1.5">
+          <div className="hidden sm:block pt-1 space-y-1.5">
             <p className="font-semibold text-[var(--text-primary)]">
               10+ web &amp; mobile products · 180+ test cases written
             </p>

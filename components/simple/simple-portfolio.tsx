@@ -71,7 +71,7 @@ export function SimplePortfolio({
       <SimplePreloader />
       <SimpleNavigation onOpenCallModal={() => setCallModalOpen(true)} />
 
-      <SimpleHeroSection />
+      <SimpleHeroSection onOpenCallModal={() => setCallModalOpen(true)} />
 
       {/* Architectural Frame Ends After My Stack */}
       <main className="max-w-[1260px] mx-auto arch-frame">

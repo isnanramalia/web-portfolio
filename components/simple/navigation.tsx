@@ -16,6 +16,7 @@ import {
   ArrowRight,
   FolderGit2,
   Loader2,
+  Mail,
 } from "lucide-react";
 import { projects, personalInfo, type Project } from "@/lib/data";
 import { playSound, setSoundEnabled, subscribeSound } from "@/lib/sound";
@@ -416,17 +417,33 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
 
           {/* Standalone sibling CTA pill strictly matched to --nav-h */}
           <div className="pointer-events-auto shrink-0 flex items-center">
-            <DotChevronButton
-              size="nav"
-              label="Get in Touch"
-              mobileLabel="Contact"
-              onMouseEnter={() => setOpenDropdown(null)}
+            {/* Desktop full pill button */}
+            <div className="hidden sm:flex items-center">
+              <DotChevronButton
+                size="nav"
+                label="Get in Touch"
+                onMouseEnter={() => setOpenDropdown(null)}
+                onClick={() => {
+                  playSound("pop");
+                  setOpenDropdown(null);
+                  onOpenCallModal();
+                }}
+              />
+            </div>
+
+            {/* Mobile standalone circular icon-only pill */}
+            <button
+              type="button"
               onClick={() => {
                 playSound("pop");
                 setOpenDropdown(null);
                 onOpenCallModal();
               }}
-            />
+              aria-label="Contact"
+              className="sm:hidden h-[var(--nav-h)] w-[var(--nav-h)] rounded-full bg-[#111111] text-white flex items-center justify-center shadow-[0_6px_20px_-8px_rgba(0,0,0,0.28)] active:scale-95 transition-transform"
+            >
+              <Mail className="w-[18px] h-[18px]" />
+            </button>
           </div>
         </div>
 

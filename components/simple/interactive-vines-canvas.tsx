@@ -68,7 +68,10 @@ export function InteractiveVinesCanvas() {
       leaves = [];
       baseFlowers = [];
 
-      const strandCount = Math.max(10, Math.floor(w / 115));
+      const isMobile = w < 640;
+      const strandCount = isMobile
+        ? Math.max(3, Math.floor(w / 145))
+        : Math.max(10, Math.floor(w / 115));
 
       for (let s = 0; s < strandCount; s++) {
         const startFromLeft = s % 2 === 0;
@@ -122,7 +125,9 @@ export function InteractiveVinesCanvas() {
         });
       }
 
-      const garlandCount = Math.max(8, Math.floor(w / 145));
+      const garlandCount = isMobile
+        ? Math.max(3, Math.floor(w / 150))
+        : Math.max(8, Math.floor(w / 145));
       for (let g = 0; g < garlandCount; g++) {
         const cx = ((g + 0.5) / garlandCount) * w;
         const pts: { x: number; y: number }[] = [];

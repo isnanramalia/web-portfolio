@@ -179,10 +179,17 @@ export function SimplePreloader() {
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }}
+          initial={{ y: "0%", opacity: 1 }}
+          exit={{
+            y: "-100%",
+            opacity: 0.96,
+            transition: {
+              duration: 0.78,
+              ease: [0.76, 0, 0.24, 1],
+            },
+          }}
           aria-label="Loading portfolio"
-          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[var(--bg-page)] px-6 select-none"
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[var(--bg-page)] px-6 select-none shadow-[0_24px_60px_rgba(0,0,0,0.06)]"
         >
           {/* Minimalist Isometric 60% Mechanical Keyboard */}
           <div className="w-[290px] sm:w-[350px] mb-12">

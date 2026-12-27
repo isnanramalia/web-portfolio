@@ -373,9 +373,9 @@ export function SimpleAboutAndStackSection({
             const colSpanClass =
               galleryPhotos.length === 5
                 ? idx < 2
-                  ? "md:col-span-3 h-[220px] sm:h-[280px]"
-                  : "md:col-span-2 h-[200px] sm:h-[240px]"
-                : "md:col-span-2 h-[210px] sm:h-[250px]";
+                  ? "md:col-span-3 h-[200px] md:h-[280px]"
+                  : "md:col-span-2 h-[200px] md:h-[240px]"
+                : "md:col-span-2 h-[200px] md:h-[250px]";
 
             const lowerSrc = src.toLowerCase();
             const focalClass = lowerSrc.includes("/a.")
@@ -395,6 +395,8 @@ export function SimpleAboutAndStackSection({
                 }}
                 aria-label={`Open photo ${idx + 1}`}
                 className={`relative rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-tile)] text-left transition-[filter,opacity,transform] duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)] ${
+                  idx >= 3 ? "hidden md:block" : ""
+                } ${
                   idx === 0 && galleryPhotos.length % 2 === 1
                     ? "col-span-2 md:col-span-3"
                     : ""
