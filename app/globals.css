@@ -61,7 +61,16 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Hide native scrollbar on desktop where Floating Glass Pill replaces it */
+  /* Strictly replace native OS cursor with custom Cat Paw cursor on desktop */
+  @media (pointer: fine) {
+    *,
+    *::before,
+    *::after {
+      cursor: none !important;
+    }
+  }
+
+  /* Hide native scrollbar on desktop where Paw Trail replaces it */
   @media (min-width: 768px) {
     html,
     body {

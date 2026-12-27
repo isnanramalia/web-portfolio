@@ -78,18 +78,22 @@ export function SimpleHeroSection() {
   const [weatherIdx, setWeatherIdx] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(false);
 
-  // Subtle mouse-driven parallax (avatar in center stays strictly static)
+  // Multi-layer mouse-driven parallax (avatar in center stays strictly static)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 70, damping: 24, mass: 0.6 });
-  const smoothY = useSpring(mouseY, { stiffness: 70, damping: 24, mass: 0.6 });
+  const smoothX = useSpring(mouseX, { stiffness: 75, damping: 22, mass: 0.55 });
+  const smoothY = useSpring(mouseY, { stiffness: 75, damping: 22, mass: 0.55 });
 
-  const cloudParallaxX = useTransform(smoothX, [-1, 1], [-18, 18]);
-  const cloudParallaxY = useTransform(smoothY, [-1, 1], [-10, 10]);
-  const leftTextParallaxX = useTransform(smoothX, [-1, 1], [-8, 8]);
-  const leftTextParallaxY = useTransform(smoothY, [-1, 1], [-5, 5]);
-  const rightTextParallaxX = useTransform(smoothX, [-1, 1], [8, -8]);
-  const rightTextParallaxY = useTransform(smoothY, [-1, 1], [5, -5]);
+  const beamParallaxX = useTransform(smoothX, [-1, 1], [-22, 22]);
+  const beamParallaxY = useTransform(smoothY, [-1, 1], [-14, 14]);
+  const cloudParallaxX = useTransform(smoothX, [-1, 1], [-30, 30]);
+  const cloudParallaxY = useTransform(smoothY, [-1, 1], [-16, 16]);
+  const darkCloudParallaxX = useTransform(smoothX, [-1, 1], [-24, 24]);
+  const darkCloudParallaxY = useTransform(smoothY, [-1, 1], [-12, 12]);
+  const leftTextParallaxX = useTransform(smoothX, [-1, 1], [-14, 14]);
+  const leftTextParallaxY = useTransform(smoothY, [-1, 1], [-8, 8]);
+  const rightTextParallaxX = useTransform(smoothX, [-1, 1], [14, -14]);
+  const rightTextParallaxY = useTransform(smoothY, [-1, 1], [8, -8]);
 
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
@@ -212,6 +216,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: beamOpacity }}
         transition={{ duration: 3.6, ease: "easeInOut" }}
+        style={{ x: beamParallaxX, y: beamParallaxY }}
         className="pointer-events-none absolute inset-0"
       >
         <>
@@ -297,6 +302,7 @@ export function SimpleHeroSection() {
         aria-hidden="true"
         animate={{ opacity: darkCloudOpacity }}
         transition={{ duration: 3.2, ease: "easeInOut" }}
+        style={{ x: darkCloudParallaxX, y: darkCloudParallaxY }}
         className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden"
       >
         <motion.div

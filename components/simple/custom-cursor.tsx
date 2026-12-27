@@ -1,175 +1,287 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { playSound } from "@/lib/sound";
 
-interface MiniBloom {
+interface PawStamp {
+  id: number;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  petals: number;
-  rotation: number;
-  rotSpeed: number;
-  color: string;
-  life: number;
-  maxLife: number;
+  rotate: number;
+  fading: boolean;
 }
 
-const LIGHT_BLOOM_COLORS = [
-  "rgba(244, 114, 182, 0.78)", // rose
-  "rgba(251, 146, 60, 0.75)",  // peach amber
-  "rgba(56, 189, 248, 0.75)",  // sky
-  "rgba(167, 139, 250, 0.75)", // lavender
-  "rgba(52, 211, 153, 0.75)",  // mint
-];
+const INTERACTIVE_SELECTOR =
+  'a, button, [role="button"], input, textarea, select, [data-cursor="pointer"], .cursor-pointer';
 
+function CutePawSvg({
+  fill,
+  stroke,
+  innerShine,
+  className,
+}: {
+  fill: string;
+  stroke: string;
+  innerShine?: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 36 36"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Cute plump 4-bean toe cluster */}
+      <ellipse
+        cx="9.2"
+        cy="15.2"
+        rx="3.1"
+        ry="3.8"
+        transform="rotate(-18 9.2 15.2)"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="1.7"
+      />
+      <ellipse
+        cx="14.9"
+        cy="10.4"
+        rx="3.2"
+        ry="4.1"
+        transform="rotate(-6 14.9 10.4)"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="1.7"
+      />
+      <ellipse
+        cx="21.5"
+        cy="10.6"
+        rx="3.2"
+        ry="4.1"
+        transform="rotate(8 21.5 10.6)"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="1.7"
+      />
+      <ellipse
+        cx="26.8"
+        cy="15.6"
+        rx="3.0"
+        ry="3.7"
+        transform="rotate(20 26.8 15.6)"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="1.7"
+      />
+
+      {/* Plump rounded heart-bean main pad */}
+      <path
+        d="M18 16.6C13.6 16.6 10.1 20.1 10.1 24.1C10.1 26.9 12.1 28.6 14.7 28.6C16.1 28.6 17.1 27.9 18 27.9C18.9 27.9 19.9 28.6 21.3 28.6C23.9 28.6 25.9 26.9 25.9 24.1C25.9 20.1 22.4 16.6 18 16.6Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+
+      {/* Soft glossy inner shine highlight */}
+      {innerShine && (
+        <>
+          <ellipse
+            cx="15.4"
+            cy="21.2"
+            rx="2.3"
+            ry="1.2"
+            transform="rotate(-18 15.4 21.2)"
+            fill={innerShine}
+          />
+          <circle cx="14.2" cy="8.9" r="0.9" fill={innerShine} />
+          <circle cx="20.8" cy="9.1" r="0.9" fill={innerShine} />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Custom cute Cat Paw cursor replacing the default desktop OS cursor.
+ * - Solid monochrome ink normally; translucent liquid-glass on interactive hover.
+ * - Clicking empty space stamps a fading paw print decal (no ripple circle).
+ * - Velocity tilt & squash-stretch click animation for playful feedback.
+ */
 export function CustomCursor() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pawRef = useRef<HTMLDivElement>(null);
+  const lastXRef = useRef<number | null>(null);
+  const tiltTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stampIdRef = useRef(0);
+
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
+  const [tilt, setTilt] = useState(-14);
+  const [stamps, setStamps] = useState<PawStamp[]>([]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-    if (!finePointer) return;
+    const finePointer = window.matchMedia("(pointer: fine)");
+    if (!finePointer.matches) return;
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let blooms: MiniBloom[] = [];
-    const mouse = { x: -999, y: -999, smoothX: -999, smoothY: -999, active: false };
-    let lastSpawnX = -999;
-    let lastSpawnY = -999;
-    let lastSpawnTime = 0;
-    let rafId = 0;
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const spawnBloom = (x: number, y: number, spread = 24) => {
-      const palette = LIGHT_BLOOM_COLORS;
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 8 + Math.random() * spread;
-      blooms.push({
-        x: x + Math.cos(angle) * dist,
-        y: y + Math.sin(angle) * dist,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: -0.25 - Math.random() * 0.45,
-        size: 3.2 + Math.random() * 3.6,
-        petals: Math.random() > 0.4 ? 5 : 4,
-        rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.025,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        life: 0,
-        maxLife: 48 + Math.random() * 26,
-      });
-      if (blooms.length > 42) {
-        blooms = blooms.slice(-42);
-      }
-    };
+    setEnabled(true);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const onMove = (e: PointerEvent) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      if (!mouse.active) {
-        mouse.smoothX = e.clientX;
-        mouse.smoothY = e.clientY;
-        mouse.active = true;
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      if (pawRef.current) {
+        pawRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       }
+      setVisible(true);
 
-      const now = performance.now();
-      const moved = Math.hypot(e.clientX - lastSpawnX, e.clientY - lastSpawnY);
-      if (moved > 26 && now - lastSpawnTime > 45) {
-        spawnBloom(e.clientX, e.clientY, 22);
-        lastSpawnX = e.clientX;
-        lastSpawnY = e.clientY;
-        lastSpawnTime = now;
-      }
-    };
-
-    const onLeave = () => {
-      mouse.active = false;
-    };
-
-    const render = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      if (mouse.active) {
-        mouse.smoothX += (mouse.x - mouse.smoothX) * 0.16;
-        mouse.smoothY += (mouse.y - mouse.smoothY) * 0.16;
-
-      }
-
-      // Draw & update tiny floating flowers around cursor
-      for (let i = blooms.length - 1; i >= 0; i--) {
-        const b = blooms[i];
-        b.life += 1;
-        if (b.life >= b.maxLife) {
-          blooms.splice(i, 1);
-          continue;
+      // Gentle playful tilt based on horizontal velocity
+      if (!reducedMotion.matches && lastXRef.current !== null) {
+        const dx = e.clientX - lastXRef.current;
+        const clamped = Math.max(-14, Math.min(14, dx * 0.7));
+        if (Math.abs(dx) > 1.5) {
+          setTilt(-14 + clamped);
+          if (tiltTimerRef.current) clearTimeout(tiltTimerRef.current);
+          tiltTimerRef.current = setTimeout(() => setTilt(-14), 130);
         }
-
-        b.x += b.vx;
-        b.y += b.vy;
-        b.rotation += b.rotSpeed;
-
-        const t = b.life / b.maxLife;
-        const grow = t < 0.22 ? t / 0.22 : 1;
-        const fade = t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8;
-        const r = b.size * grow;
-
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(b.rotation);
-        ctx.globalAlpha = Math.max(0, fade * 0.88);
-        ctx.fillStyle = b.color;
-
-        for (let p = 0; p < b.petals; p++) {
-          const a = (p / b.petals) * Math.PI * 2;
-          ctx.save();
-          ctx.rotate(a);
-          ctx.beginPath();
-          ctx.ellipse(r * 0.65, 0, r * 0.56, r * 0.34, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(1, r * 0.3), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
       }
+      lastXRef.current = e.clientX;
 
-      rafId = requestAnimationFrame(render);
+      const target = e.target as HTMLElement | null;
+      setIsHovering(Boolean(target?.closest(INTERACTIVE_SELECTOR)));
     };
 
-    resize();
-    rafId = requestAnimationFrame(render);
-    window.addEventListener("resize", resize);
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      setIsPressed(true);
+
+      const target = e.target as HTMLElement | null;
+      const hitInteractive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+
+      // Stamp a cute fading paw print pinned to document coordinates (scrolls with page)
+      if (!hitInteractive && !reducedMotion.matches) {
+        const id = ++stampIdRef.current;
+        const rotate = -20 + Math.random() * 40;
+        const x = e.pageX;
+        const y = e.pageY;
+        playSound("click");
+
+        setStamps((prev) => [...prev.slice(-11), { id, x, y, rotate, fading: false }]);
+        window.setTimeout(() => {
+          setStamps((prev) =>
+            prev.map((s) => (s.id === id ? { ...s, fading: true } : s)),
+          );
+        }, 120);
+        window.setTimeout(() => {
+          setStamps((prev) => prev.filter((s) => s.id !== id));
+        }, 2300);
+      }
+    };
+
+    const onUp = () => setIsPressed(false);
+    const onLeave = () => setVisible(false);
+    const onEnter = () => setVisible(true);
+
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
     document.addEventListener("mouseleave", onLeave);
+    document.addEventListener("mouseenter", onEnter);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      if (tiltTimerRef.current) clearTimeout(tiltTimerRef.current);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
       document.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("mouseenter", onEnter);
     };
   }, []);
 
+  if (!enabled) return null;
+
+  const scaleX = isPressed ? 1.12 : isHovering ? 1.14 : 1;
+  const scaleY = isPressed ? 0.84 : isHovering ? 1.14 : 1;
+  const rotateDeg = isPressed ? tilt - 6 : tilt;
+
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] w-full h-full"
-    />
+    <>
+      {/* Fading paw print stamps pinned to the clicked page spot (scrolls with content) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-0 z-10 pointer-events-none select-none"
+      >
+        {stamps.map((s) => (
+          <div
+            key={s.id}
+            className="absolute top-0 left-0 pointer-events-none select-none"
+            style={{
+              transform: `translate3d(${s.x - 14}px, ${s.y - 14}px, 0) rotate(${s.rotate}deg) scale(${s.fading ? 0.92 : 1})`,
+              opacity: s.fading ? 0 : 0.24,
+              transition: s.fading
+                ? "opacity 2100ms ease-out, transform 2100ms ease-out"
+                : "opacity 100ms ease-out, transform 120ms ease-out",
+            }}
+          >
+            <CutePawSvg
+              fill="#111111"
+              stroke="transparent"
+              className="w-7 h-7"
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Direct GPU-tracked Cursor: Cute Cat Paw default, Crisp Mini Arrow on interactive hover */}
+      <div
+        ref={pawRef}
+        aria-hidden="true"
+        className="fixed top-0 left-0 z-[9999] pointer-events-none will-change-transform"
+        style={{
+          opacity: visible ? 1 : 0,
+          transition: "opacity 120ms ease-out",
+        }}
+      >
+        {isHovering ? (
+          /* Crisp 16px Figma/editorial mini arrow anchored at (0,0) hotspot */
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 18 18"
+            fill="none"
+            className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)] transition-transform duration-150 ease-out"
+            style={{
+              transform: `scale(${isPressed ? 0.86 : 1})`,
+              transformOrigin: "0 0",
+            }}
+          >
+            <path
+              d="M2 1.5L15 8.2L9.2 9.8L6.8 15.5L2 1.5Z"
+              fill="#111111"
+              stroke="#FFFFFF"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : (
+          <div
+            className="relative transition-transform duration-150 ease-out"
+            style={{
+              transform: `translate(-14px, -11px) rotate(${rotateDeg}deg) scale(${scaleX}, ${scaleY})`,
+            }}
+          >
+            <CutePawSvg
+              fill="#111111"
+              stroke="#FFFFFF"
+              innerShine="rgba(255, 255, 255, 0.28)"
+              className="drop-shadow-[0_2px_5px_rgba(0,0,0,0.18)]"
+            />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
