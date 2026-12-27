@@ -29,8 +29,6 @@ export type BooPose =
   | "paw-tap"
   | "nap";
 
-export type BooFacing = "left" | "right";
-
 export type BooInputSource = "poke" | "hover" | "scroll" | "nap" | "footer";
 
 export type BooClickReaction = "surprise" | "wave" | "twirl" | "purr";
@@ -65,20 +63,6 @@ export const INSPECT_SECTION_IDS = [
   "about",
   "stack",
 ] as const;
-
-/**
- * Intentionally calm lane map: BOO stays anchored in the bottom-left corner
- * across almost the entire site, strolling calmly over only for #works.
- */
-export const SECTION_LANE_MAP: Record<string, BooFacing> = {
-  logos: "left",
-  bento: "left",
-  works: "right",
-  experiments: "left",
-  about: "left",
-  stack: "left",
-  footer: "left",
-};
 
 export const POKE_LATCH_MS = 1480;
 export const HOVER_DEBOUNCE_MS = 200;

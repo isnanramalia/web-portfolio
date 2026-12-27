@@ -332,16 +332,27 @@
   box-shadow: 2px 3px 0px 0px rgba(17, 17, 17, 0.9);
 }
 
-/* Custom Scrollbar */
+/* Quiet ink scrollbar */
+@supports (scrollbar-width: thin) and (not selector(::-webkit-scrollbar)) {
+  * {
+    scrollbar-color: rgba(17, 17, 17, 0.5) transparent;
+    scrollbar-width: thin;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 140, 150, 0.35);
-  border-radius: 9999px;
+  background: rgba(17, 17, 17, 0.5);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(17, 17, 17, 0.72);
 }
 
 @media (prefers-reduced-motion: reduce) {

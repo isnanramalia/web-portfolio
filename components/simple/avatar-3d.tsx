@@ -636,49 +636,40 @@ export function IsnaAvatar3D({
 export interface CompanionState {
   mood: AvatarMood;
   speech: string;
-  compact: boolean;
 }
 
 const SECTION_STATES: Record<string, CompanionState> = {
   home: {
     mood: "welcome",
     speech: "Hi! I'm Isna — scroll down and I'll show you around.",
-    compact: false,
   },
   logos: {
     mood: "inspector",
     speech: "Shipped with teams at SRLand, UDINUS, Leolit & Bengkel Koding.",
-    compact: false,
   },
   bento: {
     mood: "inspector",
     speech: "I build interfaces, then test where they break.",
-    compact: false,
   },
   works: {
     mood: "compact",
     speech: "13 projects across Web, Mobile & QA.",
-    compact: true,
   },
   experiments: {
     mood: "builder",
     speech: "Spot the 3 UI bugs or align the Flexbox target!",
-    compact: false,
   },
   about: {
     mood: "graduate",
     speech: "UDINUS CS (3.83 GPA) · Fullstack & QA Practitioner.",
-    compact: false,
   },
   stack: {
     mood: "architect",
     speech: "Hover the nodes to trace how my stack connects.",
-    compact: false,
   },
   footer: {
     mood: "playful",
     speech: "Psst. You can grab & drag me!",
-    compact: false,
   },
 };
 
@@ -794,8 +785,6 @@ export function ScrollCompanionAvatar({
   const speech =
     overrideSpeech ??
     (isDragging ? "Wheee! Release to snap back." : sectionState.speech);
-  const isCompact = !overrideMood && sectionState.compact;
-
   const gestureByMood: Record<
     AvatarMood,
     { rotate: number; y: number; scale: number }
