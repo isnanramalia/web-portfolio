@@ -262,8 +262,6 @@ export function useCatStage(): UseCatStageResult {
       const heroEl = document.getElementById("home");
       const heroHeight = heroEl ? Math.max(1, heroEl.offsetHeight) : vh;
       const progress = Math.max(0, y / heroHeight);
-
-      // Deterministic 0..1 journey mapped strictly to user scroll between Hero exit and page end
       const journeyStart = heroHeight * HERO_EXIT_THRESHOLD;
       const journeyEnd = Math.max(journeyStart + 120, docHeight - vh);
       const journeyProgress = Math.max(

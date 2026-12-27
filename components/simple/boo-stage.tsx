@@ -35,6 +35,9 @@ const CLICK_SEQUENCE: BooClickReaction[] = [
   "twirl",
   "purr",
 ];
+const DOOR_ENTRY_START_X = 0.86;
+const DOOR_CAT_REVEAL_DELAY = 0.82;
+const DOOR_CAT_EMERGE_DURATION = 0.68;
 
 const ARIA_LABEL_BY_MODE: Record<CatMode, string> = {
   "door-entry": "Boo peeking from the doorway. Click to interact.",
@@ -80,11 +83,10 @@ function modeToFallbackPose(mode: CatMode, isMoving: boolean): BooPose {
 }
 
 /**
- * Compact vertical scroll-rail companion mounted along the right edge
- * (opposite the left SCROLL_TICKS rail so nothing ever overlaps).
+ * Compact portfolio companion mounted along the right edge.
  *
- * - Strictly vertical, deterministic movement driven by user scroll progress:
- *   scroll down -> descends the rail; scroll up -> ascends back to the doorway.
+ * - Follows page scroll progress in a smoothed vertical path.
+ * - A small side-to-side path and bounded gait make scroll movement feel less mechanical.
  * - Click cycles 4 playful reactions: surprise hop, friendly wave, twirl, purr.
  * - All additive bone offsets restore the exact post-mixer quaternion every tick
  *   so head rotation never accumulates or spins unintentionally.
@@ -113,8 +115,7 @@ export function BooStage({
   const [burstKey, setBurstKey] = useState(0);
   const [activeReaction, setActiveReaction] = useState<BooClickReaction | null>(null);
 
-  const railWrapRef = useRef<HTMLDivElement>(null);
-  const railFillRef = useRef<HTMLDivElement>(null);
+  const stageWrapRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLSpanElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
 
@@ -175,7 +176,7 @@ export function BooStage({
     pokeTickRef.current = pokeTick;
   }, [reducedMotion, isMobile, escaped, pokeTick]);
 
-  // Deterministic vertical scroll-linked rail controller
+  // Map page scroll progress to Boo's vertical destination.
   useEffect(() => {
     if (!shouldShow || typeof window === "undefined") {
       isMovingRef.current = false;
@@ -188,11 +189,12 @@ export function BooStage({
 
     const { h: hInit } = getBooBoxSize(window.innerWidth);
     const boundsInit = getVerticalBounds(window.innerHeight, hInit);
+    const initSpan = boundsInit.bottomY - boundsInit.topY;
     currentYRef.current =
-      boundsInit.topY +
-      metricsRef.current.journeyProgress * (boundsInit.bottomY - boundsInit.topY);
+      boundsInit.topY + metricsRef.current.journeyProgress * initSpan;
+    let currentX = 0;
 
-    const stepVerticalRail = (now: number) => {
+    const stepContentPosition = (now: number) => {
       const rawDelta = Math.max(0, (now - lastTime) / 1000);
       lastTime = now;
       const delta = Math.min(rawDelta, 0.05);
@@ -201,9 +203,10 @@ export function BooStage({
       const { h: boxH } = getBooBoxSize(window.innerWidth);
       const { topY, bottomY } = getVerticalBounds(vh, boxH);
       const span = Math.max(1, bottomY - topY);
-
-      const jp = doorVisibleRef.current ? 0 : metricsRef.current.journeyProgress;
-      const targetY = topY + jp * span;
+      const progress = doorVisibleRef.current
+        ? 0
+        : metricsRef.current.journeyProgress;
+      const targetY = topY + progress * span;
       const prevY = currentYRef.current;
 
       if (reducedRef.current || escapedRef.current) {
@@ -217,7 +220,8 @@ export function BooStage({
 
       if (moving) {
         moveDirRef.current = dy >= 0 ? 1 : -1;
-        stridePhaseRef.current += Math.abs(dy) * 0.14;
+        const speed = clamp(Math.abs(dy) / Math.max(delta, 0.001), 0, 240);
+        stridePhaseRef.current += delta * (4 + (speed / 240) * 7);
         if (!isMovingRef.current) {
           isMovingRef.current = true;
           setFallbackMoving(true);
@@ -227,14 +231,12 @@ export function BooStage({
         setFallbackMoving(false);
       }
 
-      if (railWrapRef.current) {
-        railWrapRef.current.style.transform = `translate3d(0, ${currentYRef.current.toFixed(1)}px, 0)`;
-      }
-
-      // Vertical hairline fill tracks BOO's exact vertical progress along the right edge
-      if (railFillRef.current) {
-        const fillPct = clamp(((currentYRef.current - topY) / span) * 100, 0, 100);
-        railFillRef.current.style.height = `${fillPct.toFixed(2)}%`;
+      const targetX = moving
+        ? -((Math.sin(stridePhaseRef.current * 0.5) + 1) / 2) * 10
+        : 0;
+      currentX = reducedRef.current ? 0 : damp(currentX, targetX, 4, delta);
+      if (stageWrapRef.current) {
+        stageWrapRef.current.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentYRef.current.toFixed(1)}px, 0)`;
       }
 
       if (shadowRef.current) {
@@ -242,14 +244,14 @@ export function BooStage({
         shadowRef.current.style.transform = `translateX(-50%) scaleX(${scale})`;
       }
 
-      rafId = requestAnimationFrame(stepVerticalRail);
+      rafId = requestAnimationFrame(stepContentPosition);
     };
 
     const onVis = () => {
       if (document.visibilityState === "visible") lastTime = performance.now();
     };
 
-    rafId = requestAnimationFrame(stepVerticalRail);
+    rafId = requestAnimationFrame(stepContentPosition);
     document.addEventListener("visibilitychange", onVis);
     return () => {
       document.removeEventListener("visibilitychange", onVis);
@@ -321,8 +323,8 @@ export function BooStage({
 
         const doorRoot = doorGltf.scene.clone(true);
         doorRoot.scale.setScalar(0.84);
-        doorRoot.position.set(0, 0, -0.14);
-        doorRoot.visible = doorVisibleRef.current;
+        doorRoot.position.set(DOOR_ENTRY_START_X, 0, -0.14);
+        doorRoot.visible = false;
         scene.add(doorRoot);
 
         doorMixer = new THREE.AnimationMixer(doorRoot);
@@ -337,7 +339,8 @@ export function BooStage({
         const doorLeafNode = doorRoot.getObjectByName("BOO_Door_Leaf") ?? null;
 
         const catClone = SkeletonUtils.clone(catGltf.scene);
-        catClone.position.set(0, 0, 0);
+        catClone.position.set(0, 0, doorVisibleRef.current ? -0.42 : 0);
+        catClone.visible = !doorVisibleRef.current;
         scene.add(catClone);
 
         const morphMeshes: Array<{
@@ -439,12 +442,11 @@ export function BooStage({
         let camDistCurrent = 1.54;
         let camYCurrent = 0.30;
         let camLookYCurrent = 0.22;
-        let doorScaleCurrent = doorVisibleRef.current ? 0.84 : 0.001;
         let headYawSmooth = 0;
         let headPitchSmooth = 0;
         let headRollSmooth = 0;
         let pawWaveSmooth = 0;
-        let catZOffset = 0;
+        let catZOffset = doorVisibleRef.current ? -0.42 : 0;
 
         const switchAction = (nextKey: BooActionKey, instant: boolean) => {
           const next = actions[nextKey];
@@ -465,6 +467,9 @@ export function BooStage({
           }
           if (nextKey === "door_open_entry") {
             entryElapsed = 0;
+            catClone.visible = false;
+            catZOffset = -0.42;
+            catClone.position.z = catZOffset;
           }
           activeActionKey = nextKey;
         };
@@ -529,7 +534,11 @@ export function BooStage({
             }
           }
 
-          if (!reduced) {
+          const waitingForDoor =
+            activeActionKey === "door_open_entry" &&
+            showDoor &&
+            entryElapsed < DOOR_CAT_REVEAL_DELAY;
+          if (!reduced && !waitingForDoor) {
             phase += delta;
             catMixer.update(delta);
           } else {
@@ -542,10 +551,16 @@ export function BooStage({
             else postMixerQuats.set(bone, bone.quaternion.clone());
           }
 
-          // Brief small doorway at top-right entry spot
+          // Slide the doorway in from the right, then let its leaf open.
           if (showDoor) {
             entryElapsed += delta;
             doorRoot.visible = true;
+            const enterT = easeOutCubic(clamp(entryElapsed / 0.72, 0, 1));
+            const exitT =
+              entryElapsed > 2.75
+                ? easeOutCubic(clamp((entryElapsed - 2.75) / 0.7, 0, 1))
+                : 0;
+            doorRoot.position.x = DOOR_ENTRY_START_X * (1 - enterT + exitT);
             const openT = easeOutCubic(clamp(entryElapsed / 1.15, 0, 1));
             const closeT =
               entryElapsed > 2.75
@@ -559,28 +574,22 @@ export function BooStage({
             } else if (doorLeafNode) {
               doorLeafNode.rotation.y = -leafOpen * (75 * Math.PI) / 180;
             }
-            const targetDoorScale = entryElapsed > 3.1 ? 0.001 : 0.84;
-            doorScaleCurrent = damp(doorScaleCurrent, targetDoorScale, 6.5, delta);
-            doorRoot.scale.setScalar(Math.max(0.001, doorScaleCurrent));
+            if (entryElapsed > 3.45) doorRoot.visible = false;
           } else {
-            doorScaleCurrent = damp(doorScaleCurrent, 0.001, 7.5, delta);
-            if (doorScaleCurrent < 0.02) {
-              doorRoot.visible = false;
-            } else {
-              doorRoot.scale.setScalar(doorScaleCurrent);
-            }
+            doorRoot.visible = false;
+            doorRoot.position.x = DOOR_ENTRY_START_X;
           }
 
           const targetCamDist = showDoor ? 1.98 : 1.52;
-          const targetCamY = showDoor ? 0.42 : 0.29;
-          const targetLookY = showDoor ? 0.29 : 0.22;
+          const targetCamY = 0.30;
+          const targetLookY = 0.22;
           camDistCurrent = reduced ? targetCamDist : damp(camDistCurrent, targetCamDist, 4.5, delta);
           camYCurrent = reduced ? targetCamY : damp(camYCurrent, targetCamY, 4.5, delta);
           camLookYCurrent = reduced ? targetLookY : damp(camLookYCurrent, targetLookY, 4.5, delta);
           camera.position.set(-0.08, camYCurrent, camDistCurrent);
           camera.lookAt(0.0, camLookYCurrent, 0.0);
 
-          // Gentle paw-stepping gait tied strictly to vertical scroll travel
+          // Keep the walk cycle in step with Boo's damped travel.
           const targetWalkBlend = moving ? 1 : 0;
           walkBlend = reduced ? 0 : damp(walkBlend, targetWalkBlend, 10, delta);
           if (walkBlend > 0.01) {
@@ -601,8 +610,14 @@ export function BooStage({
             targetHop = Math.sin(t * Math.PI) * 0.022;
           }
           hopCurrent = reduced ? 0 : damp(hopCurrent, targetHop, 16, delta);
-          catClone.position.y = hopCurrent;
+          const walkBounce =
+            Math.max(0, Math.sin(stridePhaseRef.current * 2)) * 0.012 * walkBlend;
+          catClone.position.y = hopCurrent + walkBounce;
           catClone.position.x = 0;
+          catClone.rotation.z =
+            moving && walkBlend > 0
+              ? Math.sin(stridePhaseRef.current) * 0.018 * walkBlend
+              : 0;
 
           // Body faces gently left toward page content; performs one clean 360° body twirl on click "twirl"
           let targetYaw = curMode === "door-entry" ? -0.10 : curMode === "nap" ? -0.28 : -0.22;
@@ -626,10 +641,21 @@ export function BooStage({
               : damp(yawCurrent, targetYaw, 5.5, delta);
           catClone.rotation.y = yawCurrent;
 
-          const targetZ =
-            activeActionKey === "door_open_entry"
-              ? showDoor ? -0.06 : -0.22
-              : 0;
+          let targetZ = 0;
+          if (activeActionKey === "door_open_entry" && showDoor) {
+            const emergeT = easeOutCubic(
+              clamp(
+                (entryElapsed - DOOR_CAT_REVEAL_DELAY) / DOOR_CAT_EMERGE_DURATION,
+                0,
+                1,
+              ),
+            );
+            catClone.visible = entryElapsed >= DOOR_CAT_REVEAL_DELAY;
+            targetZ = -0.42 + emergeT * 0.36;
+          } else {
+            catClone.visible = true;
+            if (activeActionKey === "door_open_entry") targetZ = -0.22;
+          }
           catZOffset = reduced ? targetZ : damp(catZOffset, targetZ, 5.5, delta);
           catClone.position.z = catZOffset;
 
@@ -811,23 +837,9 @@ export function BooStage({
           transition={{ duration: reducedMotion || escaped ? 0.14 : 0.28 }}
           className="fixed inset-y-0 right-0 z-40 pointer-events-none"
         >
-          {/* Subtle vertical architectural hairline rail aligned behind BOO on the right edge */}
+          {/* Boo follows the current section along the page edge. */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[43px] sm:right-[53px] lg:right-[59px] top-[92px] bottom-[68px] w-[1.5px] bg-black/[0.07]"
-          >
-            <span className="absolute -top-[2px] -left-[1.25px] w-[4px] h-[4px] bg-[#111111]/40 rounded-[1px]" />
-            <span className="absolute -bottom-[2px] -left-[1.25px] w-[4px] h-[4px] bg-[#111111]/40 rounded-[1px]" />
-            <div
-              ref={railFillRef}
-              className="w-full bg-[#111111]/45 will-change-[height]"
-              style={{ height: "0%" }}
-            />
-          </div>
-
-          {/* Vertically tracked BOO companion centered right over the vertical hairline rail */}
-          <div
-            ref={railWrapRef}
+            ref={stageWrapRef}
             className="relative pr-2 w-fit will-change-transform origin-center pointer-events-none"
           >
             <button
@@ -871,7 +883,21 @@ export function BooStage({
 
               {useFallback ? (
                 <div className="w-full h-full flex items-end justify-center p-1">
-                  <BooSprite pose={modeToFallbackPose(mode, fallbackMoving)} />
+                  <motion.div
+                    animate={
+                      fallbackMoving && !reducedMotion
+                        ? { y: [0, -2, 0], rotate: [0, 0.8, 0, -0.8, 0] }
+                        : { y: 0, rotate: 0 }
+                    }
+                    transition={
+                      fallbackMoving && !reducedMotion
+                        ? { duration: 0.5, repeat: Infinity, ease: "easeInOut" }
+                        : { duration: 0.15 }
+                    }
+                    className="w-full"
+                  >
+                    <BooSprite pose={modeToFallbackPose(mode, fallbackMoving)} />
+                  </motion.div>
                 </div>
               ) : (
                 <div

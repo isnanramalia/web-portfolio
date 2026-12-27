@@ -37,7 +37,7 @@ export type BooClickReaction = "surprise" | "wave" | "twirl" | "purr";
 
 export interface BooScrollMetrics {
   scrollProgress: number;
-  /** Normalized 0..1 progress along the full scrollable vertical rail after Hero */
+  /** Normalized 0..1 progress through the page after the Hero */
   journeyProgress: number;
   scrollVelocity: number;
   scrollY: number;
@@ -82,7 +82,7 @@ export const SECTION_LANE_MAP: Record<string, BooFacing> = {
 
 export const POKE_LATCH_MS = 1480;
 export const HOVER_DEBOUNCE_MS = 200;
-export const NAP_IDLE_MS = 4800;
+export const NAP_IDLE_MS = 6500;
 export const SCROLL_ACTIVE_DECAY_MS = 480;
 export const DOOR_ENTRY_DURATION_MS = 3800;
 
