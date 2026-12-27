@@ -12,29 +12,30 @@ interface HoldWaveButtonProps {
   className?: string;
 }
 
+const IDLE_HEIGHT_PCT = 6;
+const FULL_HEIGHT_PCT = 118;
+
 /**
- * Press-and-hold pill button with a rising soft pastel-blue liquid wave fill.
- * - Crossfades "About me" -> "Keep holding" with fixed width (zero layout shift).
- * - Drains smoothly back to the idle bottom wave on early release.
- * - Supports pointer, touch, and keyboard hold (Space / Enter).
- * - Respects prefers-reduced-motion.
+ * Press-and-hold pill button with a rising soft sky-blue liquid wave fill.
+ * Uses direct DOM height updates via ref (zero React re-render stalls or stale closures)
+ * so the water rises seamlessly from 6% -> 100% and drains smoothly on early release.
  */
 export function HoldWaveButton({
   label = "About me",
   holdingLabel = "Keep holding",
   targetId = "about",
-  durationMs = 1300,
+  durationMs = 1250,
   className = "",
 }: HoldWaveButtonProps) {
   const [holding, setHolding] = useState(false);
-  const [progress, setProgress] = useState(0); // 0 -> 1
   const [reducedMotion, setReducedMotion] = useState(false);
 
+  const liquidRef = useRef<HTMLSpanElement | null>(null);
+  const progressRef = useRef(0); // 0 -> 1
   const rafRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number>(0);
-  const startProgressRef = useRef<number>(0);
-  const completedRef = useRef(false);
+  const resetTimerRef = useRef<number | null>(null);
   const isHoldingRef = useRef(false);
+  const completedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -45,10 +46,23 @@ export function HoldWaveButton({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  const applyProgress = useCallback((p: number) => {
+    const clamped = Math.max(0, Math.min(1, p));
+    progressRef.current = clamped;
+    if (liquidRef.current) {
+      const pct = IDLE_HEIGHT_PCT + clamped * (FULL_HEIGHT_PCT - IDLE_HEIGHT_PCT);
+      liquidRef.current.style.height = `${pct.toFixed(2)}%`;
+    }
+  }, []);
+
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+    }
+    if (resetTimerRef.current !== null) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
     }
   }, []);
 
@@ -61,36 +75,66 @@ export function HoldWaveButton({
     document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
   }, [targetId]);
 
+  const startDrain = useCallback(
+    (delayMs = 0) => {
+      const begin = () => {
+        const drainStart = performance.now();
+        const drainFrom = progressRef.current;
+        const drainDuration = Math.max(180, drainFrom * 420);
+
+        const drainTick = (now: number) => {
+          if (isHoldingRef.current) return;
+          const t = Math.min(1, (now - drainStart) / drainDuration);
+          const eased = 1 - Math.pow(1 - t, 2.2);
+          applyProgress(drainFrom * (1 - eased));
+          if (t < 1) {
+            rafRef.current = requestAnimationFrame(drainTick);
+          } else {
+            rafRef.current = null;
+          }
+        };
+
+        rafRef.current = requestAnimationFrame(drainTick);
+      };
+
+      if (delayMs > 0) {
+        resetTimerRef.current = window.setTimeout(begin, delayMs);
+      } else {
+        begin();
+      }
+    },
+    [applyProgress],
+  );
+
   const startHold = useCallback(() => {
     if (isHoldingRef.current) return;
     if (reducedMotion) {
       triggerNavigation();
       return;
     }
+
+    stopLoop();
     completedRef.current = false;
     isHoldingRef.current = true;
     setHolding(true);
     playSound("click");
-    stopLoop();
 
-    startTimeRef.current = performance.now();
-    startProgressRef.current = progress;
+    const startTime = performance.now();
+    const startProgress = progressRef.current;
 
     const tick = (now: number) => {
       if (!isHoldingRef.current) return;
-      const elapsed = now - startTimeRef.current;
-      const next = Math.min(1, startProgressRef.current + elapsed / durationMs);
-      setProgress(next);
+      const elapsed = now - startTime;
+      const next = Math.min(1, startProgress + elapsed / durationMs);
+      applyProgress(next);
 
       if (next >= 1) {
         isHoldingRef.current = false;
         completedRef.current = true;
+        rafRef.current = null;
         setHolding(false);
         triggerNavigation();
-        // Gently drain back after navigation begins
-        window.setTimeout(() => {
-          setProgress(0);
-        }, 320);
+        startDrain(320);
         return;
       }
 
@@ -98,7 +142,7 @@ export function HoldWaveButton({
     };
 
     rafRef.current = requestAnimationFrame(tick);
-  }, [durationMs, progress, reducedMotion, stopLoop, triggerNavigation]);
+  }, [applyProgress, durationMs, reducedMotion, startDrain, stopLoop, triggerNavigation]);
 
   const releaseHold = useCallback(() => {
     if (!isHoldingRef.current) return;
@@ -106,29 +150,33 @@ export function HoldWaveButton({
     setHolding(false);
     stopLoop();
 
-    if (completedRef.current) return;
-
-    // Smoothly drain back to 0 on early release
-    const drainStart = performance.now();
-    const drainFrom = progress;
-    const drainDuration = Math.max(180, drainFrom * 420);
-
-    const drainTick = (now: number) => {
-      const t = Math.min(1, (now - drainStart) / drainDuration);
-      const eased = 1 - Math.pow(1 - t, 2.2);
-      const next = drainFrom * (1 - eased);
-      setProgress(next);
-      if (t < 1 && !isHoldingRef.current) {
-        rafRef.current = requestAnimationFrame(drainTick);
-      }
-    };
-
-    rafRef.current = requestAnimationFrame(drainTick);
-  }, [progress, stopLoop]);
+    if (!completedRef.current) {
+      startDrain(0);
+    }
+  }, [startDrain, stopLoop]);
 
   useEffect(() => {
     return () => stopLoop();
   }, [stopLoop]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture unavailable
+    }
+    startHold();
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    releaseHold();
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if ((e.key === " " || e.key === "Enter") && !e.repeat) {
@@ -144,44 +192,38 @@ export function HoldWaveButton({
     }
   };
 
-  // Subtle idle sky-blue water hint at bottom (~6%), rises smoothly to 118% on hold
-  const fillPercent = 6 + progress * 112;
-
   return (
     <button
       type="button"
-      onPointerDown={startHold}
-      onPointerUp={releaseHold}
-      onPointerLeave={releaseHold}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
       onPointerCancel={releaseHold}
+      onLostPointerCapture={releaseHold}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       aria-label={`${label} (press and hold to scroll)`}
       title="Press & hold to jump to About me"
-      className={`relative inline-flex items-center justify-center rounded-full bg-white/90 border border-black/10 text-[#111111] px-5 sm:px-6 py-3 min-w-[138px] text-[13.5px] sm:text-[14px] font-medium overflow-hidden select-none touch-action-none shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-black/20 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] ${className}`}
+      className={`relative inline-flex items-center justify-center rounded-full bg-white/90 border border-black/10 text-[#111111] px-5 sm:px-6 py-3 min-w-[138px] text-[13.5px] sm:text-[14px] font-medium overflow-hidden select-none shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-black/20 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] ${className}`}
       style={{ touchAction: "none" }}
     >
-      {/* Rising soft pastel-blue liquid wave layer */}
+      {/* Rising soft sky-blue liquid wave layer (direct DOM height via ref) */}
       <span
+        ref={liquidRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 transition-[height] duration-75 ease-linear"
-        style={{ height: `${fillPercent}%` }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 will-change-[height]"
+        style={{ height: `${IDLE_HEIGHT_PCT}%` }}
       >
         {/* Crest SVG wave gently undulating horizontally */}
         <motion.svg
           viewBox="0 0 240 24"
           preserveAspectRatio="none"
           className="absolute -top-[10px] left-0 w-[200%] h-[14px]"
-          animate={
-            reducedMotion
-              ? { x: "0%" }
-              : { x: ["0%", "-50%"] }
-          }
+          animate={reducedMotion ? { x: "0%" } : { x: ["0%", "-50%"] }}
           transition={
             reducedMotion
               ? { duration: 0 }
               : {
-                  duration: holding ? 1.8 : 4.6,
+                  duration: holding ? 1.6 : 4.6,
                   repeat: Infinity,
                   ease: "linear",
                 }
@@ -204,7 +246,7 @@ export function HoldWaveButton({
       </span>
 
       {/* Crossfading fixed-width label */}
-      <span className="relative z-10 inline-flex items-center justify-center w-full whitespace-nowrap">
+      <span className="relative z-10 inline-flex items-center justify-center w-full whitespace-nowrap pointer-events-none">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={holding ? "holding" : "rest"}

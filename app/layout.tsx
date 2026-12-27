@@ -34,15 +34,28 @@ const jetbrainsMono = JetBrains_Mono({
 const BASE_URL = "https://isnanramalia.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Isna Nur Amalia | Frontend Developer & Quality Assurance",
+  title: {
+    default:
+      "Isna Nur Amalia — QA Engineer, Manual Quality Assurance & Software Tester",
+    template: "%s | Isna Nur Amalia",
+  },
   description:
-    "Quality Assurance who builds and breaks software. Skilled in manual testing, STLC, and structured bug reporting — backed by hands-on experience building web apps with React & Next.js.",
+    "Isna Nur Amalia is a Quality Assurance (QA) practitioner & Software Tester based in Jakarta with experience in banking & wealth management, manual testing, STLC, UAT, test cases, and frontend development (React, Next.js).",
   keywords: [
+    "Isna Nur Amalia",
+    "Isna Amalia",
     "Quality Assurance",
-    "Quality Assurance Engineer",
+    "Manual Quality Assurance",
+    "QA Engineer Jakarta",
+    "QA Tester Indonesia",
     "Software Tester",
     "Manual Testing",
+    "QA Perbankan",
+    "Banking QA Tester",
+    "Wealth Management QA",
     "STLC",
+    "UAT",
+    "Exploratory Testing",
     "Test Cases",
     "Bug Reporting",
     "Test Planning",
@@ -50,17 +63,20 @@ export const metadata: Metadata = {
     "React Developer",
     "Next.js Developer",
     "TypeScript",
-    "JavaScript",
-    "Web Developer",
-    "Isna Nur Amalia",
     "Jakarta",
     "Indonesia",
   ],
+  authors: [{ name: "Isna Nur Amalia", url: BASE_URL }],
+  creator: "Isna Nur Amalia",
+  alternates: {
+    canonical: BASE_URL,
+  },
   metadataBase: new URL(BASE_URL),
   openGraph: {
-    title: "Isna Nur Amalia | Quality Assurance & Frontend Developer",
+    title:
+      "Isna Nur Amalia — QA Engineer, Manual Quality Assurance & Software Tester",
     description:
-      "Quality Assurance with a developer's eye for defects. I write test plans, test cases & bug reports — and I actually understand the code I'm testing.",
+      "Manual QA & Software Tester with banking & wealth management experience and frontend engineering roots (React, Next.js). Structured STLC, UAT, test cases & bug reporting.",
     url: BASE_URL,
     siteName: "Isna Nur Amalia — Portfolio",
     locale: "en_US",
@@ -91,39 +107,72 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Isna Nur Amalia",
-  url: BASE_URL,
-  image: `${BASE_URL}/foto.jpg`,
-  sameAs: [
-    "https://github.com/isnanramalia",
-    "https://linkedin.com/in/isnanramalia",
-    "https://medium.com/@isnanramalia",
-    "https://instagram.com/isnanramalia",
-  ],
-  jobTitle: "Quality Assurance & Frontend Developer",
-  description:
-    "Quality Assurance with hands-on frontend development experience. Skilled in manual testing, STLC, test case design, and bug reporting — with a developer's intuition for where and why software fails.",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Jakarta",
-    addressCountry: "ID",
-  },
-  email: "isnanuramalia13@gmail.com",
-  knowsAbout: [
-    "Quality Assurance",
-    "Manual Testing",
-    "STLC",
-    "Test Planning",
-    "Test Case Design",
-    "Bug Reporting",
-    "Software Testing",
-    "Frontend Development",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "JavaScript",
-    "Responsive Web Design",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${BASE_URL}/#person`,
+      name: "Isna Nur Amalia",
+      alternateName: "Isna Amalia",
+      url: BASE_URL,
+      image: `${BASE_URL}/isna/a.jpeg`,
+      sameAs: [
+        "https://github.com/isnanramalia",
+        "https://linkedin.com/in/isnanramalia",
+        "https://medium.com/@isnanramalia",
+        "https://instagram.com/isnanramalia",
+      ],
+      jobTitle: "Quality Assurance & Frontend Developer",
+      description:
+        "Quality Assurance (QA) practitioner & Software Tester with hands-on banking & wealth management testing experience alongside React & Next.js frontend engineering.",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Jakarta",
+        addressCountry: "ID",
+      },
+      worksFor: {
+        "@type": "Organization",
+        name: "BNI (via NTT DATA)",
+      },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Universitas Dian Nuswantoro",
+      },
+      email: "isnanuramalia13@gmail.com",
+      knowsAbout: [
+        "Quality Assurance",
+        "Manual Quality Assurance",
+        "Software Testing",
+        "Banking Software Testing",
+        "Wealth Management QA",
+        "Manual Testing",
+        "STLC",
+        "UAT",
+        "Exploratory Testing",
+        "Test Planning",
+        "Test Case Design",
+        "Bug Reporting",
+        "Frontend Development",
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Laravel",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${BASE_URL}/#website`,
+      url: BASE_URL,
+      name: "Isna Nur Amalia — QA & Frontend Portfolio",
+      publisher: { "@id": `${BASE_URL}/#person` },
+      inLanguage: ["en", "id"],
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${BASE_URL}/#profile`,
+      url: BASE_URL,
+      name: "Isna Nur Amalia — Quality Assurance & Frontend Developer",
+      mainEntity: { "@id": `${BASE_URL}/#person` },
+    },
   ],
 };
 
