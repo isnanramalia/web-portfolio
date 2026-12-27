@@ -235,6 +235,19 @@ export function BooStage({
       currentX = reducedRef.current ? 0 : damp(currentX, targetX, 4, delta);
       if (stageWrapRef.current) {
         stageWrapRef.current.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentYRef.current.toFixed(1)}px, 0)`;
+
+        // Hide Boo smoothly when overlapping the grass/flowers section so they never collide.
+        const hideZone = document.querySelector('[data-boo-hide-zone="vines"]');
+        let hiddenOverVines = false;
+        if (hideZone) {
+          const zRect = hideZone.getBoundingClientRect();
+          const booTop = currentYRef.current;
+          const booBottom = booTop + boxH;
+          hiddenOverVines = booBottom > zRect.top && booTop < zRect.bottom;
+        }
+        stageWrapRef.current.style.opacity = hiddenOverVines ? "0" : "1";
+        stageWrapRef.current.style.transition = "opacity 220ms ease-out";
+        stageWrapRef.current.style.visibility = hiddenOverVines ? "hidden" : "visible";
       }
 
       if (shadowRef.current) {
