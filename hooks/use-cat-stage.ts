@@ -102,7 +102,7 @@ function classifyHoverTarget(
 }
 
 export function useCatStage(): UseCatStageResult {
-  const [mode, setMode] = useState<CatMode>("door-entry");
+  const [mode, setMode] = useState<CatMode>("compass");
   const [source, setSource] = useState<BooInputSource>("scroll");
   const [companionVisible, setCompanionVisible] = useState(false);
   const [doorVisible, setDoorVisible] = useState(false);
@@ -136,7 +136,7 @@ export function useCatStage(): UseCatStageResult {
   const companionVisibleRef = useRef(false);
   const doorPlayedOnceRef = useRef(false);
 
-  const lastModeRef = useRef<CatMode>("door-entry");
+  const lastModeRef = useRef<CatMode>("compass");
   const lastSourceRef = useRef<BooInputSource>("scroll");
 
   const pokeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -186,19 +186,12 @@ export function useCatStage(): UseCatStageResult {
   }, [syncMode]);
 
   const startCornerDoorEntry = useCallback(
-    (reduced: boolean) => {
-      doorPlayedOnceRef.current = true;
-      inDoorEntryWindowRef.current = true;
-      setDoorVisible(!reduced);
+    (_reduced: boolean) => {
+      // Door entry scenario disabled: Boo appears immediately and tracks scroll.
+      inDoorEntryWindowRef.current = false;
+      setDoorVisible(false);
       syncMode();
-
-      if (doorTimerRef.current) clearTimeout(doorTimerRef.current);
-      doorTimerRef.current = setTimeout(() => {
-        inDoorEntryWindowRef.current = false;
-        setDoorVisible(false);
-        syncMode();
-        resetNapTimer();
-      }, reduced ? 400 : DOOR_ENTRY_DURATION_MS);
+      resetNapTimer();
     },
     [resetNapTimer, syncMode],
   );

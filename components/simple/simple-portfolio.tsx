@@ -12,6 +12,7 @@ import { SimpleAboutAndStackSection } from "@/components/simple/about-stack-sect
 import { SimpleQuoteSection } from "@/components/simple/quote-section";
 import { SimpleFooterSection } from "@/components/simple/footer-section";
 import { BooCompanion } from "@/components/simple/boo-companion";
+import { FloatingGlassScrollbar } from "@/components/simple/floating-glass-scrollbar";
 import { GetInTouchModal, AiAgentModal } from "@/components/simple/modals";
 
 interface SimplePortfolioProps {
@@ -85,6 +86,9 @@ export function SimplePortfolio({
         onToast={showToast}
         onOpenAiAgentModal={() => setAiModalOpen(true)}
       />
+
+      {/* Floating Glass Pill Scrollbar (hidden in hero section) */}
+      <FloatingGlassScrollbar />
 
       {/* Boo Companion (text-free, bottom-left) */}
       <BooCompanion

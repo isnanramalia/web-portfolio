@@ -203,9 +203,7 @@ export function BooStage({
       const { h: boxH } = getBooBoxSize(window.innerWidth);
       const { topY, bottomY } = getVerticalBounds(vh, boxH);
       const span = Math.max(1, bottomY - topY);
-      const progress = doorVisibleRef.current
-        ? 0
-        : metricsRef.current.journeyProgress;
+      const progress = metricsRef.current.journeyProgress;
       const targetY = topY + progress * span;
       const prevY = currentYRef.current;
 
@@ -259,7 +257,7 @@ export function BooStage({
     };
   }, [shouldShow, metricsRef]);
 
-  // Unified compact WebGL scene (right-edge doorway entry + BOO cat)
+  // Unified compact WebGL scene (BOO cat only — doorway scenario disabled)
   useEffect(() => {
     if (!shouldShow || useFallback || typeof window === "undefined") return;
     if (!isWebGLAvailable()) {
@@ -274,17 +272,15 @@ export function BooStage({
     let renderer: THREE_NS.WebGLRenderer | null = null;
     let disposeLighting: (() => void) | null = null;
     let catMixer: THREE_NS.AnimationMixer | null = null;
-    let doorMixer: THREE_NS.AnimationMixer | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let rafId: number | null = null;
 
     const init = async () => {
       try {
-        const [{ THREE, RoomEnvironment, SkeletonUtils }, catGltf, doorGltf] =
+        const [{ THREE, RoomEnvironment, SkeletonUtils }, catGltf] =
           await Promise.all([
             loadThreeBundle(),
             loadCachedGLTF(BOO_MODEL_PATHS.cat),
-            loadCachedGLTF(BOO_MODEL_PATHS.doorway),
           ]);
         if (cancelled) return;
 
@@ -321,26 +317,9 @@ export function BooStage({
         });
         disposeLighting = lighting.dispose;
 
-        const doorRoot = doorGltf.scene.clone(true);
-        doorRoot.scale.setScalar(0.84);
-        doorRoot.position.set(DOOR_ENTRY_START_X, 0, -0.14);
-        doorRoot.visible = false;
-        scene.add(doorRoot);
-
-        doorMixer = new THREE.AnimationMixer(doorRoot);
-        const doorClip = findClip(doorGltf.animations, "door_open_entry", "_door");
-        const doorAction = doorClip ? doorMixer.clipAction(doorClip) : null;
-        const doorDur = doorClip ? Math.max(0.1, doorClip.duration) : 2.958;
-        if (doorAction) {
-          doorAction.setLoop(THREE.LoopOnce, 1);
-          doorAction.clampWhenFinished = true;
-          doorAction.play();
-        }
-        const doorLeafNode = doorRoot.getObjectByName("BOO_Door_Leaf") ?? null;
-
         const catClone = SkeletonUtils.clone(catGltf.scene);
-        catClone.position.set(0, 0, doorVisibleRef.current ? -0.42 : 0);
-        catClone.visible = !doorVisibleRef.current;
+        catClone.position.set(0, 0, 0);
+        catClone.visible = true;
         scene.add(catClone);
 
         const morphMeshes: Array<{
@@ -477,7 +456,7 @@ export function BooStage({
         switchAction(MODE_TO_ACTION[modeRef.current], true);
 
         const tick = (now: number) => {
-          if (cancelled || !catMixer || !doorMixer || !renderer) return;
+          if (cancelled || !catMixer || !renderer) return;
           const rawDelta = Math.max(0, (now - lastTime) / 1000);
           lastTime = now;
           const delta = Math.min(rawDelta, 0.05);
@@ -534,10 +513,7 @@ export function BooStage({
             }
           }
 
-          const waitingForDoor =
-            activeActionKey === "door_open_entry" &&
-            showDoor &&
-            entryElapsed < DOOR_CAT_REVEAL_DELAY;
+          const waitingForDoor = false;
           if (!reduced && !waitingForDoor) {
             phase += delta;
             catMixer.update(delta);
@@ -551,36 +527,7 @@ export function BooStage({
             else postMixerQuats.set(bone, bone.quaternion.clone());
           }
 
-          // Slide the doorway in from the right, then let its leaf open.
-          if (showDoor) {
-            entryElapsed += delta;
-            doorRoot.visible = true;
-            const enterT = easeOutCubic(clamp(entryElapsed / 0.72, 0, 1));
-            const exitT =
-              entryElapsed > 2.75
-                ? easeOutCubic(clamp((entryElapsed - 2.75) / 0.7, 0, 1))
-                : 0;
-            doorRoot.position.x = DOOR_ENTRY_START_X * (1 - enterT + exitT);
-            const openT = easeOutCubic(clamp(entryElapsed / 1.15, 0, 1));
-            const closeT =
-              entryElapsed > 2.75
-                ? easeOutCubic(clamp((entryElapsed - 2.75) / 0.85, 0, 1))
-                : 0;
-            const leafOpen = openT * (1 - closeT);
-
-            if (doorAction) {
-              doorAction.time = Math.min(doorDur, 0.042 + leafOpen * (doorDur - 0.042));
-              doorMixer.update(0);
-            } else if (doorLeafNode) {
-              doorLeafNode.rotation.y = -leafOpen * (75 * Math.PI) / 180;
-            }
-            if (entryElapsed > 3.45) doorRoot.visible = false;
-          } else {
-            doorRoot.visible = false;
-            doorRoot.position.x = DOOR_ENTRY_START_X;
-          }
-
-          const targetCamDist = showDoor ? 1.98 : 1.52;
+          const targetCamDist = 1.52;
           const targetCamY = 0.30;
           const targetLookY = 0.22;
           camDistCurrent = reduced ? targetCamDist : damp(camDistCurrent, targetCamDist, 4.5, delta);
@@ -793,7 +740,6 @@ export function BooStage({
       resizeObserver?.disconnect();
       extraCleanup();
       catMixer?.stopAllAction();
-      doorMixer?.stopAllAction();
       disposeLighting?.();
       if (renderer) {
         renderer.dispose();
@@ -848,11 +794,7 @@ export function BooStage({
               aria-label={ARIA_LABEL_BY_MODE[mode]}
               data-cat-mode={mode}
               data-cat-reaction={activeReaction ?? undefined}
-              className={`pointer-events-auto relative cursor-pointer min-w-[44px] min-h-[44px] rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-page)] transition-[width,height] duration-300 block ${
-                doorVisible
-                  ? "w-[104px] h-[100px] sm:w-[136px] sm:h-[128px] lg:w-[148px] lg:h-[138px]"
-                  : "w-[70px] h-[68px] sm:w-[90px] sm:h-[86px] lg:w-[102px] lg:h-[98px]"
-              }`}
+              className="pointer-events-auto relative cursor-pointer min-w-[44px] min-h-[44px] rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-page)] transition-[width,height] duration-300 block w-[70px] h-[68px] sm:w-[90px] sm:h-[86px] lg:w-[102px] lg:h-[98px]"
             >
               {/* Soft grounded shadow disk underneath BOO */}
               <span
