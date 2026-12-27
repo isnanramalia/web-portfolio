@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { InteractiveVinesCanvas } from "@/components/simple/interactive-vines-canvas";
+import { IsnaAvatar3D } from "@/components/simple/avatar-3d";
 import { personalInfo, socialMedia } from "@/lib/data";
 import { playSound } from "@/lib/sound";
 import { FadeOnScroll } from "@/components/simple/fade-on-scroll";
@@ -40,9 +41,15 @@ export function SimpleFooterSection({
               href="#home"
               aria-label="Isna Home"
               onClick={() => playSound("click")}
-              className="w-11 h-11 rounded-full bg-[#111111] text-white flex items-center justify-center font-display font-bold text-lg tracking-tighter hover:scale-105 transition-transform shadow-sm"
+              className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[var(--bg-tile)] border border-[var(--border-card)] overflow-hidden hover:scale-105 transition-transform shadow-sm"
             >
-              {personalInfo.monogram}
+              <IsnaAvatar3D
+                mood="welcome"
+                size="compact"
+                interactive3D={false}
+                clickable={false}
+                floating={false}
+              />
             </a>
             <FadeOnScroll tone="secondary">
               <p className="text-[12.5px] max-w-[260px] leading-relaxed">

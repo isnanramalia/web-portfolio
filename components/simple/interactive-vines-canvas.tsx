@@ -385,7 +385,7 @@ export function InteractiveVinesCanvas() {
         title="Move to sway · Click to plant a flower"
         className="w-full h-[220px] sm:h-[280px] block cursor-crosshair"
       />
-      <div className="pointer-events-none absolute bottom-3 right-5 sm:right-8 text-[10.5px] font-mono text-[var(--text-muted)] opacity-75">
+      <div className="pointer-events-none pt-1.5 pb-2 px-5 sm:px-8 text-right text-[11px] font-mono text-[var(--text-muted)]">
         Move to sway &middot; Click to bloom ({plantedCount} planted)
       </div>
     </div>

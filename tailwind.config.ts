@@ -11,18 +11,18 @@ const config: Config = {
       fontFamily: {
         sans: [
           "var(--font-inter)",
-          "Inter",
+          "DM Sans",
           "var(--font-jakarta)",
-          "Plus Jakarta Sans",
+          "Outfit",
           "ui-sans-serif",
           "system-ui",
           "sans-serif",
         ],
         display: [
           "var(--font-jakarta)",
-          "Plus Jakarta Sans",
+          "Outfit",
           "var(--font-inter)",
-          "Inter",
+          "DM Sans",
           "sans-serif",
         ],
         mono: [

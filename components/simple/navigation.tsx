@@ -86,7 +86,11 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 55);
+      const heroEl = document.getElementById("home");
+      const heroThreshold = heroEl
+        ? Math.max(heroEl.offsetHeight * 0.65, window.innerHeight * 0.55)
+        : window.innerHeight * 0.65;
+      setScrolled(window.scrollY > heroThreshold);
       let current = 0;
       SCROLL_TICKS.forEach((t, idx) => {
         const el = document.getElementById(t.id);
@@ -370,15 +374,12 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                 setOpenDropdown(null);
                 onOpenCallModal();
               }}
-              className="group relative overflow-hidden flex items-center gap-2 bg-[#111111] text-white hover:bg-transparent hover:text-[#111111] border border-transparent hover:border-black/15 text-[12.5px] sm:text-[13px] font-medium pl-1.5 pr-3.5 py-1.5 rounded-full transition-colors duration-300 shrink-0"
+              className="group relative overflow-hidden flex items-center justify-center bg-[#111111] text-white hover:bg-transparent hover:text-[#111111] border border-transparent hover:border-black/15 text-[12.5px] sm:text-[13px] font-medium px-4 py-1.5 rounded-full transition-colors duration-300 shrink-0"
             >
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-20 dot-matrix-hover transition-opacity duration-300"
               />
-              <span className="relative z-10 w-6 h-6 rounded-full bg-white text-[#111111] group-hover:bg-[#111111] group-hover:text-white flex items-center justify-center font-display font-bold text-[12px] tracking-tighter transition-colors">
-                {personalInfo.monogram}
-              </span>
               <span className="relative z-10">Get in Touch</span>
             </motion.button>
           </motion.nav>
@@ -589,35 +590,61 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
         </AnimatePresence>
       </header>
 
-      {/* 2. Fixed Left Scroll Progress Ticks (Matching Uploaded Image 2 Pill Badge) */}
-      <aside
+      {/* 2. Fixed Left Scroll Progress Ticks (Auto-hidden in Hero, magnetic active indicator) */}
+      <motion.aside
         aria-label="Scroll progress"
         onMouseLeave={() => setHoveredTick(null)}
-        className="hidden lg:flex fixed left-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-3.5"
+        initial={false}
+        animate={{
+          opacity: scrolled ? 1 : 0,
+          x: scrolled ? 0 : -14,
+        }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className={`hidden lg:flex fixed left-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-3 ${
+          scrolled ? "pointer-events-auto" : "pointer-events-none"
+        }`}
       >
         {SCROLL_TICKS.map((tick, idx) => {
           const active = idx === activeTick;
           const showPill = hoveredTick === idx;
+          const indexLabel = String(idx + 1).padStart(2, "0");
           return (
             <div key={tick.id} className="relative flex items-center h-4">
               <motion.button
                 type="button"
-                whileHover={{ x: 2 }}
+                whileHover={{ x: 3 }}
                 transition={BOUNCY_SPRING}
                 onMouseEnter={() => setHoveredTick(idx)}
                 onClick={() => scrollToSection(tick.id)}
-                className="flex items-center py-1 pr-3 text-left"
+                className="flex items-center gap-2 py-1 pr-3 text-left"
                 aria-label={`Jump to ${tick.label}`}
               >
-                <span
-                  className={`rounded-full transition-all duration-300 ${
-                    active
-                      ? "h-[2.5px] w-9 bg-[var(--text-primary)]"
-                      : hoveredTick === idx
-                        ? "h-[2px] w-7 bg-[var(--text-secondary)]"
-                        : `h-[1.5px] ${tick.widthClass} bg-neutral-400/60`
-                  }`}
-                />
+                <span className="relative flex items-center h-1">
+                  {active ? (
+                    <motion.span
+                      layoutId="left-rail-active-bar"
+                      transition={BOUNCY_SPRING}
+                      className="block h-[2.5px] w-8 rounded-full bg-[var(--text-primary)]"
+                    />
+                  ) : (
+                    <span
+                      className={`block rounded-full transition-all duration-300 ${
+                        hoveredTick === idx
+                          ? "h-[2px] w-6 bg-[var(--text-secondary)]"
+                          : `h-[1.5px] ${tick.widthClass} bg-neutral-400/55`
+                      }`}
+                    />
+                  )}
+                </span>
+                {active && (
+                  <motion.span
+                    layoutId="left-rail-active-index"
+                    transition={BOUNCY_SPRING}
+                    className="text-[10px] font-mono font-semibold text-[var(--text-primary)]/75 tabular-nums"
+                  >
+                    {indexLabel}
+                  </motion.span>
+                )}
               </motion.button>
 
               <AnimatePresence>
@@ -627,16 +654,19 @@ export function SimpleNavigation({ onOpenCallModal }: NavigationProps) {
                     animate={{ opacity: 1, x: 0, scale: 1 }}
                     exit={{ opacity: 0, x: -6, scale: 0.92 }}
                     transition={BOUNCY_SPRING}
-                    className="liquid-glass px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[var(--text-primary)] whitespace-nowrap pointer-events-none"
+                    className="liquid-glass px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[var(--text-primary)] whitespace-nowrap pointer-events-none flex items-center gap-1.5"
                   >
-                    {tick.label}
+                    <span className="text-[10px] font-mono text-[var(--text-muted)] tabular-nums">
+                      {indexLabel}
+                    </span>
+                    <span>{tick.label}</span>
                   </motion.span>
                 )}
               </AnimatePresence>
             </div>
           );
         })}
-      </aside>
+      </motion.aside>
 
       {/* 3. Bottom-Right Floating Controls */}
       <div

@@ -128,7 +128,7 @@ function AdaptiveExperiencePhoto({
 
   return (
     <div
-      className={`${sizeClass} rounded-2xl overflow-hidden border border-black/10 bg-[var(--bg-card)] p-1.5 shrink-0 transition-[width,height] duration-200`}
+      className={`${sizeClass} rounded-2xl overflow-hidden border border-[var(--border-card)] bg-[var(--bg-card)] shrink-0 transition-[width,height] duration-200`}
     >
       <img
         src={src}
@@ -144,7 +144,7 @@ function AdaptiveExperiencePhoto({
             setOrientation("square");
           }
         }}
-        className="w-full h-full object-cover rounded-xl"
+        className="w-full h-full object-cover"
       />
     </div>
   );
@@ -747,14 +747,14 @@ export function SimpleAboutAndStackSection({
             <div
               key={skill.name}
               title={skill.name}
-              className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400 transition-colors"
+              className="group flex flex-col items-center gap-2 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-neutral-400 transition-colors"
             >
               <div className="w-7 h-7 rounded-md overflow-hidden flex items-center justify-center">
                 <SafeImage
                   src={skill.logo}
                   alt={skill.name}
                   compact
-                  className="w-7 h-7 object-contain grayscale contrast-125"
+                  className="w-7 h-7 object-contain grayscale contrast-125 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-300"
                 />
               </div>
               <span className="text-[10px] font-mono text-[var(--text-muted)] text-center leading-tight">
